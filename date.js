@@ -1,87 +1,82 @@
 /* Finds the calendar year of a tree's last ring by matching its wide and narrow rings
-   with the pattern of the forests around it. Used by the page, the tests and the measurements. */
-(function (root) {
-  'use strict';
-  const HALF = 3, MIN_OVERLAP = 20;
+ with the pattern of the forests around it. Used by the page, the tests and the measurements. */
+const HALF = 3, MIN_OVERLAP = 20;
 
-  /* how much wider or narrower each ring is than its neighbours, on a log scale */
-  function detrend(w) {
-    const l = Array.from(w, v => Math.log(Math.max(v, 0.02))), n = l.length, x = new Float64Array(n);
-    let ss = 0;
-    for (let i = 0; i < n; i++) {
-      let s = 0, k = 0;
-      for (let j = Math.max(0, i - HALF); j <= Math.min(n - 1, i + HALF); j++) { s += l[j]; k++; }
-      x[i] = l[i] - s / k; ss += x[i];
-    }
-    const m = ss / n; let v = 0;
-    for (const a of x) v += (a - m) ** 2;
-    const sd = Math.sqrt(v / n) + 1e-6;
-    return x.map(a => Math.max(-2.5, Math.min(2.5, a / sd)));
+/* how much wider or narrower each ring is than its neighbours, on a log scale */
+export function detrend(w) {
+  const l = Array.from(w, v => Math.log(Math.max(v, 0.02))), n = l.length, x = new Float64Array(n);
+  let ss = 0;
+  for (let i = 0; i < n; i++) {
+    let s = 0, k = 0;
+    for (let j = Math.max(0, i - HALF); j <= Math.min(n - 1, i + HALF); j++) { s += l[j]; k++; }
+    x[i] = l[i] - s / k; ss += x[i];
   }
+  const m = ss / n; let v = 0;
+  for (const a of x) v += (a - m) ** 2;
+  const sd = Math.sqrt(v / n) + 1e-6;
+  return x.map(a => Math.max(-2.5, Math.min(2.5, a / sd)));
+}
 
-  /* agreement of the sample with one forest if the last ring grew in `end`. Rings outside
-     the forest's record are left out, so a tree may be younger than the record. */
-  function agree(x, ref, end) {
-    const n = x.length, start = end - n + 1;
-    const a = Math.max(start, ref.from), b = Math.min(end, ref.from + ref.v.length - 1);
-    let k = 0, sx = 0, sy = 0, xx = 0, yy = 0, xy = 0;
-    for (let y = a; y <= b; y++) {
-      const r = ref.v[y - ref.from]; if (r === -128 || r !== r) continue;
-      const q = x[y - start]; k++; sx += q; sy += r; xx += q * q; yy += r * r; xy += q * r;
-    }
-    if (k < (ref.min || Math.min(MIN_OVERLAP, n))) return null;
-    const c = xy - sx * sy / k, d = Math.sqrt((xx - sx * sx / k) * (yy - sy * sy / k));
-    const r = d > 0 ? Math.max(-.98, Math.min(.98, c / d)) : 0;
-    return { r, k, z: Math.atanh(r) * Math.sqrt(k - 3) };
+/* agreement of the sample with one forest if the last ring grew in `end`. Rings outside
+   the forest's record are left out, so a tree may be younger than the record. */
+export function agree(x, ref, end) {
+  const n = x.length, start = end - n + 1;
+  const a = Math.max(start, ref.from), b = Math.min(end, ref.from + ref.v.length - 1);
+  let k = 0, sx = 0, sy = 0, xx = 0, yy = 0, xy = 0;
+  for (let y = a; y <= b; y++) {
+    const r = ref.v[y - ref.from]; if (r === -128 || r !== r) continue;
+    const q = x[y - start]; k++; sx += q; sy += r; xx += q * q; yy += r * r; xy += q * r;
   }
+  if (k < (ref.min || Math.min(MIN_OVERLAP, n))) return null;
+  const c = xy - sx * sy / k, d = Math.sqrt((xx - sx * sx / k) * (yy - sy * sy / k));
+  const r = d > 0 ? Math.max(-.98, Math.min(.98, c / d)) : 0;
+  return { r, k, z: Math.atanh(r) * Math.sqrt(k - 3) };
+}
 
-  /* one score per possible year, from all forests together, nearer forests counting more */
-  function scores(x, refs, y0, y1) {
-    const out = [];
-    for (let e = y0; e <= y1; e++) {
-      let s = 0, q = 0, ov = 0;
-      for (const f of refs) { const a = agree(x, f, e); if (!a) continue; s += f.w * a.z; q += f.w * f.w; ov = Math.max(ov, a.k); }
-      out.push({ year: e, t: q ? s / Math.sqrt(q) : 0, n: q, overlap: ov });
-    }
-    return out;
+/* one score per possible year, from all forests together, nearer forests counting more */
+export function scores(x, refs, y0, y1) {
+  const out = [];
+  for (let e = y0; e <= y1; e++) {
+    let s = 0, q = 0, ov = 0;
+    for (const f of refs) { const a = agree(x, f, e); if (!a) continue; s += f.w * a.z; q += f.w * f.w; ov = Math.max(ov, a.k); }
+    out.push({ year: e, t: q ? s / Math.sqrt(q) : 0, n: q, overlap: ov });
   }
+  return out;
+}
 
-  /* turns scores into a chance for each year. HEAT was fitted on half of the test trees. */
-  function chances(sc, heat) {
-    const e = sc.map(s => heat * Math.sign(s.t) * s.t * s.t / 2), m = Math.max(...e);
-    const p = e.map(v => Math.exp(v - m)), t = p.reduce((a, b) => a + b, 0);
-    return p.map(v => v / t);
-  }
+/* turns scores into a chance for each year. HEAT was fitted on half of the test trees. */
+export function chances(sc, heat) {
+  const e = sc.map(s => heat * Math.sign(s.t) * s.t * s.t / 2), m = Math.max(...e);
+  const p = e.map(v => Math.exp(v - m)), t = p.reduce((a, b) => a + b, 0);
+  return p.map(v => v / t);
+}
 
-  /* What the rings say about the year on the papers. `sure` is the chance we ask for before
-     saying anything. Lost outer rings only make a tree look older, so a ring that grew after
-     the stated year still counts against the papers even if the bark is gone. */
-  function verdict(sc, p, claim, sure) {
-    sure = sure || .95;
-    let after = 0, alive = null, tail = 0, best = 0;
-    sc.forEach((s, i) => { if (s.year > claim) after += p[i]; if (p[i] > p[best]) best = i; });
-    for (let i = sc.length - 1; i >= 0; i--) { tail += p[i]; if (tail >= sure) { alive = sc[i].year; break; } }
-    const says = after >= sure ? 'against' : 1 - after >= sure ? 'fits' : 'unsure';
-    return { says, after, alive, best: sc[best].year, chance: p[best] };
-  }
+/* What the rings say about the year on the papers. `sure` is the chance we ask for before
+   saying anything. Lost outer rings only make a tree look older, so a ring that grew after
+   the stated year still counts against the papers even if the bark is gone. */
+export function verdict(sc, p, claim, sure) {
+  sure = sure || .95;
+  let after = 0, alive = null, tail = 0, best = 0;
+  sc.forEach((s, i) => { if (s.year > claim) after += p[i]; if (p[i] > p[best]) best = i; });
+  for (let i = sc.length - 1; i >= 0; i--) { tail += p[i]; if (tail >= sure) { alive = sc[i].year; break; } }
+  const says = after >= sure ? 'against' : 1 - after >= sure ? 'fits' : 'unsure';
+  return { says, after, alive, best: sc[best].year, chance: p[best] };
+}
 
-  const rad = Math.PI / 180;
-  function km(a, b) {
-    const s = Math.sin((a.lat - b.lat) * rad / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin((a.lon - b.lon) * rad / 2) ** 2;
-    return 12742 * Math.asin(Math.min(1, Math.sqrt(s)));
+const rad = Math.PI / 180;
+export function km(a, b) {
+  const s = Math.sin((a.lat - b.lat) * rad / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin((a.lon - b.lon) * rad / 2) ** 2;
+  return 12742 * Math.asin(Math.min(1, Math.sqrt(s)));
+}
+/* the forests to compare with, nearest first, same kind of tree counting more */
+export function near(place, forests, o) {
+  o = Object.assign({ k: 10, reach: 600, scale: 250, other: .35 }, o);
+  const L = [];
+  for (const f of forests) {
+    const d = km(place, f); if (d > o.reach || (o.skip && o.skip(f, d))) continue;
+    const kin = place.sp && f.sp === place.sp ? 1 : place.sp && f.sp.slice(0, 2) === place.sp.slice(0, 2) ? .8 : o.other;
+    L.push(Object.assign({}, f, { d, w: kin * Math.exp(-d / o.scale) }));
   }
-  /* the forests to compare with, nearest first, same kind of tree counting more */
-  function near(place, forests, o) {
-    o = Object.assign({ k: 10, reach: 600, scale: 250, other: .35 }, o);
-    const L = [];
-    for (const f of forests) {
-      const d = km(place, f); if (d > o.reach || (o.skip && o.skip(f, d))) continue;
-      const kin = place.sp && f.sp === place.sp ? 1 : place.sp && f.sp.slice(0, 2) === place.sp.slice(0, 2) ? .8 : o.other;
-      L.push(Object.assign({}, f, { d, w: kin * Math.exp(-d / o.scale) }));
-    }
-    return L.filter(f => f.w > .01).sort((a, b) => b.w - a.w).slice(0, o.k);
-  }
+  return L.filter(f => f.w > .01).sort((a, b) => b.w - a.w).slice(0, o.k);
+}
 
-  const api = { detrend, agree, scores, chances, verdict, near, km };
-  if (typeof module !== 'undefined') module.exports = api; else root.Dating = api;
-})(typeof self !== 'undefined' ? self : this);

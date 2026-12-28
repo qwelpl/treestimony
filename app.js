@@ -1,6 +1,8 @@
-'use strict';
-const $ = id => document.getElementById(id), D = self.Dating, MODEL = 'rings.onnx';
-const YEAR0 = 1850, NOW = new Date().getFullYear(), SKIP = 4, HEAT = { near: .8, far: .2 }, SURE = .95;
+import { detrend, scores, chances, verdict, near, km } from './date.js';
+import { read, centre } from './reader.js';
+
+const $ = id => document.getElementById(id), MODEL = 'rings.onnx';
+const YEAR0 = 1850, NOW = new Date().getFullYear(), SKIP = 4, HEAT = { close: .8, far: .2 }, SURE = .95;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const get = (u, k) => fetch(u).then(r => { if (!r.ok) throw Error(u + ' ' + r.status); return r[k](); });
 const img = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(Error(u)); i.src = u; });
@@ -18,13 +20,13 @@ const ready = Promise.all([get('ref/forests.json', 'json'), get('ref/forests.bin
 /* Everything the page says about a tree comes out of here. */
 function askRings(widths, place, claim, o) {
   o = o || {};
-  const x = D.detrend(widths).slice(o.fromCentre ? SKIP : 0);
-  const close = local.filter(f => D.km(place, f) < 120 && (!place.sp || place.sp.slice(0, 2) === 'PI')).map(f => ({ ...f, w: 1 }));
-  const refs = close.length ? close : D.near(place, forests, { skip: o.skip });
+  const x = detrend(widths).slice(o.fromCentre ? SKIP : 0);
+  const close = local.filter(f => km(place, f) < 120 && (!place.sp || place.sp.slice(0, 2) === 'PI')).map(f => ({ ...f, w: 1 }));
+  const refs = close.length ? close : near(place, forests, { skip: o.skip });
   if (!refs.length) return { none: 'far', refs };
   if (x.length < (close.length ? 9 : 30)) return { none: 'few', refs, rings: widths.length };
-  const y0 = close.length ? 1990 : YEAR0, sc = D.scores(x, refs, y0, NOW), p = D.chances(sc, close.length ? HEAT.near : HEAT.far);
-  return { ...D.verdict(sc, p, claim, SURE), sc, p, refs, x, close: close.length > 0, rings: widths.length, claim };
+  const y0 = close.length ? 1990 : YEAR0, sc = scores(x, refs, y0, NOW), p = chances(sc, close.length ? HEAT.close : HEAT.far);
+  return { ...verdict(sc, p, claim, SURE), sc, p, refs, x, close: close.length > 0, rings: widths.length, claim };
 }
 const widthsOf = rings => rings.map((r, i) => r.mean - (i ? rings[i - 1].mean : 0));
 
@@ -107,7 +109,7 @@ function discFrom(w) {
 function paintDisc(ans) {
   const cv = $('disc'), c = cv.getContext('2d'), t = trees[at], W = cv.width, k = W * .43, g = t.disc, n = g.length;
   c.clearRect(0, 0, W, W); ringPath(c, g[n - 1].r.map(v => v * 1.055), W / 2, W / 2, k); c.fillStyle = '#4a2a1a'; c.fill();
-  const x = D.detrend(t.w); for (let i = n - 1; i >= 0; i--) { ringPath(c, g[i].r, W / 2, W / 2, k); const v = Math.max(-1, Math.min(1, x[i] / 2)); c.fillStyle = `hsl(${19 + 5 * v},${54}%,${47 + 9 * v + (i > n * .9 ? 7 : 0)}%)`; c.fill(); if (i % 1 === 0) { c.strokeStyle = '#5b2a14'; c.globalAlpha = .5; c.lineWidth = .7; c.stroke(); c.globalAlpha = 1; } }
+  const x = detrend(t.w); for (let i = n - 1; i >= 0; i--) { ringPath(c, g[i].r, W / 2, W / 2, k); const v = Math.max(-1, Math.min(1, x[i] / 2)); c.fillStyle = `hsl(${19 + 5 * v},${54}%,${47 + 9 * v + (i > n * .9 ? 7 : 0)}%)`; c.fill(); if (i % 1 === 0) { c.strokeStyle = '#5b2a14'; c.globalAlpha = .5; c.lineWidth = .7; c.stroke(); c.globalAlpha = 1; } }
   if (ans && ans.says === 'against') { const cut = n - 1 - (ans.best - 1976); if (cut > 0) { c.save(); ringPath(c, g[n - 1].r, W / 2, W / 2, k); const p = g[cut].r; for (let i = p.length; i >= 0; i--) { const a = i / p.length * 6.28319, q = p[i % p.length] * k; c[i === p.length ? 'moveTo' : 'lineTo'](W / 2 + Math.cos(a) * q, W / 2 + Math.sin(a) * q); } c.closePath(); c.fillStyle = '#ff3d1ca0'; c.fill('evenodd'); c.restore(); } }
   $('capA').textContent = `Drawn from ${n} measured rings. ${t.name}, ${t.country}. This is a drawing, not a photo.`;
 }
@@ -136,7 +138,7 @@ async function takePhoto(src, place) {
   try {
     const b = await (src instanceof Blob ? createImageBitmap(src, { imageOrientation: 'from-image' }) : img(src)); if (me !== job) return;
     const s = Math.min(1, 2000 / Math.max(b.width, b.height)), cv = el('canvas', { width: Math.round(b.width * s), height: Math.round(b.height * s) }); const c = cv.getContext('2d', { willReadFrequently: true }); c.imageSmoothingQuality = 'high'; c.drawImage(b, 0, 0, cv.width, cv.height);
-    pic = cv; pic.data = c.getImageData(0, 0, cv.width, cv.height); spot = self.Reader.centre(pic.data); pic.name = src instanceof Blob ? src.name : place && place.name;
+    pic = cv; pic.data = c.getImageData(0, 0, cv.width, cv.height); spot = centre(pic.data); pic.name = src instanceof Blob ? src.name : place && place.name;
     if (place) { where = place; $('kind').value = 'PI'; $('claim').value = 2019; showPlace(); }
     paintPhoto(); hint('Is the red mark on the centre of the rings? If not, tap the centre.');
   } catch (e) { console.error(e); if (me === job) hint("That photo couldn't be opened. Try a JPG or PNG."); }
@@ -151,7 +153,7 @@ async function askMine() {
   const claim = +$('claim').value; if (!(claim >= 1850 && claim <= NOW)) { $('claim').focus(); return; }
   const me = job; $('go').disabled = true;
   try {
-    if (!reading) { hint('Reading the rings.'); await new Promise(r => setTimeout(r, 30)); const o = await loadOrt(); const r = await self.Reader.read(o, MODEL, pic.data, spot[0], spot[1], self.Reading); if (me !== job) return; reading = r; }
+    if (!reading) { hint('Reading the rings.'); await new Promise(r => setTimeout(r, 30)); const o = await loadOrt(); const r = await read(o, MODEL, pic.data, spot[0], spot[1]); if (me !== job) return; reading = r; }
     await ready; const place = { ...where, sp: $('kind').value };
     last = reading.rings.length ? askRings(widthsOf(reading.rings), place, claim, { fromCentre: true }) : { none: 'few', rings: 0 };
     paintPhoto(reading, last.none ? null : last); hint(`${reading.rings.length} rings found.`); showResult(claim);
@@ -160,7 +162,7 @@ async function askMine() {
 $('go').onclick = askMine;
 
 function showResult(claim) {
-  const r = $('result'), a = last, n = reading.rings.length; r.hidden = false; r.className = 'result ' + (a.says || ''); const near = a.refs && a.refs[0];
+  const r = $('result'), a = last, n = reading.rings.length; r.hidden = false; r.className = 'result ' + (a.says || ''); const first = a.refs && a.refs[0];
   const title = a.none === 'far' ? 'No measured forest is close enough' : a.none === 'few' ? 'Not enough rings to say' : a.says === 'against' ? `This tree was still growing in ${a.alive}` : a.says === 'fits' ? 'The rings agree with the papers' : "The rings don't settle it";
   const body = a.none === 'far' ? 'There is no ring record within 600 km of that place. A few stumps from the same forest with known cutting dates would be needed.'
     : a.none === 'few' ? `The app found ${n} rings. Away from forests it knows well, it needs at least 30 after the first four.`
@@ -168,7 +170,7 @@ function showResult(claim) {
     : a.says === 'fits' ? `The best match for the last ring is ${a.best}, and the papers say ${claim}. Outer rings can be stripped off, so this does not prove the papers are right.`
     : `The best match is ${a.best}, but other years fit nearly as well. The app stays quiet when it is less than 95% sure.`;
   const kids = [el('h3', { textContent: title }), el('p', { textContent: body })];
-  if (!a.none) kids.push(table([['Rings found', String(n)], ['Best match for the last ring', `${a.best} (${pct(a.chance)})`], ['Compared with', a.refs.length === 1 ? near.name : `${a.refs.length} forests, nearest ${near.name}`]]));
+  if (!a.none) kids.push(table([['Rings found', String(n)], ['Best match for the last ring', `${a.best} (${pct(a.chance)})`], ['Compared with', a.refs.length === 1 ? first.name : `${a.refs.length} forests, nearest ${first.name}`]]));
   kids.push(el('p', { className: 'small', textContent: 'This is a reason to look closer and call a tree ring lab. It is not proof on its own.' }));
   const row = el('div', { className: 'row' }); if (!a.none) row.append(el('button', { className: 'big', textContent: 'Save the evidence sheet', onclick: saveSheet }), el('a', { className: 'link', href: '#work', textContent: 'Check our working', style: 'display:flex;align-items:center' })); kids.push(row);
   r.replaceChildren(...kids); r.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' }); drawTrace();
@@ -202,8 +204,8 @@ function paintMap() {
   if (where) { c.strokeStyle = RED; c.fillStyle = RED; c.lineWidth = 2; c.beginPath(); c.arc(X(where.lon), Y(where.lat), 8, 0, 7); c.stroke(); c.beginPath(); c.arc(X(where.lon), Y(where.lat), 2.5, 0, 7); c.fill(); }
 }
 function showPlace() {
-  paintMap(); if (!forests) return; const own = local.filter(f => D.km(where, f) < 120), all = own.concat(D.near({ ...where, sp: $('kind').value }, forests, { k: 9999 })), s = all.slice().sort((a, b) => (a.d || D.km(where, a)) - (b.d || D.km(where, b)))[0];
-  $('place').textContent = all.length ? `${all.length} measured ${all.length === 1 ? 'forest' : 'forests'} within reach. The nearest is ${s.name}, ${Math.round(s.d || D.km(where, s))} km away.` : 'No measured forest within 600 km of there.';
+  paintMap(); if (!forests) return; const own = local.filter(f => km(where, f) < 120), all = own.concat(near({ ...where, sp: $('kind').value }, forests, { k: 9999 })), s = all.slice().sort((a, b) => (a.d || km(where, a)) - (b.d || km(where, b)))[0];
+  $('place').textContent = all.length ? `${all.length} measured ${all.length === 1 ? 'forest' : 'forests'} within reach. The nearest is ${s.name}, ${Math.round(s.d || km(where, s))} km away.` : 'No measured forest within 600 km of there.';
 }
 $('map').onclick = e => { const r = $('map').getBoundingClientRect(); where = { lon: Math.round(((e.clientX - r.left) / r.width * 360 - 180) * 10) / 10, lat: Math.round((84 - (e.clientY - r.top) / r.height * 144) * 10) / 10 }; ready.then(showPlace); };
 $('kind').onchange = () => where ? showPlace() : paintMap();
@@ -218,10 +220,20 @@ get('results.json', 'json').then(r => {
 let trace = null, claimAt = 0;
 function drawTrace() {
   if (!trace) return; const t = trace.claims[claimAt], fill = s => s.replace('{alive}', last && last.alive || heroAns && heroAns.alive || '').replace('{rings}', reading ? reading.rings.length : hero ? hero.rings.length : '').replace('{refs}', last && last.refs ? last.refs.length : local ? local.length : '');
-  $('trace').replaceChildren(el('div', { className: 'claims', role: 'group' }, trace.claims.map((q, i) => { const b = el('button', { textContent: fill(q.says), onclick: () => { claimAt = i; drawTrace(); $('trace').querySelectorAll('.claims button')[i].focus(); } }); b.setAttribute('aria-pressed', i === claimAt); return b; })), el('ol', { className: 'chain' }, t.chain.map(q => el('li', {}, [el('b', { textContent: q.name }), el('span', { textContent: q.what }), el('span', { textContent: q.where || '' })]))));
+  const pick = i => { claimAt = i; drawTrace(); $('trace').querySelectorAll('.claims button')[i].focus(); };
+  $('trace').replaceChildren(el('div', { className: 'claims', role: 'group' }, trace.claims.map((q, i) => { const b = el('button', { textContent: fill(q.says), onclick: () => pick(i) }); b.setAttribute('aria-pressed', i === claimAt); return b; })), el('div', { className: 'under' }, [el('canvas', { id: 'web' }), el('ol', { className: 'chain' }, t.chain.map(q => el('li', {}, [el('b', { textContent: q.name }), el('span', { textContent: q.what }), el('span', { className: 'at', textContent: q.where || '' })])))]));
+  paintWeb(t.ids);
+}
+/* the whole project as Graphify sees it, with this claim's path lit up */
+function paintWeb(ids) {
+  const cv = $('web'); if (!cv) return; const r = devicePixelRatio || 1, w = cv.clientWidth, h = Math.max(320, Math.min(520, w * .72)), m = trace.map, c = cv.getContext('2d'), P = m.nodes.map(n => [24 + n.x * (w - 48), 26 + n.y * (h - 52)]);
+  cv.width = w * r; cv.height = h * r; cv.style.height = h + 'px'; c.scale(r, r); const line = (a, b) => { c.beginPath(); c.moveTo(...P[a]); c.lineTo(...P[b]); c.stroke(); };
+  c.strokeStyle = '#17231d30'; c.lineWidth = 1; for (const [a, b] of m.links) line(a, b); c.fillStyle = '#17231d70'; for (const p of P) { c.beginPath(); c.arc(...p, 3, 0, 7); c.fill(); }
+  c.strokeStyle = c.fillStyle = '#b32a10'; c.lineWidth = 4; ids.slice(1).forEach((b, i) => line(ids[i], b)); c.font = '600 15px Instrument,sans-serif'; c.textBaseline = 'middle';
+  ids.forEach(i => { const [x, y] = P[i], t = m.nodes[i].t, q = c.measureText(t).width, left = x + q + 20 > w; c.fillStyle = '#b32a10'; c.beginPath(); c.arc(x, y, 8, 0, 7); c.fill(); c.fillStyle = '#f1c987e8'; c.fillRect(left ? x - q - 18 : x + 11, y - 11, q + 6, 22); c.fillStyle = '#17231d'; c.fillText(t, left ? x - q - 15 : x + 14, y); });
 }
 get('trace.json', 'json').then(async t => { trace = t; await heroReady; drawTrace(); }).catch(() => { $('work').hidden = true; });
-addEventListener('resize', () => { paintMap(); paintSlide(+$('slide').value); });
+addEventListener('resize', () => { paintMap(); paintSlide(+$('slide').value); if (trace) paintWeb(trace.claims[claimAt].ids); });
 paintPhoto(); hint('Your photo will show here.');
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 self.Treestimony = { askRings, widthsOf, ready, heroReady, get state() { return { last, reading, spot, pic, where, heroAns }; }, takePhoto, askMine, sheet };
