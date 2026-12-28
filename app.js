@@ -236,12 +236,21 @@ get('results.json', 'json').then(r => {
   $('nums').replaceChildren(...r.nums.map(([b, t]) => el('p', {}, [el('b', { textContent: b }), t])));
   $('limits').replaceChildren(...r.limits.map(t => el('li', { textContent: t }))); $('src').replaceChildren(...r.sources.flatMap(([t, u]) => [u ? el('a', { href: u, textContent: t }) : t, ' ']));
 });
-let trace = null, claimAt = 0;
+let trace = null, claimAt = 0, dot = -1;
 function drawTrace() {
   if (!trace) return; const t = trace.claims[claimAt], fill = s => s.replace('{alive}', last && last.alive || heroAns && heroAns.alive || '').replace('{rings}', reading ? reading.rings.length : hero ? hero.rings.length : '').replace('{refs}', last && last.refs ? last.refs.length : local ? local.length : '');
-  const pick = i => { claimAt = i; drawTrace(); $('trace').querySelectorAll('.claims button')[i].focus(); };
-  $('trace').replaceChildren(el('div', { className: 'claims', role: 'group' }, trace.claims.map((q, i) => { const b = el('button', { textContent: fill(q.says), onclick: () => pick(i) }); b.setAttribute('aria-pressed', i === claimAt); return b; })), el('div', { className: 'under' }, [el('canvas', { id: 'web' }), el('ol', { className: 'chain' }, t.chain.map(q => el('li', {}, [el('b', { textContent: q.name }), el('span', { textContent: q.what }), el('span', { className: 'at', textContent: q.where || '' })])))]));
-  paintWeb(t.ids);
+  const pick = i => { claimAt = i; dot = -1; drawTrace(); $('trace').querySelectorAll('.claims button')[i].focus(); };
+  $('trace').replaceChildren(el('div', { className: 'claims', role: 'group' }, trace.claims.map((q, i) => { const b = el('button', { textContent: fill(q.says), onclick: () => pick(i) }); b.setAttribute('aria-pressed', i === claimAt); return b; })), el('div', { className: 'under' }, [el('div', {}, [el('canvas', { id: 'web', onclick: tapWeb }), el('p', { id: 'fall', className: 'fall' })]), el('ol', { className: 'chain' }, t.chain.map(q => el('li', {}, [el('b', { textContent: q.name }), el('span', { textContent: q.what }), el('span', { className: 'at', textContent: q.where || '' }), ...(q.code ? [el('details', {}, [el('summary', { textContent: q.name === 'Its tests' ? 'See the test' : 'See the code' }), el('pre', { textContent: q.code, tabIndex: 0 })])] : [])])))]));
+  paintWeb(t.ids); fallText();
+}
+/* turns the map around: from one piece of code to every sentence that would fall with it */
+function tapWeb(e) {
+  const cv = $('web'), b = cv.getBoundingClientRect(), w = b.width, h = b.height, x = e.clientX - b.left, y = e.clientY - b.top; let d = 26; dot = -1;
+  trace.map.nodes.forEach((n, i) => { const q = Math.hypot(24 + n.x * (w - 48) - x, 26 + n.y * (h - 52) - y); if (q < d) { d = q; dot = i; } }); paintWeb(dot < 0 ? trace.claims[claimAt].ids : [dot]); fallText();
+}
+function fallText() {
+  const p = $('fall'); if (dot < 0) { p.textContent = 'Tap any dot to see which sentences would fall if that code were wrong.'; return; }
+  const n = trace.map.nodes[dot], c = trace.claims.filter(q => q.rests.includes(dot)); p.replaceChildren(el('b', { textContent: `${n.t} in ${n.f}. ` }), n.what ? n.what + ' ' : '', c.length ? `If it were wrong, ${c.length === trace.claims.length ? 'every sentence' : c.length === 1 ? 'one sentence' : c.length + ' sentences'} here would fall. ` + c.map(q => q.says.replace('{rings} rings found', 'How many rings there are').replace(' {alive}', ' that year').replace('{refs}', 'nearby')).join('. ') + '.' : 'No sentence in the result rests on it.');
 }
 /* the whole project as Graphify sees it, with this claim's path lit up */
 function paintWeb(ids) {
@@ -252,7 +261,7 @@ function paintWeb(ids) {
   ids.forEach(i => { const [x, y] = P[i], t = m.nodes[i].t, q = c.measureText(t).width, left = x + q + 20 > w; c.fillStyle = '#b32a10'; c.beginPath(); c.arc(x, y, 8, 0, 7); c.fill(); c.fillStyle = '#f1c987e8'; c.fillRect(left ? x - q - 18 : x + 11, y - 11, q + 6, 22); c.fillStyle = '#17231d'; c.fillText(t, left ? x - q - 15 : x + 14, y); });
 }
 get('trace.json', 'json').then(async t => { trace = t; await heroReady; drawTrace(); }).catch(() => { $('work').hidden = true; });
-addEventListener('resize', () => { paintMap(); paintSlide(+$('slide').value); if (trace) paintWeb(trace.claims[claimAt].ids); });
+addEventListener('resize', () => { paintMap(); paintSlide(+$('slide').value); if (trace) paintWeb(dot < 0 ? trace.claims[claimAt].ids : [dot]); });
 paintPhoto(); hint('Your photo will show here.');
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 self.Treestimony = { askRings, widthsOf, ready, heroReady, get state() { return { last, reading, spot, pic, where, heroAns }; }, takePhoto, askMine, sheet };
