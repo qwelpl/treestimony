@@ -21,7 +21,7 @@ function loop(edge, A, R, lo, hi, step) {
   for (let n = 0; n < N; n++) {
     const a = n % A, p = (a + A - 1) % A;
     for (let r = lo[a]; r <= hi[a]; r++) {
-      let b = -1e9, f = 0; 
+      let b = -1e9, f = 0;
       for (let d = -step; d <= step; d++) { const q = r + d; if (n && (q < lo[p] || q > hi[p]) || q < 0 || q >= R) continue; const v = best[q] - .035 * Math.abs(d); if (v > b) { b = v; f = d; } }
       if (b === -1e9) { const q = Math.max(lo[p], Math.min(hi[p], r)); f = q - r; b = best[q] - .035 * Math.abs(f); }
       next[r] = b + edge[a * R + r]; from[n * R + r] = f;
@@ -61,5 +61,6 @@ export function rings(edge, wood, A, R, o) {
   /* the bark closes the last ring, even where its line is too faint to follow */
   const n = list.length, lastGap = n > 5 ? median(list.slice(-5).map((r, i, a) => i ? r.mean - a[i - 1].mean : 1e9).slice(1)) : 1e9, r = Float64Array.from(e), mean = Math.sqrt(r.reduce((x, y) => x + y * y, 0) / A);
   if (n && mean - list[n - 1].mean > o.close * lastGap) list.push({ sure: .5, r, mean });
+  for (let i = 1; i < list.length; i++) { const p = list[i - 1].r, q = list[i].r; for (let a = 0; a < A; a++) q[a] = Math.max(q[a], p[a] + 1); }
   return { rings: list, edge: e };
 }
