@@ -55,15 +55,11 @@ The data source named at the end of each path is written by hand in `graph/data.
 Run them again with `node sim/measure.js`, `node sim/photos.mjs` and `node sim/loads.mjs sim/photos.json`.
 
 ## What it can't do
-- It needs a clean or sanded cut and the whole end in one sharp photo. We also tried 38 rough saw logs from Finland. Their rings were too faint for it, and it refused to guess on all of them. 24 of those photos set the limit for refusing and 14 checked it.
-- One log often isn't enough. The app picked the exact year from a single photo in 35 of 72 tries, and it stays quiet when it isn't sure.
-- The loads were made up by drawing photos of 18 trees from one forest that really were cut in the same year. Logs cut at different times should be asked one by one.
-- It needs measured forests nearby. Most of the world's records come from North America and Europe, and few come from the tropics, where many trees grow without clear yearly rings.
-- Young trees are hard. With 30 rings the wider test gave the exact year only 34% of the time. The Uruguay pines work with about 20 because the app has records from the same district.
-- All the test photos are of pine from one district in Uruguay, on clean discs. It has not been tried on a truck, at a border or on alerce photos.
-- The alerce test used ring widths measured by scientists, not photos.
-- Rings that agree with the papers do not prove them right, because outer wood can be stripped off.
-- An answer is a reason to look closer and call a tree ring lab. It is not proof on its own.
+- Read rough saw cuts. We tried 38 Finnish saw logs, and it refused to guess on all of them.
+- Date a tree with no measured forest nearby, which rules out most of the tropics.
+- Always settle it from one log.
+- Prove papers right. Outer wood can be stripped off.
+- Vouch for photos of alerce yet. The photo test was clean pine discs from one district in Uruguay.
 
 ## Data and credits
 - Photos and traced rings by the UruDendro project (UruDendro 1, 2 and 4 on Zenodo, records 15110647, 15652452 and 15653340, CC BY 4.0).

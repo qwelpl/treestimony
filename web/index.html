@@ -21,75 +21,77 @@
   <div class="log"><canvas id="log" width="1200" height="1200" role="img" aria-label="End of a cut pine log, showing its rings"></canvas><output id="year" class="year" aria-hidden="true"></output></div>
   <div class="say">
     <h1 id="h">The papers say this tree was cut in 2019.</h1>
-    <p id="lead" class="lead">Its rings may say something else. Treestimony reads them from a photo.</p>
+    <p id="lead" class="lead">Its rings may say something else.</p>
     <div class="paper" id="paper">
       <p class="pt">Timber transport permit</p>
       <dl><dt>Load</dt><dd>Pine logs, 24 pieces</dd><dt>From</dt><dd>Rivera, Uruguay</dd><dt>Date felled</dt><dd class="d">14 March 2019</dd></dl>
       <p class="stamp" id="stamp" hidden>Can't be true</p>
     </div>
     <div class="row"><button id="ask" class="big">Ask the tree</button><a id="next" class="big ghost" href="#yours" hidden>Check your own log</a><button id="again" class="link" hidden>Play it again</button></div>
-    <p class="small" id="fine">The log is real and one of the clearest we tested. The permit is made up.</p>
+    <p class="small" id="fine">A real log, one of the clearest we tested. The permit is made up.</p>
   </div>
 </section>
 
 <section class="how band" id="how">
-  <h2>Trees that grew together remember the same years</h2>
-  <p class="wide">A dry year leaves a thin ring. A good year leaves a wide one. Every tree in a forest gets the same mix, in the same order, so the pattern works like a barcode with dates on it. Slide this log's pattern until it lines up with its neighbours. Their records stop in 2021, so the older rings make the match and the newer ones are counted outwards.</p>
+  <h2>Trees remember the same years</h2>
+  <p class="wide">Dry years leave thin rings and good years leave wide ones. Slide the log until it matches its forest.</p>
   <div class="bars">
-    <p class="lab"><b>The forest.</b> Pines nearby with known cutting years</p><canvas id="forest" height="92" aria-hidden="true"></canvas>
-    <p class="lab"><b>This log.</b> Read from the photo</p><canvas id="mine" height="92" aria-hidden="true"></canvas>
+    <p class="lab"><b>The forest</b></p><canvas id="forest" height="92" aria-hidden="true"></canvas>
+    <p class="lab"><b>This log</b></p><canvas id="mine" height="92" aria-hidden="true"></canvas>
     <label class="slide"><span>Last ring grew in <output id="sy">2019</output></span><input id="slide" type="range" min="2012" max="2026" step="1" value="2019"></label>
     <p class="match" id="match" role="status"></p>
-    <div id="fit" class="fit" aria-hidden="true"></div>
   </div>
-  <p class="wide">A tree can lose rings from the outside when bark and wood are stripped off. That only makes it look older. So a ring that grew after the date on the papers still counts against them.</p>
+  <details class="more"><summary>How sure is that?</summary>
+    <div id="fit" class="fit" aria-hidden="true"></div>
+    <p>Taller bars fit better. The nearby records stop in 2021, so the older rings make the match and the newer ones are counted outwards.</p>
+    <p>Stripping off outer wood only makes a tree look older. So a ring that grew after the date on the papers still counts against them.</p>
+  </details>
 </section>
 
 <section class="alerce band" id="alerce">
   <div class="two">
     <div>
-      <h2>One tree has had this problem for fifty years</h2>
-      <p>The alerce of southern Chile and Argentina can live more than 3,600 years. Chile banned cutting living ones in 1976. Wood from trees that <b>died before 1976</b> can still be sold with a permit.</p>
-      <p>So the date a tree died decides if its timber is legal. The Royal Botanic Garden Edinburgh writes that finding that date "can be problematic", and that forests have been burned on purpose to make more dead wood to sell.</p>
-      <p>Here are real alerce trees from a public research archive. Say one of them is on a truck and its papers say it died in 1970.</p>
+      <h2>For one tree, the date is the law</h2>
+      <p>Chile banned cutting living alerce trees in 1976. Wood from trees that <b>died before then</b> can still be sold.</p>
+      <p>Say this one is on a truck, and its papers say it died in 1970.</p>
       <div class="row"><button id="askA" class="big">Ask this tree</button><button id="otherA" class="link">Try another tree</button></div>
       <p class="say2" id="sayA" role="status"></p>
     </div>
     <figure><canvas id="disc" width="900" height="900" role="img" aria-label="An alerce drawn from its measured rings"></canvas><figcaption id="capA"></figcaption></figure>
   </div>
-  <div class="nums" id="nums"></div>
+  <details class="more"><summary>Why the date is hard to prove</summary><p>The Royal Botanic Garden Edinburgh writes that finding when an alerce died "can be problematic", and that forests have been set on fire on purpose to make more dead wood to sell. Alerces can live more than 3,600 years.</p></details>
 </section>
 
 <section class="yours band" id="yours">
   <h2>Check a log</h2>
-  <p class="wide">Use a sharp photo of the whole cut end, taken straight on. Freshly cut or sanded wood reads best. One log can be enough to catch a false date. A few logs from the same load are much surer. Your photos stay on this device.</p>
   <div class="tool">
-    <div class="stage" id="stage"><canvas id="photo" width="1000" height="760" aria-label="Your photo. Tap the centre of the rings"></canvas><p id="hint" class="hint" role="status"></p></div>
+    <div class="stage" id="stage"><canvas id="photo" width="1000" height="760" aria-label="Your photo. Tap the centre of the rings"></canvas><div class="scan" aria-hidden="true"></div><canvas id="lens" class="lens" width="380" height="380" aria-hidden="true"></canvas><p id="hint" class="hint" role="status"></p></div>
     <form id="form" onsubmit="return false">
-      <fieldset><legend>1. The photo</legend>
-        <label class="big file">Choose a photo<input id="file" type="file" accept="image/*"></label>
-        <p class="small">Or try a real log the reader has never seen</p><div id="samples" class="samples"></div><button id="all" type="button" class="link">Ask all of them as one load</button></fieldset>
-      <fieldset><legend>2. Where it grew</legend>
+      <label class="big file" id="drop">Choose or drop a photo<input id="file" type="file" accept="image/*"></label>
+      <p class="small">A clean cut, whole and straight on. It stays on this device.</p>
+      <p class="or">Or try a real log</p><div id="samples" class="samples"></div><button id="all" type="button" class="link">Ask all four as one load</button>
+      <details id="where"><summary><span id="place" role="status">Where did it grow?</span></summary>
         <canvas id="map" height="230" aria-label="World map of forests. Tap where the tree grew"></canvas>
-        <p id="place" class="small" role="status">Tap the map. Every dot is a forest whose rings have been measured.</p>
-        <label>Kind of tree <select id="kind"><option value="">Not sure</option></select></label></fieldset>
-      <fieldset><legend>3. What the papers say</legend>
-        <label>Year it was cut <input id="claim" type="number" inputmode="numeric" min="1850" max="2026" value="2019"></label></fieldset>
+        <p class="small">Tap the map. Every dot is a forest whose rings have been measured.</p>
+        <label>Kind of tree <select id="kind"><option value="">Not sure</option></select></label></details>
+      <label class="year2">Its papers say it was cut in <input id="claim" type="number" inputmode="numeric" min="1850" max="2026" value="2019"></label>
       <button id="go" class="big" type="button">Ask the tree</button>
     </form>
   </div>
   <div id="result" class="result" hidden></div>
 </section>
 
-<section class="work band" id="work">
-  <h2>Check our working</h2>
-  <p class="wide" id="workp">A tool that says a paper is false should show where that comes from. Pick a sentence from the result above and follow it down to the code, the test and the data it rests on. The links come from Graphify, which maps this project's source code. If a link breaks, this page can't be built.</p>
-  <div id="trace"></div>
+<section class="limits band" id="tested">
+  <h2>How well it works</h2>
+  <div class="nums" id="nums"></div>
+  <div class="two up"><details class="more"><summary>How we tested it</summary><ul id="tests"></ul></details>
+  <details class="more" open><summary>What it can't do</summary><ul id="limits"></ul></details></div>
 </section>
 
-<section class="limits band">
-  <h2>What it can't do</h2>
-  <ul id="limits"></ul>
+<section class="work band" id="work">
+  <h2>Check our working</h2>
+  <p class="wide" id="workp">Pick a sentence and follow it to the code, the test and the data behind it. Graphify maps the links.</p>
+  <div id="trace"></div>
 </section>
 </main>
 <footer class="band"><p id="src"></p></footer>
