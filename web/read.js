@@ -14,49 +14,49 @@ export function edges(wood, A, R) {
   return out;
 }
 
-function blur(src, n, s) {
-  if (s < .3) return Float64Array.from(src);
-  const h = Math.ceil(3 * s), k = [], out = new Float64Array(n); let t = 0;
-  for (let i = -h; i <= h; i++) { const v = Math.exp(-i * i / (2 * s * s)); k.push(v); t += v; }
-  for (let i = 0; i < n; i++) { let v = 0; for (let j = -h; j <= h; j++) v += k[j + h] * (src[Math.max(0, Math.min(n - 1, i + j))]); out[i] = v / t; }
+/* The best closed line between two others: the way round the log that stays on ring edges the
+   most. It goes round twice so the two ends meet, and keeps the middle lap. */
+function loop(edge, A, R, lo, hi, step) {
+  const N = 2 * A, best = new Float32Array(R).fill(0), next = new Float32Array(R), from = new Int8Array(N * R);
+  for (let n = 0; n < N; n++) {
+    const a = n % A, p = (a + A - 1) % A;
+    for (let r = lo[a]; r <= hi[a]; r++) {
+      let b = -1e9, f = 0;
+      for (let d = -step; d <= step; d++) { const q = r + d; if (n && (q < lo[p] || q > hi[p]) || q < 0 || q >= R) continue; const v = best[q] - .035 * Math.abs(d); if (v > b) { b = v; f = d; } }
+      next[r] = b + edge[a * R + r]; from[n * R + r] = f;
+    }
+    best.set(next);
+  }
+  let r = lo[A - 1]; for (let q = lo[A - 1]; q <= hi[A - 1]; q++) if (best[q] > best[r]) r = q;
+  const out = new Int16Array(A); let sum = 0, on = 0;
+  for (let n = N - 1; n > 0; n--) { if (n >= A / 2 && n < A * 1.5) { const a = n % A, e = edge[a * R + r]; out[a] = r; sum += e; on += e > .3; } r += from[n * R + r]; }
+  return { r: out, sure: sum / A, on: on / A };
+}
+
+/* Keeps the crest of each line and drops its soft sides, so one edge can't count as two. */
+function crest(edge, A, R) {
+  const out = new Float32Array(A * R);
+  for (let a = 0; a < A; a++) for (let r = 1; r < R - 1; r++) {
+    const i = a * R + r, v = edge[i]; let top = true;
+    for (let d = -3; d <= 3 && top; d++) if (d && r + d >= 0 && r + d < R && edge[i + d] > v) top = false;
+    if (top) { out[i] = v; out[i - 1] = Math.max(out[i - 1], .8 * edge[i - 1]); out[i + 1] = Math.max(out[i + 1], .8 * edge[i + 1]); }
+  }
   return out;
 }
 
-/* bend one direction's profile onto the shared one, moving a little at a time */
-function warp(row, T, n, D, cost) {
-  const S = 2 * D + 1, prev = new Float64Array(S), cur = new Float64Array(S), from = new Int8Array(n * S);
-  for (let i = 0; i < n; i++) {
-    for (let s = 0; s < S; s++) {
-      let b = prev[s], f = 0;
-      if (s && prev[s - 1] - cost > b) { b = prev[s - 1] - cost; f = -1; }
-      if (s < S - 1 && prev[s + 1] - cost > b) { b = prev[s + 1] - cost; f = 1; }
-      const j = i + s - D; cur[s] = b + (j >= 0 && j < n ? row[j] * T[i] : 0) - .0004 * Math.abs(s - D); from[i * S + s] = f;
-    }
-    prev.set(cur);
-  }
-  const d = new Int16Array(n); let s = 0; for (let k = 1; k < S; k++) if (prev[k] > prev[s]) s = k;
-  for (let i = n - 1; i >= 0; i--) { d[i] = s - D; s += from[i * S + s]; }
-  return d;
-}
-
-/* Lines up all directions, so one ring is one peak, and keeps the peaks most directions agree on. */
+/* Finds the clearest ring, then looks again on both sides of it, until nothing clear is left.
+   Working between known rings means no two can cross. */
 export function rings(edge, wood, A, R, o) {
-  o = Object.assign({ n: 640, reach: 30, min: .3, gap: 5, cost: .1 }, o);
-  const n = o.n, e = edges(wood, A, R), rows = [];
-  for (let a = 0; a < A; a++) {
-    const row = new Float64Array(n);
-    for (let i = 0; i < n; i++) { const x = (i + .5) / (n - 12) * e[a] - .5, j = Math.floor(x), f = x - j; row[i] = j < 0 || j + 1 >= R ? 0 : edge[a * R + j] * (1 - f) + edge[a * R + j + 1] * f; }
-    rows.push(row);
-  }
-  /* neighbours vote together, which bridges knots, cracks and dirt */
-  const near = rows.map((_, a) => { const v = new Float64Array(n); for (let k = -3; k <= 3; k++) { const q = rows[(a + k + A) % A]; for (let i = 0; i < n; i++) v[i] += q[i] / 7; } return v; });
-  let shift = rows.map(() => new Int16Array(n));
-  const mean = () => { const T = new Float64Array(n); rows.forEach((q, a) => { for (let i = 0; i < n; i++) T[i] += (q[Math.max(0, Math.min(n - 1, i + shift[a][i]))]) / A; }); return T; };
-  let T = mean();
-  for (const s of [5, 3, 2, 1.2, .8, .8]) { const B = blur(T, n, s), P = near.map(q => blur(q, n, s)); shift = P.map(q => warp(q, B, n, o.reach, o.cost)); T = mean(); }
-  const S = blur(T, n, .8), at = [];
-  for (let i = 2; i < n - 2; i++) if (S[i] >= o.min && S[i] >= S[i - 1] && S[i] > S[i + 1]) { const l = at[at.length - 1]; if (l && i - l.i < o.gap) { if (S[i] > l.v) at[at.length - 1] = { i, v: S[i] }; } else at.push({ i, v: S[i] }); }
-  const list = at.map(p => ({ sure: p.v, r: Float64Array.from(rows, (_, a) => (p.i + shift[a][p.i] + .5) / (n - 12) * e[a]) }));
-  for (const g of list) { const m = g.r; g.r = m.map((_, a) => median([-3, -2, -1, 0, 1, 2, 3].map(k => m[(a + k + A) % A]))); g.mean = Math.sqrt(g.r.reduce((x, y) => x + y * y, 0) / A); }
-  return { rings: list, edge: e, profile: S };
+  o = Object.assign({ min: .5, on: .6, gap: 3, inner: 14, step: 4, close: .6 }, o);
+  const e = edges(wood, A, R), line = crest(edge, A, R), found = [], room = (lo, hi) => { let w = 1e9; for (let a = 0; a < A; a++) w = Math.min(w, hi[a] - lo[a]); return w; };
+  const look = (lo, hi) => {
+    if (room(lo, hi) < 1) return; const l = loop(line, A, R, lo, hi, o.step); if (l.sure < o.min || l.on < o.on) return;
+    found.push(l); look(lo, l.r.map(v => v - o.gap)); look(l.r.map(v => v + o.gap), hi);
+  };
+  look(new Int16Array(A).fill(o.inner), Int16Array.from(e, v => Math.min(R - 1, v + 8)));
+  const list = found.map(l => { const r = Float64Array.from(l.r, (_, a) => median([-2, -1, 0, 1, 2].map(k => l.r[(a + k + A) % A])) + .5); return { sure: l.sure, r, mean: Math.sqrt(r.reduce((x, y) => x + y * y, 0) / A) }; }).sort((x, y) => x.mean - y.mean);
+  /* the bark closes the last ring, even where its line is too faint to follow */
+  const n = list.length, lastGap = n > 5 ? median(list.slice(-5).map((r, i, a) => i ? r.mean - a[i - 1].mean : 1e9).slice(1)) : 1e9, r = Float64Array.from(e), mean = Math.sqrt(r.reduce((x, y) => x + y * y, 0) / A);
+  if (n && mean - list[n - 1].mean > o.close * lastGap) list.push({ sure: .5, r, mean });
+  return { rings: list, edge: e };
 }
