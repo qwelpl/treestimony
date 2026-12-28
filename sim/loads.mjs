@@ -10,4 +10,4 @@ export function loads(list, size, times = 2000) {
   }
   return r;
 }
-if (process.argv[2]) { const fs = await import('node:fs'), l = JSON.parse(fs.readFileSync(process.argv[2])).list; for (const s of [1, 2, 3, 4, 5]) console.log(JSON.stringify(loads(l, s))); }
+if (process.argv[2]?.endsWith('.json')) { const fs = await import('node:fs'), l = JSON.parse(fs.readFileSync(process.argv[2])).list, r = [1, 2, 3, 4, 5].map(s => loads(l, s)); for (const q of r) console.log(JSON.stringify(q)); if (process.argv[2].endsWith('sim/photos.json')) fs.writeFileSync(new URL('loads.json', import.meta.url), JSON.stringify(r)); }
