@@ -188,7 +188,7 @@ function showResult(claim) {
   if (a.load) kids.push(el('div', { className: 'pile' }, pile.map(q => el('figure', {}, [q.thumb, el('figcaption', { textContent: q.ans.none ? 'Not read' : q.ans.best })]))), el('p', { className: 'small', textContent: "Each log's own best match. Logs cut together share a last year, so the app weighs them as one." }));
   kids.push(el('p', { className: 'small', textContent: 'A reason to call a tree ring lab, not proof on its own.' }));
   if (facts) kids.push(el('details', {}, [el('summary', { textContent: 'More detail' }), facts, el('p', { className: 'small', textContent: a.load ? 'Weighing a load as one only works if the logs really were cut together.' : 'Outer wood can be stripped off, so a match does not prove the papers right.' })]));
-  const row = el('div', { className: 'row' }); if (a.none !== 'far') row.append(el('button', { className: 'big' + (a.says === 'against' ? ' plain' : ''), textContent: 'Add a log from the same load', onclick: addLog })); if (!a.none) row.append(el('button', { className: 'big' + (a.says === 'against' ? '' : ' plain'), textContent: 'Save the evidence sheet', onclick: saveSheet }), el('a', { className: 'link', href: '#work', textContent: 'Check our working', style: 'display:flex;align-items:center' })); kids.push(row);
+  const row = el('div', { className: 'row' }); if (a.none !== 'far') row.append(el('button', { className: 'big' + (a.says === 'against' ? ' plain' : ''), textContent: 'Add a log from the same load', onclick: addLog })); if (!a.none) row.append(el('button', { className: 'big' + (a.says === 'against' ? '' : ' plain'), textContent: 'See the evidence sheet', onclick: saveSheet }), el('a', { className: 'link', href: '#work', textContent: 'Check our working', style: 'display:flex;align-items:center' })); kids.push(row);
   r.replaceChildren(...kids); r.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' }); drawTrace();
 }
 function addLog() { adding = true; hint(`${pile.length} ${pile.length === 1 ? 'log' : 'logs'} read. Choose the next one, or tap a sample.`); $('stage').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); }
@@ -208,7 +208,11 @@ async function sheet() {
   if (a.says === 'against') write('Red rings grew after the year on the papers.', '27px Instrument,sans-serif', 40, '#b32a10'); y += 8;
   write('A reason to look closer. It is not proof on its own, and a tree ring lab should confirm it.', '24px Instrument,sans-serif', 34, '#55605a'); write(`Photo fingerprint ${id.slice(0, 32)} ${id.slice(32)}`, '19px Typed,monospace', 27, '#55605a'); return cv;
 }
-async function saveSheet() { const b = await new Promise(async r => (await sheet()).toBlob(r, 'image/png')), u = URL.createObjectURL(b); el('a', { href: u, download: 'treestimony-evidence.png' }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
+/* shown first, so it can be read before it is saved and still works where downloads are blocked */
+async function saveSheet() {
+  const b = await new Promise(async r => (await sheet()).toBlob(r, 'image/png')), u = URL.createObjectURL(b), d = $('sheet');
+  $('sheetImg').src = u; $('sheetSave').href = u; d.onclose = () => URL.revokeObjectURL(u); d.showModal();
+}
 
 /* ---------- map ---------- */
 let land = null;
