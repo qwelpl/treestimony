@@ -44,11 +44,11 @@ It also changed the project. Graphify showed that the code that unrolls the phot
 ## Results
 | Photos of a load | False date caught (four years too early) | Honest date called false |
 |---|---|---|
-| 1 log | 32% | 0 of 72 |
-| 2 logs | 51% | 3 of 2,000 |
-| 3 logs | 80% | 4 of 2,000 |
-| 4 logs | 92% | 1 of 2,000 |
-| 5 logs | 97% | 2 of 2,000 |
+| 1 log | 29% | 0 of 72 |
+| 2 logs | 56% | 3 of 2,000 |
+| 3 logs | 84% | 2 of 2,000 |
+| 4 logs | 95% | 1 of 2,000 |
+| 5 logs | 98% | 2 of 2,000 |
 
 Measured on 72 photos of 18 real pines cut in 2024. Every photo was read by a version of the reader that never trained on that tree.
 
@@ -60,7 +60,7 @@ Our first reader kept missing one ring, the last one, and that is the one that m
 Even after we fixed that, a single photo was often a year off. Asking for the whole load was the answer, because one bad log can't outvote the good ones.
 
 ## What it can't do yet
-- One log often isn't enough. A single photo gave the exact year in 35 of 72 tries.
+- One log often isn't enough. A single photo gave the exact year in 36 of 72 tries.
 - It needs a clean or sanded cut. We also tried photos of 38 rough saw logs from Finland, and it refused to guess on all of them.
 - It needs measured forests nearby. Few records come from the tropics.
 - The photo test used cleaned pine discs from one district in Uruguay, and we drew the loads from them ourselves. It has not been tried on a truck or on alerce photos.
