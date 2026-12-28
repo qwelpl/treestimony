@@ -63,6 +63,22 @@ export function verdict(sc, p, claim, sure) {
   return { says, after, alive, best: sc[best].year, chance: p[best] };
 }
 
+/* A photo can hide a ring or show one that isn't there. This tries the log again with each ring
+   taken away and with each ring split in two, and mixes those answers into the chances. A false
+   ring is likelier where the reader was less sure of it. score turns ring widths into scores. */
+export const SLIP = .1;
+export function doubts(widths, clear, skip, score, heat) {
+  const n = widths.length, all = [], from = skip, add = (w, p) => { for (const s of score(w)) all.push([s.year, Math.log(p) + heat * Math.sign(s.t) * s.t * s.t / 2]); };
+  add(widths, 1);
+  for (let i = from; i < n; i++) {
+    const less = widths.slice(); if (i < n - 1) less[i + 1] += less[i]; less.splice(i, 1); add(less, SLIP * Math.max(.001, 1 - clear[i]));
+    const more = widths.slice(); more.splice(i, 1, widths[i] / 2, widths[i] / 2); add(more, SLIP / (n - from));
+  }
+  const m = Math.max(...all.map(v => v[1])), by = {}; let t = 0;
+  for (const [y, e] of all) { const p = Math.exp(e - m); by[y] = (by[y] || 0) + p; t += p; }
+  const years = Object.keys(by).map(Number).sort((a, b) => a - b); return { sc: years.map(year => ({ year })), p: years.map(y => by[y] / t) };
+}
+
 const rad = Math.PI / 180;
 export function km(a, b) {
   const s = Math.sin((a.lat - b.lat) * rad / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin((a.lon - b.lon) * rad / 2) ** 2;

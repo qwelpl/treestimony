@@ -1,4 +1,4 @@
-import { detrend, scores, chances, verdict, near, km } from './date.js';
+import { detrend, scores, chances, verdict, doubts, near, km } from './date.js';
 import { read, centre } from './reader.js';
 
 const $ = id => document.getElementById(id), MODEL = 'rings.onnx';
@@ -26,7 +26,12 @@ function askRings(widths, place, claim, o) {
   if (!refs.length) return { none: 'far', refs };
   if (x.length < (close.length ? 9 : 30)) return { none: 'few', refs, rings: widths.length };
   const y0 = close.length ? 1990 : YEAR0, sc = scores(x, refs, y0, NOW), p = chances(sc, close.length ? HEAT.close : HEAT.far);
-  return { ...verdict(sc, p, claim, SURE), sc, p, refs, x, close: close.length > 0, rings: widths.length, claim };
+  const v = verdict(sc, p, claim, SURE);
+  if (o.clear) { /* a photo reading only counts if it still holds when one ring is wrong */
+    const d = doubts(widths, o.clear, SKIP, w => { const y = detrend(w).slice(SKIP); return y.length < 9 ? [] : scores(y, refs, y0, NOW); }, close.length ? HEAT.close : HEAT.far), u = verdict(d.sc, d.p, claim, SURE);
+    v.alive = Math.min(v.alive, u.alive); v.after = u.after > .5 ? Math.min(v.after, u.after) : Math.max(v.after, u.after); v.chance = Math.min(v.chance, d.p[d.sc.findIndex(s => s.year === v.best)] || 0); if (v.says !== u.says) v.says = 'unsure';
+  }
+  return { ...v, sc, p, refs, x, close: close.length > 0, rings: widths.length, claim };
 }
 const widthsOf = rings => rings.map((r, i) => r.mean - (i ? rings[i - 1].mean : 0));
 
@@ -70,7 +75,7 @@ async function askHero() {
   $('ask').hidden = true; $('again').hidden = $('next').hidden = false;
 }
 const heroReady = Promise.all([get('cases/hero.json', 'json'), img('cases/hero.webp'), ready]).then(([j, p]) => {
-  hero = j; heroPic = p; heroAns = askRings(widthsOf(hero.rings), { lat: -31.2, lon: -55.8, sp: 'PITA' }, 2019, { fromCentre: true }); paintHero(0); setupSlide();
+  hero = j; heroPic = p; heroAns = askRings(widthsOf(hero.rings), { lat: -31.2, lon: -55.8, sp: 'PITA' }, 2019, { fromCentre: true, clear: hero.rings.map(r => r.sure ?? 1) }); paintHero(0); setupSlide();
 }).catch(e => { console.error(e); $('fine').textContent = 'The example log could not load. Refresh the page to try again.'; });
 $('ask').onclick = askHero; $('again').onclick = askHero;
 
@@ -156,7 +161,7 @@ async function askMine() {
   try {
     if (!reading) { hint('Reading the rings.'); await new Promise(r => setTimeout(r, 30)); const o = await loadOrt(); const r = await read(o, MODEL, pic.data, spot[0], spot[1]); if (me !== job) return; reading = r; }
     await ready; const place = { ...where, sp: $('kind').value };
-    last = reading.rings.length ? askRings(widthsOf(reading.rings), place, claim, { fromCentre: true }) : { none: 'few', rings: 0 };
+    last = reading.rings.length ? askRings(widthsOf(reading.rings), place, claim, { fromCentre: true, clear: reading.rings.map(r => r.sure) }) : { none: 'few', rings: 0 };
     paintPhoto(reading, last.none ? null : last); hint(`${reading.rings.length} rings found.`); showResult(claim);
   } catch (e) { console.error(e); hint("The ring reader couldn't start. Check your connection and try again."); } finally { $('go').disabled = false; }
 }
@@ -171,7 +176,7 @@ function showResult(claim) {
     : a.says === 'fits' ? `The best match for the last ring is ${a.best}, and the papers say ${claim}. Outer rings can be stripped off, so this does not prove the papers are right.`
     : `The best match is ${a.best}, but other years fit nearly as well. The app stays quiet when it is less than 95% sure.`;
   const kids = [el('h3', { textContent: title }), el('p', { textContent: body })];
-  if (!a.none) kids.push(table([['Rings found', String(n)], ['Best match for the last ring', `${a.best} (${pct(a.chance)})`], ['Compared with', a.refs.length === 1 ? first.name : `${a.refs.length} forests, nearest ${first.name}`]]));
+  if (!a.none) kids.push(table([['Rings found', String(n)], ['Best match for the last ring', String(a.best)], ...(a.says === 'against' ? [['At least 95% sure it was alive in', String(a.alive)]] : []), ['Compared with', a.refs.length === 1 ? first.name : `${a.refs.length} forests, nearest ${first.name}`]]));
   kids.push(el('p', { className: 'small', textContent: 'This is a reason to look closer and call a tree ring lab. It is not proof on its own.' }));
   const row = el('div', { className: 'row' }); if (!a.none) row.append(el('button', { className: 'big', textContent: 'Save the evidence sheet', onclick: saveSheet }), el('a', { className: 'link', href: '#work', textContent: 'Check our working', style: 'display:flex;align-items:center' })); kids.push(row);
   r.replaceChildren(...kids); r.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' }); drawTrace();
