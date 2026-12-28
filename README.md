@@ -8,11 +8,11 @@ Trees keep their own record. A dry year leaves a thin ring and a good year leave
 
 | Photos of a load | False date caught (four years too early) | Honest date called false |
 |---|---|---|
-| 1 log | 28% | 0 of 72 |
-| 2 logs | 39% | 4 of 2,000 |
-| 3 logs | 69% | 7 of 2,000 |
-| 4 logs | 86% | 5 of 2,000 |
-| 5 logs | 92% | 0 of 2,000 |
+| 1 log | 29% | 0 of 72 |
+| 2 logs | 43% | 4 of 2,000 |
+| 3 logs | 72% | 4 of 2,000 |
+| 4 logs | 87% | 2 of 2,000 |
+| 5 logs | 93% | 1 of 2,000 |
 
 Measured on 72 photos of 18 real pines cut in 2024. Every photo was read by a version of the reader that never trained on that tree.
 
@@ -26,7 +26,7 @@ cd web && python3 -m http.server 8000
 1. **Read.** The photo is unrolled around the centre of the log, so rings become lines. A small neural network (1.3 MB, trained for this project) marks where one ring ends and the next begins. `web/read.js` joins the marks into closed rings that never cross.
 2. **Compare.** Each ring width is compared with its neighbours, which leaves only good and bad years. `web/date.js` slides that pattern along the records of nearby forests, year by year.
 3. **Doubt.** The app tries the log again with each ring taken away and each ring split in two, in case the reader got one wrong. A result has to hold through that.
-4. **Weigh the load.** Logs cut together share a last year, so the app multiplies their chances. Four logs that say 2023, 2021, 2023 and 2024 on their own can say 2023 together.
+4. **Weigh the load.** Logs cut together share a last year, so the app multiplies their chances. Four logs that say 2023, 2011, 2024 and 2024 on their own can say 2023 together.
 5. **Answer.** The app only says papers are false when it is at least 95% sure. Otherwise it says it can't tell and asks for another log.
 
 Stripping off bark and outer wood removes the newest rings. That makes a tree look older, never younger, so a ring that grew after the date on the papers still counts.
@@ -37,7 +37,7 @@ A tool that calls papers false has to show its working. `npm run graph` runs [Gr
 The data source named at the end of each path is written by hand in `graph/data.json`. Everything between is found by Graphify.
 
 ## Results
-**Photos.** 72 photos, 18 trees. The reader found 1,247 of 1,352 rings traced by hand, plus 77 that are not in the tracing. One photo gave the exact last year 32 times out of 72. Loads were made up by drawing one photo each from different trees, 2,000 times per size.
+**Photos.** 72 photos, 18 trees. The reader found 1,250 of 1,352 rings traced by hand, plus 75 that are not in the tracing. One photo gave the exact last year 35 times out of 72. Loads were made up by drawing one photo each from different trees, 2,000 times per size.
 
 **Alerce.** 29 of 36 real alerce trees were shown to be alive after the 1976 ban, from 150 measured ring widths each. In 159 older cases, made by cutting the records back to a year before the ban, none were wrongly accused. With 80 rings it caught 14 of 38 and wrongly accused 1 of 210.
 
@@ -54,10 +54,10 @@ Run them again with `node sim/measure.js`, `node sim/photos.mjs` and `node sim/l
 
 ## What it can't do
 - It needs the whole cut end in one sharp photo. Cracked, rotten or very dirty wood can hide rings.
-- One log often isn't enough. The app picked the exact year from a single photo in 32 of 72 tries, and it stays quiet when it isn't sure.
+- One log often isn't enough. The app picked the exact year from a single photo in 35 of 72 tries, and it stays quiet when it isn't sure.
 - The loads were made up by drawing photos of 18 trees from one forest that really were cut in the same year. Logs cut at different times should be asked one by one.
 - It needs measured forests nearby. Most of the world's records come from North America and Europe, and few come from the tropics, where many trees grow without clear yearly rings.
-- Young trees are hard. With 30 rings the wider test gave the exact year only 39% of the time. The Uruguay pines work with about 20 because the app has records from the same district.
+- Young trees are hard. With 30 rings the wider test gave the exact year only 34% of the time. The Uruguay pines work with about 20 because the app has records from the same district.
 - All the test photos are of pine from one district in Uruguay, on cleaned discs. It has not been tried on a truck, at a border or on alerce photos.
 - The alerce test used ring widths measured by scientists, not photos.
 - Rings that agree with the papers do not prove them right, because outer wood can be stripped off.

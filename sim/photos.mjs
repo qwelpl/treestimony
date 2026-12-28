@@ -10,7 +10,7 @@ const { chromium } = createRequire(process.env.PLAYWRIGHT || import.meta.url)('p
 const list = JSON.parse(fs.readFileSync(dir + '/list.json')).filter(q => process.argv[4] ? q.id.startsWith(process.argv[4]) : !q.id.startsWith('T0')), b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] }), out = Array(list.length);
 const folds = process.argv[4] ? null : new URL('../ml/folds/', import.meta.url).pathname, page = async fold => { const p = await b.newPage(); if (fold) await p.route('**/rings.onnx', r => r.fulfill({ path: `${folds}${fold}.onnx` })); await p.goto(process.argv[2]); await p.waitForFunction(() => /sample log/.test(document.getElementById('hint').textContent)); return p; };
 /* every photo is read by the version of the reader that never trained on its group of trees */
-for (const group of folds ? ['T2', 'T4', 'T6'] : ['']) { const todo = list.map((q, i) => i).filter(i => list[i].id.startsWith(group)); let next = 0; await Promise.all([1, 2, 3].map(async () => {
+for (const group of folds ? (process.env.GROUPS_ || 'T2,T4,T6').split(',') : ['']) { const todo = list.map((q, i) => i).filter(i => list[i].id.startsWith(group)); let next = 0; await Promise.all([1, 2, 3].map(async () => {
   const p = await page(group);
   while (next < todo.length) {
     const i = todo[next++], q = list[i], u = 'data:image/jpeg;base64,' + fs.readFileSync(`${dir}/${q.id}.jpg`).toString('base64');

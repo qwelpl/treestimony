@@ -16,7 +16,7 @@ You take a photo of the cut end of a log and type in the year on its papers. Tre
 
 The first screen lets you try it. A real pine log comes with a permit that says 2019. Tap once and its rings light up year by year, 2017, 2018, 2019, and then keep going in red until 2023. That log was really cut in 2024, and the app was not told. The permit is made up for the demo.
 
-One log can be hard to read, so you can add more from the same load. Logs that were cut together share a last year. In the sample load the four logs say 2023, 2021, 2023 and 2024 on their own. Weighed together they say 2023, which is right.
+One log can be hard to read, so you can add more from the same load. Logs that were cut together share a last year. In the sample load the four logs say 2023, 2011, 2024 and 2024 on their own. Weighed together they say 2023, which is right.
 
 You leave with an evidence sheet that has the photo, the red rings, the result and a fingerprint of the photo, ready to send to someone who can check the load.
 
@@ -38,15 +38,15 @@ The build follows those paths each time. If a claim loses its path or its test, 
 ## Results
 | Photos of a load | False date caught (four years too early) | Honest date called false |
 |---|---|---|
-| 1 log | 28% | 0 of 72 |
-| 2 logs | 39% | 4 of 2,000 |
-| 3 logs | 69% | 7 of 2,000 |
-| 4 logs | 86% | 5 of 2,000 |
-| 5 logs | 92% | 0 of 2,000 |
+| 1 log | 29% | 0 of 72 |
+| 2 logs | 43% | 4 of 2,000 |
+| 3 logs | 72% | 4 of 2,000 |
+| 4 logs | 87% | 2 of 2,000 |
+| 5 logs | 93% | 1 of 2,000 |
 
 Measured on 72 photos of 18 real pines cut in 2024. Every photo was read by a version of the reader that never trained on that tree.
 
-**Photos.** 72 photos, 18 trees. The reader found 1,247 of 1,352 rings traced by hand, plus 77 that are not in the tracing. One photo gave the exact last year 32 times out of 72. Loads were made up by drawing one photo each from different trees, 2,000 times per size.
+**Photos.** 72 photos, 18 trees. The reader found 1,250 of 1,352 rings traced by hand, plus 75 that are not in the tracing. One photo gave the exact last year 35 times out of 72. Loads were made up by drawing one photo each from different trees, 2,000 times per size.
 
 **Alerce.** 29 of 36 real alerce trees were shown to be alive after the 1976 ban, from 150 measured ring widths each. In 159 older cases, made by cutting the records back to a year before the ban, none were wrongly accused. With 80 rings it caught 14 of 38 and wrongly accused 1 of 210.
 
@@ -66,10 +66,10 @@ Even after we fixed that, a single photo was often one ring off. Asking for the 
 
 ## What it can't do yet
 - It needs the whole cut end in one sharp photo. Cracked, rotten or very dirty wood can hide rings.
-- One log often isn't enough. The app picked the exact year from a single photo in 32 of 72 tries, and it stays quiet when it isn't sure.
+- One log often isn't enough. The app picked the exact year from a single photo in 35 of 72 tries, and it stays quiet when it isn't sure.
 - The loads were made up by drawing photos of 18 trees from one forest that really were cut in the same year. Logs cut at different times should be asked one by one.
 - It needs measured forests nearby. Most of the world's records come from North America and Europe, and few come from the tropics, where many trees grow without clear yearly rings.
-- Young trees are hard. With 30 rings the wider test gave the exact year only 39% of the time. The Uruguay pines work with about 20 because the app has records from the same district.
+- Young trees are hard. With 30 rings the wider test gave the exact year only 34% of the time. The Uruguay pines work with about 20 because the app has records from the same district.
 - All the test photos are of pine from one district in Uruguay, on cleaned discs. It has not been tried on a truck, at a border or on alerce photos.
 - The alerce test used ring widths measured by scientists, not photos.
 - Rings that agree with the papers do not prove them right, because outer wood can be stripped off.
