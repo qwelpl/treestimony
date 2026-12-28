@@ -15,7 +15,7 @@ function trial(t, N, opt) {
 module.exports = { trial, trees, forests, rnd, D, gauss };
 if (require.main === module) {
   const pick = []; for (let i = 0; i < 1500; i++) { const t = trees[Math.floor(rnd() * trees.length)]; pick.push([t, [30, 50, 80, 120][i % 4]]); }
-  for (const opt of [{}, { scale: 120 }, { scale: 500, reach: 1000 }, { other: .1 }, { other: .7 }, { k: 10 }, { k: 50 }]) {
+  for (const opt of [{}, { k: 6 }, { k: 15 }, { scale: 150 }]) {
     const T = pick.map(([t, N]) => t.w.length >= N ? trial(t, N, opt) : null).filter(Boolean); let best = [9];
     for (const h of [.05, .1, .15, .2, .3, .4, .6, .8, 1]) { let l = 0; for (const q of T) l -= Math.log(D.chances(q.sc, h)[q.end - 1850] + 1e-12); if (l / T.length < best[0]) best = [l / T.length, h]; }
     const by = {}; for (const q of T) { const p = D.chances(q.sc, best[1]), i = p.indexOf(Math.max(...p)); const b = by[q.N] = by[q.N] || [0, 0, 0, 0]; b[0]++; b[1] += i === q.end - 1850; if (p[i] > .95) { b[2]++; b[3] += i !== q.end - 1850; } }

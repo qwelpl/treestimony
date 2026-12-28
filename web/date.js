@@ -29,7 +29,7 @@
       const r = ref.v[y - ref.from]; if (r === -128 || r !== r) continue;
       const q = x[y - start]; k++; sx += q; sy += r; xx += q * q; yy += r * r; xy += q * r;
     }
-    if (k < Math.min(MIN_OVERLAP, n)) return null;
+    if (k < (ref.min || Math.min(MIN_OVERLAP, n))) return null;
     const c = xy - sx * sy / k, d = Math.sqrt((xx - sx * sx / k) * (yy - sy * sy / k));
     const r = d > 0 ? Math.max(-.98, Math.min(.98, c / d)) : 0;
     return { r, k, z: Math.atanh(r) * Math.sqrt(k - 3) };
@@ -53,6 +53,18 @@
     return p.map(v => v / t);
   }
 
+  /* What the rings say about the year on the papers. `sure` is the chance we ask for before
+     saying anything. Lost outer rings only make a tree look older, so a ring that grew after
+     the stated year still counts against the papers even if the bark is gone. */
+  function verdict(sc, p, claim, sure) {
+    sure = sure || .95;
+    let after = 0, alive = null, tail = 0, best = 0;
+    sc.forEach((s, i) => { if (s.year > claim) after += p[i]; if (p[i] > p[best]) best = i; });
+    for (let i = sc.length - 1; i >= 0; i--) { tail += p[i]; if (tail >= sure) { alive = sc[i].year; break; } }
+    const says = after >= sure ? 'against' : 1 - after >= sure ? 'fits' : 'unsure';
+    return { says, after, alive, best: sc[best].year, chance: p[best] };
+  }
+
   const rad = Math.PI / 180;
   function km(a, b) {
     const s = Math.sin((a.lat - b.lat) * rad / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin((a.lon - b.lon) * rad / 2) ** 2;
@@ -60,7 +72,7 @@
   }
   /* the forests to compare with, nearest first, same kind of tree counting more */
   function near(place, forests, o) {
-    o = Object.assign({ k: 25, reach: 600, scale: 250, other: .35 }, o);
+    o = Object.assign({ k: 10, reach: 600, scale: 250, other: .35 }, o);
     const L = [];
     for (const f of forests) {
       const d = km(place, f); if (d > o.reach || (o.skip && o.skip(f, d))) continue;
@@ -70,6 +82,6 @@
     return L.filter(f => f.w > .01).sort((a, b) => b.w - a.w).slice(0, o.k);
   }
 
-  const api = { detrend, agree, scores, chances, near, km };
+  const api = { detrend, agree, scores, chances, verdict, near, km };
   if (typeof module !== 'undefined') module.exports = api; else root.Dating = api;
 })(typeof self !== 'undefined' ? self : this);
