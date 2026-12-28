@@ -21,8 +21,9 @@ function loop(edge, A, R, lo, hi, step) {
   for (let n = 0; n < N; n++) {
     const a = n % A, p = (a + A - 1) % A;
     for (let r = lo[a]; r <= hi[a]; r++) {
-      let b = -1e9, f = 0;
+      let b = -1e9, f = 0; 
       for (let d = -step; d <= step; d++) { const q = r + d; if (n && (q < lo[p] || q > hi[p]) || q < 0 || q >= R) continue; const v = best[q] - .035 * Math.abs(d); if (v > b) { b = v; f = d; } }
+      if (b === -1e9) { const q = Math.max(lo[p], Math.min(hi[p], r)); f = q - r; b = best[q] - .035 * Math.abs(f); }
       next[r] = b + edge[a * R + r]; from[n * R + r] = f;
     }
     best.set(next);
@@ -47,10 +48,12 @@ function crest(edge, A, R) {
 /* Finds the clearest ring, then looks again on both sides of it, until nothing clear is left.
    Working between known rings means no two can cross. */
 export function rings(edge, wood, A, R, o) {
-  o = Object.assign({ min: .5, on: .6, gap: 3, inner: 14, step: 4, close: .6 }, o);
-  const e = edges(wood, A, R), line = crest(edge, A, R), found = [], room = (lo, hi) => { let w = 1e9; for (let a = 0; a < A; a++) w = Math.min(w, hi[a] - lo[a]); return w; };
+  o = Object.assign({ min: .4, on: .5, gap: 3, inner: 14, step: 4, close: .6, room: .7 }, o);
+  const e = edges(wood, A, R), line = crest(edge, A, R), found = [], 
+    /* share of directions with space for one more ring, since rings pinch together on one side */
+    room = (lo, hi) => { let w = 0; for (let a = 0; a < A; a++) w += hi[a] - lo[a] >= 1; return w / A; };
   const look = (lo, hi) => {
-    if (room(lo, hi) < 1) return; const l = loop(line, A, R, lo, hi, o.step); if (l.sure < o.min || l.on < o.on) return;
+    if (room(lo, hi) < o.room) return; hi = hi.map((v, a) => Math.max(v, lo[a])); const l = loop(line, A, R, lo, hi, o.step); if (l.sure < o.min || l.on < o.on) return;
     found.push(l); look(lo, l.r.map(v => v - o.gap)); look(l.r.map(v => v + o.gap), hi);
   };
   look(new Int16Array(A).fill(o.inner), Int16Array.from(e, v => Math.min(R - 1, v + 8)));

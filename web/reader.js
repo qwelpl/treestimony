@@ -46,7 +46,7 @@ export async function read(ort, model, img, cx, cy) {
   }
   const reach = bark.map((_, a) => { let s = 0; for (let k = -2; k <= 2; k++) s += bark[(a + k + A) % A] / 5; return s * 1.05; }), m = await maps(ort, ses, img, cx, cy, reach, PW), g = rings(m.edge, m.wood, A, R);
   for (const r of g.rings) { r.r = r.r.map((v, a) => (v / R) ** PW * reach[a]); r.mean = Math.sqrt(r.r.reduce((x, y) => x + y * y, 0) / A); }
-  return { rings: g.rings, cx, cy, edge: bark };
+  return { rings: g.rings, cx, cy, edge: bark, maps: m, reach };
 }
 
 /* first guess at the centre: ring edges all face it, so lines across them meet there */
