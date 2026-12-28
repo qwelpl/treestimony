@@ -1,50 +1,50 @@
 {
  "30": {
-  "n": 1200,
-  "right": 412,
-  "sure": 185,
-  "sureWrong": 20,
-  "lies": 1200,
-  "caught": 178,
-  "honest": 1200,
+  "n": 200,
+  "right": 78,
+  "sure": 33,
+  "sureWrong": 0,
+  "lies": 200,
+  "caught": 35,
+  "honest": 200,
   "accused": 0
  },
  "50": {
-  "n": 1200,
-  "right": 662,
-  "sure": 340,
-  "sureWrong": 13,
-  "lies": 1200,
-  "caught": 351,
-  "honest": 1200,
-  "accused": 1
+  "n": 200,
+  "right": 99,
+  "sure": 60,
+  "sureWrong": 2,
+  "lies": 200,
+  "caught": 59,
+  "honest": 200,
+  "accused": 0
  },
  "80": {
-  "n": 1200,
-  "right": 905,
-  "sure": 595,
-  "sureWrong": 4,
-  "lies": 1200,
-  "caught": 612,
-  "honest": 1200,
-  "accused": 2
+  "n": 200,
+  "right": 156,
+  "sure": 103,
+  "sureWrong": 1,
+  "lies": 200,
+  "caught": 106,
+  "honest": 200,
+  "accused": 1
  },
  "120": {
-  "n": 1200,
-  "right": 1013,
-  "sure": 785,
-  "sureWrong": 8,
-  "lies": 1200,
-  "caught": 798,
-  "honest": 1200,
-  "accused": 3
+  "n": 200,
+  "right": 164,
+  "sure": 113,
+  "sureWrong": 0,
+  "lies": 200,
+  "caught": 116,
+  "honest": 200,
+  "accused": 0
  },
  "alerce": {
   "80": {
    "alive": 38,
-   "right": 21,
-   "caught": 14,
-   "dead": 210,
+   "right": 22,
+   "caught": 16,
+   "dead": 211,
    "accused": 1,
    "forests": 11
   },
@@ -52,7 +52,7 @@
    "alive": 36,
    "right": 31,
    "caught": 29,
-   "dead": 159,
+   "dead": 149,
    "accused": 0,
    "forests": 11
   }

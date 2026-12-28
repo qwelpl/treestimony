@@ -1,0 +1,1 @@
+{"name":"treestimony","private":true,"type":"module","scripts":{"test":"node --test","graph":"node graph/build.js"}}

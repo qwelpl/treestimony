@@ -1,0 +1,8 @@
+{
+ "claims": [
+  {"says": "{rings} rings found", "path": ["askMine", "warp"], "via": ["read", "rings"], "data": "Trained on 117 photos of 32 other pine trees and tested on 102 photos of 24 trees it had never seen (UruDendro, CC BY 4.0)"},
+  {"says": "Its last ring grew in {alive}", "path": ["askRings", "agree"], "via": ["scores"], "data": "Ring widths of pines in Rivera whose cutting year is known (UruDendro, CC BY 4.0)"},
+  {"says": "Compared with {refs} forests", "path": ["askRings", "near"], "via": [], "data": "6,409 forests from the International Tree-Ring Data Bank, run by NOAA"},
+  {"says": "More than 95% sure, or it stays quiet", "path": ["askRings", "verdict"], "via": [], "data": "4,800 checks on real trees, each compared only with forests other than its own"}
+ ]
+}

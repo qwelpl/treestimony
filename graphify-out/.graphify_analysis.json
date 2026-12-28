@@ -1,0 +1,288 @@
+{
+  "communities": {
+    "0": [
+      "cv2",
+      "json",
+      "ml_export",
+      "ml_export_rationale_1",
+      "ml_net",
+      "ml_net_cb",
+      "ml_net_center",
+      "ml_net_net",
+      "ml_net_net_forward",
+      "ml_net_net_init",
+      "ml_net_polar",
+      "ml_net_radii",
+      "ml_net_rationale_5",
+      "ml_net_wrap",
+      "ml_pictures",
+      "ml_pictures_cut_out",
+      "ml_pictures_photo",
+      "ml_pictures_rationale_1",
+      "ml_references",
+      "ml_references_detrend",
+      "ml_references_rationale_1",
+      "ml_references_rationale_9",
+      "numpy",
+      "pickle",
+      "sys",
+      "torch",
+      "torch_nn",
+      "torch_nn_functional",
+      "zipfile"
+    ],
+    "1": [
+      "ref_path",
+      "sim_dating",
+      "sim_dating_bin",
+      "sim_dating_d",
+      "sim_dating_forests",
+      "sim_dating_fs",
+      "sim_dating_gauss",
+      "sim_dating_path",
+      "sim_dating_r",
+      "sim_dating_rnd",
+      "sim_dating_trees",
+      "sim_dating_trial",
+      "sim_measure",
+      "sim_measure_ask",
+      "sim_measure_f",
+      "sim_measure_fs",
+      "sim_measure_gauss",
+      "sim_measure_odd",
+      "sim_measure_out",
+      "sim_measure_pick",
+      "sim_measure_refsof",
+      "sim_measure_rnd",
+      "sim_measure_seen"
+    ],
+    "2": [
+      "web_app",
+      "web_app_discfrom",
+      "web_app_get",
+      "web_app_heat",
+      "web_app_kinds",
+      "web_app_now",
+      "web_app_paintdisc",
+      "web_app_ready",
+      "web_app_ringpath",
+      "web_app_rough",
+      "web_app_showtree",
+      "web_app_state",
+      "web_app_trees"
+    ],
+    "3": [
+      "data_uruguay_trees",
+      "ml_local",
+      "ml_local_at",
+      "ml_local_c",
+      "ml_local_cur",
+      "ml_local_f",
+      "ml_local_forest",
+      "ml_local_fs",
+      "ml_local_known",
+      "ml_local_l",
+      "ref_fs"
+    ],
+    "4": [
+      "web_app_askhero",
+      "web_app_askmine",
+      "web_app_askrings",
+      "web_app_drawrings",
+      "web_app_heroready",
+      "web_app_painthero",
+      "web_app_paintphoto",
+      "web_app_widthsof"
+    ],
+    "5": [
+      "web_app_drawtrace",
+      "web_app_el",
+      "web_app_loadort",
+      "web_app_pct",
+      "web_app_savesheet",
+      "web_app_sheet",
+      "web_app_showresult",
+      "web_app_table"
+    ],
+    "6": [
+      "web_date",
+      "web_date_agree",
+      "web_date_chances",
+      "web_date_detrend",
+      "web_date_km",
+      "web_date_near",
+      "web_date_scores",
+      "web_date_verdict"
+    ],
+    "7": [
+      "web_manifest",
+      "web_manifest_background_color",
+      "web_manifest_display",
+      "web_manifest_name",
+      "web_manifest_short_name",
+      "web_manifest_start_url",
+      "web_manifest_theme_color"
+    ],
+    "8": [
+      "web_reader",
+      "web_reader_centre",
+      "web_reader_load",
+      "web_reader_maps",
+      "web_reader_read",
+      "web_reader_unroll"
+    ],
+    "9": [
+      "web_app_hint",
+      "web_app_img",
+      "web_app_paintmap",
+      "web_app_showplace",
+      "web_app_takephoto"
+    ],
+    "10": [
+      "web_read",
+      "web_read_blur",
+      "web_read_edges",
+      "web_read_rings",
+      "web_read_warp"
+    ],
+    "11": [
+      "web_app_paintslide",
+      "web_app_setupslide",
+      "web_app_shade",
+      "web_app_strip"
+    ],
+    "12": [
+      "ml_export_out",
+      "ml_export_out_forward",
+      "ml_export_out_init"
+    ]
+  },
+  "cohesion": {
+    "0": 0.11576354679802955,
+    "1": 0.11067193675889328,
+    "2": 0.19230769230769232,
+    "3": 0.18181818181818182,
+    "4": 0.32142857142857145,
+    "5": 0.39285714285714285,
+    "6": 0.32142857142857145,
+    "7": 0.2857142857142857,
+    "8": 0.5333333333333333,
+    "9": 0.4,
+    "10": 0.7,
+    "11": 0.5,
+    "12": 0.6666666666666666
+  },
+  "gods": [
+    {
+      "id": "web_app_el",
+      "label": "el()",
+      "degree": 9
+    },
+    {
+      "id": "web_app_askmine",
+      "label": "askMine()",
+      "degree": 7
+    },
+    {
+      "id": "web_app_showresult",
+      "label": "showResult()",
+      "degree": 7
+    },
+    {
+      "id": "web_app_takephoto",
+      "label": "takePhoto()",
+      "degree": 6
+    },
+    {
+      "id": "ml_net_net",
+      "label": "Net",
+      "degree": 5
+    },
+    {
+      "id": "web_app_heroready",
+      "label": "heroReady",
+      "degree": 5
+    },
+    {
+      "id": "web_app_drawtrace",
+      "label": "drawTrace()",
+      "degree": 5
+    },
+    {
+      "id": "ml_pictures_photo",
+      "label": "photo()",
+      "degree": 4
+    },
+    {
+      "id": "web_app_drawrings",
+      "label": "drawRings()",
+      "degree": 4
+    },
+    {
+      "id": "web_app_painthero",
+      "label": "paintHero()",
+      "degree": 4
+    }
+  ],
+  "surprises": [
+    {
+      "source": "setupSlide()",
+      "target": "el()",
+      "source_files": [
+        "web/app.js",
+        "web/app.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "note": "Bridges community 5 \u2192 community 11"
+    },
+    {
+      "source": "takePhoto()",
+      "target": "el()",
+      "source_files": [
+        "web/app.js",
+        "web/app.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "note": "Bridges community 5 \u2192 community 9"
+    },
+    {
+      "source": "drawRings()",
+      "target": "ringPath()",
+      "source_files": [
+        "web/app.js",
+        "web/app.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "note": "Bridges community 2 \u2192 community 4"
+    },
+    {
+      "source": "heroReady",
+      "target": "setupSlide()",
+      "source_files": [
+        "web/app.js",
+        "web/app.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "note": "Bridges community 4 \u2192 community 11"
+    },
+    {
+      "source": "askMine()",
+      "target": "hint()",
+      "source_files": [
+        "web/app.js",
+        "web/app.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "note": "Bridges community 9 \u2192 community 4"
+    }
+  ],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}
