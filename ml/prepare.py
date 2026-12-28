@@ -1,5 +1,5 @@
-import zipfile,io,json,re,pickle,csv,numpy as np,cv2
-D='/tmp/ring/data/';out=[]
+import sys,zipfile,io,json,re,pickle,csv,numpy as np,cv2
+D=sys.argv[1]+'/data/';out=[]
 def rows(t): return list(csv.DictReader(io.StringIO(t)))
 def add(name,img,js,p):
     im=cv2.imdecode(np.frombuffer(img,np.uint8),cv2.IMREAD_COLOR)[:,:,::-1]

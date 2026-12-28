@@ -14,10 +14,12 @@ class Net(nn.Module):
             x=d(x);k.append(x)
         for j,u in enumerate(s.u): x=u(torch.cat([Fn.interpolate(x,scale_factor=2,mode='nearest'),k[-2-j]],1))
         return s.o(x)
-def polar(im,p,ext,rot=0,A=A,flip=False):
-    t=(np.arange(A)/A*2*np.pi+rot)*(-1 if flip else 1);r=(np.arange(Rr)+.5)/Rr*ext
+POW=.75   # the second look gives the thin outer rings more room
+def polar(im,p,ext,rot=0,A=A,flip=False,pw=1):
+    """ext is how far to look, one number or one per direction"""
+    t=(np.arange(A)/A*2*np.pi+rot)*(-1 if flip else 1);ext=np.broadcast_to(np.asarray(ext,float),(A,));r=((np.arange(Rr)+.5)/Rr)**pw*ext[:,None]
     mx=(p[0]+np.cos(t)[:,None]*r).astype('f4');my=(p[1]+np.sin(t)[:,None]*r).astype('f4')
-    k=ext/Rr
+    k=ext.mean()/Rr
     if k>1.5: im=cv2.GaussianBlur(im,(0,0),k*.4)
     return cv2.remap(im,mx,my,cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT)
 def radii(P,p,rot=0,A=A,flip=False):
