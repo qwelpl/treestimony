@@ -44,11 +44,11 @@ It also changed the project. Graphify showed that the code that unrolls the phot
 ## Results
 | Photos of a load | False date caught (four years too early) | Honest date called false |
 |---|---|---|
-| 1 log | 29% | 0 of 72 |
-| 2 logs | 46% | 3 of 2,000 |
-| 3 logs | 76% | 4 of 2,000 |
-| 4 logs | 89% | 2 of 2,000 |
-| 5 logs | 95% | 2 of 2,000 |
+| 1 log | 32% | 0 of 72 |
+| 2 logs | 51% | 3 of 2,000 |
+| 3 logs | 80% | 4 of 2,000 |
+| 4 logs | 92% | 1 of 2,000 |
+| 5 logs | 97% | 2 of 2,000 |
 
 Measured on 72 photos of 18 real pines cut in 2024. Every photo was read by a version of the reader that never trained on that tree.
 

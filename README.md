@@ -8,11 +8,11 @@ Trees keep their own record. A dry year leaves a thin ring and a good year leave
 
 | Photos of a load | False date caught (four years too early) | Honest date called false |
 |---|---|---|
-| 1 log | 29% | 0 of 72 |
-| 2 logs | 46% | 3 of 2,000 |
-| 3 logs | 76% | 4 of 2,000 |
-| 4 logs | 89% | 2 of 2,000 |
-| 5 logs | 95% | 2 of 2,000 |
+| 1 log | 32% | 0 of 72 |
+| 2 logs | 51% | 3 of 2,000 |
+| 3 logs | 80% | 4 of 2,000 |
+| 4 logs | 92% | 1 of 2,000 |
+| 5 logs | 97% | 2 of 2,000 |
 
 Measured on 72 photos of 18 real pines cut in 2024. Every photo was read by a version of the reader that never trained on that tree.
 
@@ -39,7 +39,7 @@ The build also prints every function that holds up a claim and isn't reached by 
 The data source named at the end of each path is written by hand in `graph/data.json`, and so are the first and last function of each path. Everything between is found by Graphify.
 
 ## Results
-**Photos.** 72 photos, 18 trees. The reader found 1,250 of 1,352 rings traced by hand, plus 75 that are not in the tracing. One photo gave the exact last year 35 times out of 72. Loads were made up by drawing one photo each from different trees, 2,000 times per size.
+**Photos.** 72 photos, 18 trees. The reader found 1,247 of 1,352 rings traced by hand, plus 76 that are not in the tracing. One photo gave the exact last year 35 times out of 72. Loads were made up by drawing one photo each from different trees, 2,000 times per size.
 
 **Alerce.** 29 of 36 real alerce trees were shown to be alive after the 1976 ban, from 150 measured ring widths each. In 159 older cases, made by cutting the records back to a year before the ban, none were wrongly accused. With 80 rings it caught 14 of 38 and wrongly accused 1 of 210.
 
