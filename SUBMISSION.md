@@ -45,10 +45,10 @@ It also changed the project. Graphify showed that the code that unrolls the phot
 | Photos of a load | False date caught (four years too early) | Honest date called false |
 |---|---|---|
 | 1 log | 29% | 0 of 72 |
-| 2 logs | 43% | 4 of 2,000 |
-| 3 logs | 72% | 4 of 2,000 |
-| 4 logs | 87% | 2 of 2,000 |
-| 5 logs | 93% | 1 of 2,000 |
+| 2 logs | 46% | 3 of 2,000 |
+| 3 logs | 76% | 4 of 2,000 |
+| 4 logs | 89% | 2 of 2,000 |
+| 5 logs | 95% | 2 of 2,000 |
 
 Measured on 72 photos of 18 real pines cut in 2024. Every photo was read by a version of the reader that never trained on that tree.
 
@@ -61,16 +61,17 @@ Even after we fixed that, a single photo was often a year off. Asking for the wh
 
 ## What it can't do yet
 - One log often isn't enough. A single photo gave the exact year in 35 of 72 tries.
-- It needs the whole cut end in one sharp photo, and measured forests nearby. Few records come from the tropics.
+- It needs a clean or sanded cut. We also tried photos of 38 rough saw logs from Finland, and it refused to guess on all of them.
+- It needs measured forests nearby. Few records come from the tropics.
 - The photo test used cleaned pine discs from one district in Uruguay, and we drew the loads from them ourselves. It has not been tried on a truck or on alerce photos.
 - The alerce test used ring widths measured by scientists, not photos.
 - Rings that agree with the papers don't prove them right, because outer wood can be stripped off. A result is a reason to call a tree ring lab, not proof on its own.
 
 ## What's next
-Photos of real alerce, taken with people who inspect timber in Chile.
+First, teach it to read rough saw cuts, so nobody has to clean the log. Then photos of real alerce, taken with people who inspect timber in Chile.
 
 ## Built with
 JavaScript, Python, PyTorch, ONNX Runtime Web, Graphify, OpenCV, HTML canvas
 
 ## Credits
-Photos by the UruDendro project, CC BY 4.0. Ring widths from the International Tree-Ring Data Bank, NOAA, and the scientists who shared them. Built with help from Claude, which wrote much of the code and helped with this text.
+Photos by the UruDendro project, and Finnish saw logs by Holmström and Raatevaara, both CC BY 4.0. Ring widths from the International Tree-Ring Data Bank, NOAA, and the scientists who shared them. Built with help from Claude, which wrote much of the code and helped with this text.

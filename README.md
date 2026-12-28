@@ -9,10 +9,10 @@ Trees keep their own record. A dry year leaves a thin ring and a good year leave
 | Photos of a load | False date caught (four years too early) | Honest date called false |
 |---|---|---|
 | 1 log | 29% | 0 of 72 |
-| 2 logs | 43% | 4 of 2,000 |
-| 3 logs | 72% | 4 of 2,000 |
-| 4 logs | 87% | 2 of 2,000 |
-| 5 logs | 93% | 1 of 2,000 |
+| 2 logs | 46% | 3 of 2,000 |
+| 3 logs | 76% | 4 of 2,000 |
+| 4 logs | 89% | 2 of 2,000 |
+| 5 logs | 95% | 2 of 2,000 |
 
 Measured on 72 photos of 18 real pines cut in 2024. Every photo was read by a version of the reader that never trained on that tree.
 
@@ -27,7 +27,7 @@ cd web && python3 -m http.server 8000
 2. **Compare.** Each ring width is compared with its neighbours, which leaves only good and bad years. `web/date.js` slides that pattern along the records of nearby forests, year by year.
 3. **Doubt.** The app tries the log again with each ring taken away and each ring split in two, in case the reader got one wrong. A result has to hold through that.
 4. **Weigh the load.** Logs cut together share a last year, so the app multiplies their chances. Four logs that say 2023, 2011, 2024 and 2024 on their own can say 2023 together.
-5. **Answer.** The app only says papers are false when it is at least 95% sure. Otherwise it says it can't tell and asks for another log.
+5. **Answer.** The app only says papers are false when it is at least 95% sure. Otherwise it says it can't tell and asks for another log. If the rings in a photo are too faint, it refuses to guess.
 
 Stripping off bark and outer wood removes the newest rings. That makes a tree look older, never younger, so a ring that grew after the date on the papers still counts.
 
@@ -55,18 +55,19 @@ The data source named at the end of each path is written by hand in `graph/data.
 Run them again with `node sim/measure.js`, `node sim/photos.mjs` and `node sim/loads.mjs sim/photos.json`.
 
 ## What it can't do
-- It needs the whole cut end in one sharp photo. Cracked, rotten or very dirty wood can hide rings.
+- It needs a clean or sanded cut and the whole end in one sharp photo. We also tried 38 rough saw logs from Finland. Their rings were too faint for it, and it refused to guess on all of them. 24 of those photos set the limit for refusing and 14 checked it.
 - One log often isn't enough. The app picked the exact year from a single photo in 35 of 72 tries, and it stays quiet when it isn't sure.
 - The loads were made up by drawing photos of 18 trees from one forest that really were cut in the same year. Logs cut at different times should be asked one by one.
 - It needs measured forests nearby. Most of the world's records come from North America and Europe, and few come from the tropics, where many trees grow without clear yearly rings.
 - Young trees are hard. With 30 rings the wider test gave the exact year only 34% of the time. The Uruguay pines work with about 20 because the app has records from the same district.
-- All the test photos are of pine from one district in Uruguay, on cleaned discs. It has not been tried on a truck, at a border or on alerce photos.
+- All the test photos are of pine from one district in Uruguay, on clean discs. It has not been tried on a truck, at a border or on alerce photos.
 - The alerce test used ring widths measured by scientists, not photos.
 - Rings that agree with the papers do not prove them right, because outer wood can be stripped off.
 - An answer is a reason to look closer and call a tree ring lab. It is not proof on its own.
 
 ## Data and credits
 - Photos and traced rings by the UruDendro project (UruDendro 1, 2 and 4 on Zenodo, records 15110647, 15652452 and 15653340, CC BY 4.0).
+- Photos of 38 rough saw logs by Holmström and Raatevaara, 2022 (Zenodo record 7281916, CC BY 4.0), used to check that the app refuses photos it can't read. Results are in `sim/rough.json`.
 - Ring widths from the International Tree-Ring Data Bank, NOAA National Centers for Environmental Information, through the tidy copy at huggingface.co/datasets/taziksh/itrdb-tree-rings (snapshot of October 28, 2026). `web/ref/forests.json` keeps the study number of every forest, and `https://www.ncei.noaa.gov/access/paleo-search/study/<number>` leads to the people who measured it.
 - Alerce facts from the Royal Botanic Garden Edinburgh's Threatened Conifers site.
 - Map outline from Natural Earth. Fonts are Young Serif, Instrument Sans and Courier Prime (SIL Open Font License). ONNX Runtime Web runs the network (MIT).

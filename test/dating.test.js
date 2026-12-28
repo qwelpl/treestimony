@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { detrend, agree, scores, chances, verdict, near, km, together, doubts } from '../web/date.js';
+import { detrend, agree, scores, chances, verdict, near, km, together, doubts, readable } from '../web/date.js';
 
 const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(9);
 const years = Array.from({ length: 160 }, () => Math.exp(.5 * (rnd() - .5))), grow = (from, n) => years.slice(from - 1860, from - 1860 + n).map((v, i) => v * (3 - i * .01) * Math.exp(.15 * (rnd() - .5)));
@@ -47,3 +47,4 @@ test('a ring the reader was unsure of makes the answer less certain', () => {
   const score = w => [2022, 2023, 2024].map(year => ({ year, t: year === 2000 + w.length ? 5 : 1 })), w = Array(23).fill(1), at = clear => doubts(w, clear, 4, score, .8);
   const sure = at(Array(23).fill(1)), faint = at(Array(23).fill(.4)); assert.ok(sure.p[1] > faint.p[1]); assert.ok(faint.p[0] > sure.p[0]);
 });
+test('a rough photo with faint rings is refused', () => { assert.ok(readable([.9, .8, .85, .5])); assert.ok(!readable([.7, .6, .8, .5])); });

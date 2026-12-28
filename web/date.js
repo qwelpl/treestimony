@@ -63,6 +63,11 @@ export function verdict(sc, p, claim, sure) {
   return { says, after, alive, best: sc[best].year, chance: p[best] };
 }
 
+/* How clearly the reader saw the rings on average, from 0 to 1. Below CLEAR the photo is too rough
+   to trust. Set between clean discs (all above .79) and rough saw logs (all below .71). */
+export const CLEAR = .75;
+export const readable = clear => clear.reduce((a, b) => a + b, 0) / clear.length >= CLEAR;
+
 /* A photo can hide a ring or show one that isn't there. This tries the log again with each ring
    taken away and with each ring split in two, and mixes those answers into the chances. A false
    ring is likelier where the reader was less sure of it. score turns ring widths into scores. */

@@ -1,0 +1,235 @@
+{
+ "source": "Scots pine log end face images, Holmström and Raatevaara 2022, zenodo.org/records/7281916, CC BY 4.0. First straight photo of each log.",
+ "setLimit": [
+  {
+   "log": 100,
+   "rings": 34,
+   "clear": 0.653,
+   "read": false
+  },
+  {
+   "log": 10,
+   "rings": 33,
+   "clear": 0.611,
+   "read": false
+  },
+  {
+   "log": 120,
+   "rings": 36,
+   "clear": 0.648,
+   "read": false
+  },
+  {
+   "log": 110,
+   "rings": 34,
+   "clear": 0.619,
+   "read": false
+  },
+  {
+   "log": 130,
+   "rings": 43,
+   "clear": 0.684,
+   "read": false
+  },
+  {
+   "log": 140,
+   "rings": 36,
+   "clear": 0.619,
+   "read": false
+  },
+  {
+   "log": 150,
+   "rings": 35,
+   "clear": 0.606,
+   "read": false
+  },
+  {
+   "log": 160,
+   "rings": 38,
+   "clear": 0.651,
+   "read": false
+  },
+  {
+   "log": 170,
+   "rings": 35,
+   "clear": 0.67,
+   "read": false
+  },
+  {
+   "log": 180,
+   "rings": 20,
+   "clear": 0.522,
+   "read": false
+  },
+  {
+   "log": 190,
+   "rings": 47,
+   "clear": 0.653,
+   "read": false
+  },
+  {
+   "log": 1,
+   "rings": 27,
+   "clear": 0.577,
+   "read": false
+  },
+  {
+   "log": 20,
+   "rings": 36,
+   "clear": 0.619,
+   "read": false
+  },
+  {
+   "log": 240,
+   "rings": 44,
+   "clear": 0.711,
+   "read": false
+  },
+  {
+   "log": 300,
+   "rings": 40,
+   "clear": 0.655,
+   "read": false
+  },
+  {
+   "log": 30,
+   "rings": 25,
+   "clear": 0.556,
+   "read": false
+  },
+  {
+   "log": 360,
+   "rings": 37,
+   "clear": 0.576,
+   "read": false
+  },
+  {
+   "log": 40,
+   "rings": 49,
+   "clear": 0.642,
+   "read": false
+  },
+  {
+   "log": 420,
+   "rings": 38,
+   "clear": 0.61,
+   "read": false
+  },
+  {
+   "log": 50,
+   "rings": 32,
+   "clear": 0.587,
+   "read": false
+  },
+  {
+   "log": 60,
+   "rings": 31,
+   "clear": 0.548,
+   "read": false
+  },
+  {
+   "log": 70,
+   "rings": 33,
+   "clear": 0.615,
+   "read": false
+  },
+  {
+   "log": 80,
+   "rings": 34,
+   "clear": 0.625,
+   "read": false
+  },
+  {
+   "log": 90,
+   "rings": 49,
+   "clear": 0.685,
+   "read": false
+  }
+ ],
+ "fresh": [
+  {
+   "log": 115,
+   "rings": 28,
+   "clear": 0.534,
+   "read": false
+  },
+  {
+   "log": 135,
+   "rings": 43,
+   "clear": 0.671,
+   "read": false
+  },
+  {
+   "log": 155,
+   "rings": 37,
+   "clear": 0.675,
+   "read": false
+  },
+  {
+   "log": 15,
+   "rings": 27,
+   "clear": 0.543,
+   "read": false
+  },
+  {
+   "log": 205,
+   "rings": 32,
+   "clear": 0.609,
+   "read": false
+  },
+  {
+   "log": 225,
+   "rings": 47,
+   "clear": 0.72,
+   "read": false
+  },
+  {
+   "log": 265,
+   "rings": 1,
+   "clear": 0.5,
+   "read": false
+  },
+  {
+   "log": 245,
+   "rings": 30,
+   "clear": 0.67,
+   "read": false
+  },
+  {
+   "log": 305,
+   "rings": 30,
+   "clear": 0.67,
+   "read": false
+  },
+  {
+   "log": 285,
+   "rings": 46,
+   "clear": 0.7,
+   "read": false
+  },
+  {
+   "log": 35,
+   "rings": 38,
+   "clear": 0.643,
+   "read": false
+  },
+  {
+   "log": 55,
+   "rings": 35,
+   "clear": 0.567,
+   "read": false
+  },
+  {
+   "log": 75,
+   "rings": 38,
+   "clear": 0.619,
+   "read": false
+  },
+  {
+   "log": 95,
+   "rings": 32,
+   "clear": 0.615,
+   "read": false
+  }
+ ]
+}
