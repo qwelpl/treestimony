@@ -11,10 +11,10 @@ export async function load(ort, model) {
 
 /* One row per direction, one column per step outwards, softened to the size of a step.
    reach is how far to look in each direction; pw below 1 gives the outer rings more room. */
-function unroll(img, cx, cy, reach, pw) {
+function unroll(img, cx, cy, reach, pw, back) {
   const { data, width: W, height: H } = img, out = new Float32Array(3 * (A + 2 * PAD) * R), P = R * (A + 2 * PAD);
   for (let b = 0; b < A + 2 * PAD; b++) {
-    const n = (b - PAD + A) % A, t = n / A * 2 * Math.PI, c = Math.cos(t), s = Math.sin(t), far = reach[n];
+    const n = back ? (A + PAD - b + A) % A : (b - PAD + A) % A, t = n / A * 2 * Math.PI, c = Math.cos(t), s = Math.sin(t), far = reach[n];
     for (let i = 0; i < R; i++) {
       const d0 = far * (i / R) ** pw, step = far * ((i + 1) / R) ** pw - d0, sub = Math.max(1, Math.round(step / .8)); let r = 0, g = 0, l = 0;
       for (let k = 0; k < sub; k++) {
@@ -31,12 +31,19 @@ function unroll(img, cx, cy, reach, pw) {
   return out;
 }
 
-async function maps(ort, ses, img, cx, cy, reach, pw) {
-  const o = await ses.run({ x: new ort.Tensor('float32', unroll(img, cx, cy, reach, pw), [1, 3, A + 2 * PAD, R]) }), y = o.y.data, P = R * (A + 2 * PAD), n = A * R, off = PAD * R;
+async function maps(ort, ses, img, cx, cy, reach, pw, back) {
+  const o = await ses.run({ x: new ort.Tensor('float32', unroll(img, cx, cy, reach, pw, back), [1, 3, A + 2 * PAD, R]) }), y = o.y.data, P = R * (A + 2 * PAD), n = A * R, off = PAD * R;
   return { edge: y.subarray(off, off + n), wood: y.subarray(P + off, P + off + n) };
 }
 
-/* Looks at the photo three times. Twice to find the bark, then once to read the rings with
+/* The network reads the log once clockwise and once the other way, and the two are averaged. */
+async function both(...q) {
+  const m = await maps(...q), w = await maps(...q, true), out = { edge: new Float32Array(A * R), wood: new Float32Array(A * R) };
+  for (const k of ['edge', 'wood']) for (let a = 0; a < A; a++) for (let r = 0, i = a * R, j = (A - a) % A * R; r < R; r++) out[k][i + r] = (m[k][i + r] + w[k][j + r]) / 2;
+  return out;
+}
+
+/* Looks at the photo four times. Twice to find the bark, then twice to read the rings with
    every direction stretched to end just past the bark, which straightens out bumpy logs. */
 export async function read(ort, model, img, cx, cy) {
   const ses = await load(ort, model); let far = Math.max(...[[0, 0], [img.width, 0], [0, img.height], [img.width, img.height]].map(p => Math.hypot(p[0] - cx, p[1] - cy))) * .85, bark = null;
@@ -44,7 +51,7 @@ export async function read(ort, model, img, cx, cy) {
     const m = await maps(ort, ses, img, cx, cy, new Float64Array(A).fill(far), 1); bark = edges(m.wood, A, R).map(v => v / R * far);
     if (!k) far = Math.min(far, Array.from(bark).sort((a, b) => a - b)[Math.floor(A * .97)] * 1.06);
   }
-  const reach = bark.map((_, a) => { let s = 0; for (let k = -2; k <= 2; k++) s += bark[(a + k + A) % A] / 5; return s * 1.05; }), m = await maps(ort, ses, img, cx, cy, reach, PW), g = rings(m.edge, m.wood, A, R);
+  const reach = bark.map((_, a) => { let s = 0; for (let k = -2; k <= 2; k++) s += bark[(a + k + A) % A] / 5; return s * 1.05; }), m = await both(ort, ses, img, cx, cy, reach, PW), g = rings(m.edge, m.wood, A, R);
   for (const r of g.rings) { r.r = r.r.map((v, a) => (v / R) ** PW * reach[a]); r.mean = Math.sqrt(r.r.reduce((x, y) => x + y * y, 0) / A); }
   return { rings: g.rings, cx, cy, edge: bark, maps: m, reach };
 }
