@@ -2,22 +2,23 @@
  where the ring edges and the wood are, and hands the maps to read.js. */
 import { rings, edges } from './read.js';
 
-export const A = 256, R = 768, PAD = 16; let session = null;
+export const A = 256, R = 768, PAD = 16, PW = .75; let session = null;
 
 export async function load(ort, model) {
   if (!session) session = ort.InferenceSession.create(model, { executionProviders: ['wasm'] }).catch(e => { session = null; throw e; });
   return session;
 }
 
-/* one row per direction, one column per step outwards, softened to the size of a step */
-function unroll(img, cx, cy, reach) {
-  const { data, width: W, height: H } = img, out = new Float32Array(3 * (A + 2 * PAD) * R), step = reach / R, sub = Math.max(1, Math.round(step / .8)), P = R * (A + 2 * PAD);
+/* One row per direction, one column per step outwards, softened to the size of a step.
+   reach is how far to look in each direction; pw below 1 gives the outer rings more room. */
+function unroll(img, cx, cy, reach, pw) {
+  const { data, width: W, height: H } = img, out = new Float32Array(3 * (A + 2 * PAD) * R), P = R * (A + 2 * PAD);
   for (let b = 0; b < A + 2 * PAD; b++) {
-    const t = ((b - PAD + A) % A) / A * 2 * Math.PI, c = Math.cos(t), s = Math.sin(t);
+    const n = (b - PAD + A) % A, t = n / A * 2 * Math.PI, c = Math.cos(t), s = Math.sin(t), far = reach[n];
     for (let i = 0; i < R; i++) {
-      let r = 0, g = 0, l = 0;
+      const d0 = far * (i / R) ** pw, step = far * ((i + 1) / R) ** pw - d0, sub = Math.max(1, Math.round(step / .8)); let r = 0, g = 0, l = 0;
       for (let k = 0; k < sub; k++) {
-        const d = (i + (k + .5) / sub) * step, x = cx + c * d, y = cy + s * d, x0 = Math.floor(x), y0 = Math.floor(y);
+        const d = d0 + (k + .5) / sub * step, x = cx + c * d, y = cy + s * d, x0 = Math.floor(x), y0 = Math.floor(y);
         if (x0 < 0 || y0 < 0 || x0 + 1 >= W || y0 + 1 >= H) continue;
         const fx = x - x0, fy = y - y0, q = (y0 * W + x0) * 4, w = W * 4, a = (1 - fx) * (1 - fy), e = fx * (1 - fy), f = (1 - fx) * fy, h = fx * fy;
         r += data[q] * a + data[q + 4] * e + data[q + w] * f + data[q + w + 4] * h;
@@ -30,22 +31,22 @@ function unroll(img, cx, cy, reach) {
   return out;
 }
 
-async function maps(ort, ses, img, cx, cy, reach) {
-  const o = await ses.run({ x: new ort.Tensor('float32', unroll(img, cx, cy, reach), [1, 3, A + 2 * PAD, R]) }), y = o.y.data, P = R * (A + 2 * PAD), n = A * R, off = PAD * R;
+async function maps(ort, ses, img, cx, cy, reach, pw) {
+  const o = await ses.run({ x: new ort.Tensor('float32', unroll(img, cx, cy, reach, pw), [1, 3, A + 2 * PAD, R]) }), y = o.y.data, P = R * (A + 2 * PAD), n = A * R, off = PAD * R;
   return { edge: y.subarray(off, off + n), wood: y.subarray(P + off, P + off + n) };
 }
 
-/* Looks at the photo twice, once to find the bark and once to read the rings. */
+/* Looks at the photo three times. Twice to find the bark, then once to read the rings with
+   every direction stretched to end just past the bark, which straightens out bumpy logs. */
 export async function read(ort, model, img, cx, cy) {
-  const ses = await load(ort, model);
-  let reach = Math.max(...[[0, 0], [img.width, 0], [0, img.height], [img.width, img.height]].map(p => Math.hypot(p[0] - cx, p[1] - cy))) * .85;
-  let m = await maps(ort, ses, img, cx, cy, reach);
-  const e = Array.from(edges(m.wood, A, R)).sort((a, b) => a - b), far = e[Math.floor(A * .97)];
-  reach = Math.min(reach, far / R * reach * 1.06);
-  m = await maps(ort, ses, img, cx, cy, reach);
-  const g = rings(m.edge, m.wood, A, R), k = reach / R;
-  for (const r of g.rings) { r.r = r.r.map(v => v * k); r.mean *= k; }
-  return { rings: g.rings, cx, cy, edge: g.edge.map(v => v * k) };
+  const ses = await load(ort, model); let far = Math.max(...[[0, 0], [img.width, 0], [0, img.height], [img.width, img.height]].map(p => Math.hypot(p[0] - cx, p[1] - cy))) * .85, bark = null;
+  for (let k = 0; k < 2; k++) {
+    const m = await maps(ort, ses, img, cx, cy, new Float64Array(A).fill(far), 1); bark = edges(m.wood, A, R).map(v => v / R * far);
+    if (!k) far = Math.min(far, Array.from(bark).sort((a, b) => a - b)[Math.floor(A * .97)] * 1.06);
+  }
+  const reach = bark.map((_, a) => { let s = 0; for (let k = -2; k <= 2; k++) s += bark[(a + k + A) % A] / 5; return s * 1.05; }), m = await maps(ort, ses, img, cx, cy, reach, PW), g = rings(m.edge, m.wood, A, R);
+  for (const r of g.rings) { r.r = r.r.map((v, a) => (v / R) ** PW * reach[a]); r.mean = Math.sqrt(r.r.reduce((x, y) => x + y * y, 0) / A); }
+  return { rings: g.rings, cx, cy, edge: bark };
 }
 
 /* first guess at the centre: ring edges all face it, so lines across them meet there */
