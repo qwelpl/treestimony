@@ -1,14 +1,15 @@
-"""Trains the ring reader. Usage: python ml/train.py u4 45 WORKDIR [START.pt]
-Everything whose name starts with u4 is held back for testing, except the six T0 trees.
+"""Trains the ring reader. Usage: python ml/train.py u4/T6 32 WORKDIR [START.pt]
+The first argument is the group of test trees held back, u4 for all of them or u4/T2, u4/T4 or u4/T6 for one.
+The six T0 trees are never tested on. Each reader in ml/folds held back one group, and web/rings.onnx is the T6 one.
 WORKDIR/data/cache.pkl comes from ml/prepare.py. The shipped model was trained in rounds, each starting from the one before."""
 import sys,pickle,time
 from net import *
 torch.set_num_threads(4);test=sys.argv[1];mins=float(sys.argv[2]);WORK=sys.argv[3];rng=np.random.default_rng(3)
 D=[(n,im,P,center(n,P,p)) for n,im,P,p in pickle.load(open(WORK+'/data/cache.pkl','rb')) if not n.startswith(test) or n.startswith('u4/T0')]
-print(len(D),flush=True)
-PR=np.array([.45/sum(d[0][:2]=='u1' for d in D) if d[0][:2]=='u1' else .55/sum(d[0][:2]!='u1' for d in D) for d in D])
+print(len(D),flush=True);TAG=test.replace('/','_')
+C={k:sum(d[0][:2]==k for d in D) for k in ('u1','u2','u4')};PR=np.array([{'u1':.2,'u2':.25,'u4':.55}[d[0][:2]]/C[d[0][:2]] for d in D])   # photos like the test ones are drawn most
 def sample():
-    n,im,P,p=D[rng.choice(len(D),p=PR)];ext=max(np.hypot(*(q-p).T).max() for q in P)*rng.uniform(1.0,1.9) if rng.random()<.6 else np.hypot(*(max(P,key=lambda q:np.ptp(q))-p).T).mean()*rng.uniform(.95,1.2)
+    n,im,P,p=D[rng.choice(len(D),p=PR/PR.sum())];ext=max(np.hypot(*(q-p).T).max() for q in P)*rng.uniform(1.0,1.9) if rng.random()<.6 else np.hypot(*(max(P,key=lambda q:np.ptp(q))-p).T).mean()*rng.uniform(.95,1.2)
     in0=min(np.hypot(*(q-p).T).min() for q in P);p=p+rng.normal(0,1,2)*min(in0*.3,8)
     rot=rng.uniform(0,6.28);fl=rng.random()<.5
     pw=1
@@ -40,5 +41,5 @@ while (t:=(time.time()-t0)/60/mins)<1:
     y=torch.tensor(np.stack([v[1] for v in b]));m=torch.tensor(np.stack([v[2] for v in b]));k=torch.tensor(np.stack([v[3] for v in b]));o=net(x)
     w=1+7*y;l=(Fn.binary_cross_entropy_with_logits(o[:,0],y,reduction='none')*w*k).mean()+.3*(Fn.binary_cross_entropy_with_logits(o[:,1],m,reduction='none')*k).mean()
     opt.zero_grad();l.backward();nn.utils.clip_grad_norm_(net.parameters(),2);opt.step();L.append(l.item());i+=1
-    if i%100==0: print(i,round((time.time()-t0)/60,1),round(np.mean(L[-100:]),4),flush=True);torch.save(net.state_dict(),f'{WORK}/m_{test}.pt')
-torch.save(net.state_dict(),f'{WORK}/m_{test}.pt');print('done')
+    if i%100==0: print(i,round((time.time()-t0)/60,1),round(np.mean(L[-100:]),4),flush=True);torch.save(net.state_dict(),f'{WORK}/m_{TAG}.pt')
+torch.save(net.state_dict(),f'{WORK}/m_{TAG}.pt');print('done')

@@ -42,6 +42,10 @@ test('moving the centre throws the old answer away', { skip }, async () => {
 test('the evidence sheet is a full picture', { skip }, async () => {
   const p = await open(), n = await p.evaluate(async () => { const T = Treestimony; await T.takePhoto('cases/hero.jpg', { lat: -31.2, lon: -55.8 }); await T.askMine(); const c = await T.sheet(); return [c.width, c.height]; }); assert.deepEqual(n, [1240, 1754]);
 });
+test('tapping code on the map names the sentences that rest on it', { skip }, async () => {
+  const p = await open(); await p.waitForSelector('#web'); const at = await p.evaluate(async () => { const t = await (await fetch('trace.json')).json(), n = t.map.nodes.find(q => q.t === 'verdict()'), b = document.getElementById('web').getBoundingClientRect(); return { x: 24 + n.x * (b.width - 48), y: 26 + n.y * (b.height - 52) }; });
+  await p.locator('#web').click({ position: at }); assert.match(await p.textContent('#fall'), /verdict\(\) in web\/date\.js.*would fall/);
+});
 test('every claim can be followed to code, a test and data', { skip }, async () => {
   const p = await open(); await p.waitForSelector('.claims button'); for (let i = 0; i < 4; i++) { await p.locator('.claims button').nth(i).click(); assert.ok(await p.locator('.chain li').count() >= 4); assert.match(await p.textContent('.chain'), /test\.js/); }
 });

@@ -35,7 +35,11 @@ It all runs in the browser. Photos never leave the device.
 ## How we use Graphify
 An app that calls papers false has to show its work. We run Graphify on our own code and use its graph inside the product. Under every result you can pick a sentence, such as "Its last ring grew in 2023", and follow it through the functions that worked it out to the test that covers them. The path lights up on a map of the whole project.
 
-The build follows those paths each time. If a claim loses its path or its test, the build stops, so the page can't point at code that isn't there. We write the data source at the end of each path by hand.
+It works backwards too. Tap any piece of code on the map and the page lists the sentences that would fall if that code were wrong.
+
+The build follows those paths each time. We took out one function call to test it, and the build stopped with "No path from askRings to agree". So the page can't point at code that isn't there.
+
+It also changed the project. Graphify showed that the code that unrolls the photo held up our claims and had no test of its own, so we wrote one. We write the data source at the end of each path by hand.
 
 ## Results
 | Photos of a load | False date caught (four years too early) | Honest date called false |

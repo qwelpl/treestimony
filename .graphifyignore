@@ -1,0 +1,4 @@
+# Someone else's code and the video are not part of the evidence
+web/ort*
+video/
+graphify-out/

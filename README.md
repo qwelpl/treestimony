@@ -32,9 +32,11 @@ cd web && python3 -m http.server 8000
 Stripping off bark and outer wood removes the newest rings. That makes a tree look older, never younger, so a ring that grew after the date on the papers still counts.
 
 ## How we use Graphify
-A tool that calls papers false has to show its working. `npm run graph` runs [Graphify](https://github.com/Graphify-Labs/graphify) on this repository, then `graph/build.js` follows every claim the page makes along Graphify's call links, from the function that shows it to the function that works it out, and adds the tests that cover it. The page draws that path on the map of the whole project. If a claim loses its path or its test, the build stops, so the page can't point at code that isn't there.
+A tool that calls papers false has to show its working. `npm run graph` runs [Graphify](https://github.com/Graphify-Labs/graphify) on this repository, then `graph/build.js` follows every claim the page makes along Graphify's call links, from the function that shows it to the function that works it out, and adds the tests that cover it. The page draws that path on the map of the whole project. If a claim loses its path or its test, the build stops, so the page can't point at code that isn't there. Tapping a piece of code on the map does the reverse and lists the claims that rest on it.
 
-The data source named at the end of each path is written by hand in `graph/data.json`. Everything between is found by Graphify.
+The build also prints every function that holds up a claim and isn't reached by a unit test. That is how we found that `read()` and `unroll()` had none, and `test/reading.test.js` now has one. `askMine()` and `askRings()` are still on that list because only the Chrome tests in `test/page.test.js` reach them, through real clicks that Graphify can't see.
+
+The data source named at the end of each path is written by hand in `graph/data.json`, and so are the first and last function of each path. Everything between is found by Graphify.
 
 ## Results
 **Photos.** 72 photos, 18 trees. The reader found 1,250 of 1,352 rings traced by hand, plus 75 that are not in the tracing. One photo gave the exact last year 35 times out of 72. Loads were made up by drawing one photo each from different trees, 2,000 times per size.
