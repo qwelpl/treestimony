@@ -1,12 +1,13 @@
-/* Runs the page itself on every photo of the 24 test trees, exactly as a visitor would, and
+/* Runs the page itself on every photo of the 18 test trees, exactly as a visitor would, and
    compares its answers with the real cutting date (April to July 2024, so a last ring of 2023).
-   Usage: node sim/photos.mjs http://127.0.0.1:8099/ folder-with-photos [every nth]
+   Usage: node sim/photos.mjs http://127.0.0.1:8099/ folder-with-photos [start of the name]
+   The six T0 trees helped train and tune the reader, so they are left out of the test.
    The folder needs list.json with the traced ring sizes. */
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import { chances, verdict } from '../web/date.js';
 const { chromium } = createRequire(process.env.PLAYWRIGHT || import.meta.url)('playwright-core'), dir = process.argv[3], TRUE = 2023;
-const list = JSON.parse(fs.readFileSync(dir + '/list.json')).filter((_, i) => i % (+process.argv[4] || 1) === 0), b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] }), out = Array(list.length); let next = 0;
+const list = JSON.parse(fs.readFileSync(dir + '/list.json')).filter(q => process.argv[4] ? q.id.startsWith(process.argv[4]) : !q.id.startsWith('T0')), b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] }), out = Array(list.length); let next = 0;
 await Promise.all([1, 2, 3].map(async () => {
   const p = await b.newPage(); await p.goto(process.argv[2]);
   while (next < list.length) {
