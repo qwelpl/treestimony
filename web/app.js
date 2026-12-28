@@ -94,7 +94,7 @@ function strip(cv, items, y0, y1, text) {
   const r = devicePixelRatio || 1, w = cv.clientWidth, h = cv.height / (cv._r || 1) || 92; cv._r = r; cv.width = w * r; cv.height = 92 * r; cv.style.height = '92px';
   const c = cv.getContext('2d'), s = w / (y1 - y0 + 1); c.scale(r, r); c.clearRect(0, 0, w, 92);
   for (const { y, v, over } of items) { if (y < y0 || y > y1) continue; const x = (y - y0) * s; c.fillStyle = v == null ? '#0001' : shade(v); c.fillRect(x + .5, 0, s - 1, 70); if (over) { c.fillStyle = '#b32a10'; c.fillRect(x + .5, 64, s - 1, 6); } }
-  c.fillStyle = '#17231d'; c.font = '13px Instrument,sans-serif'; c.textAlign = 'center'; const gap = s > 34 ? 1 : s > 17 ? 2 : 5;
+  c.fillStyle = '#17231d'; c.font = '13px Instrument,sans-serif'; c.textAlign = 'center'; const gap = s > 60 ? 1 : s > 30 ? 2 : 5;
   if (text) for (let y = y0; y <= y1; y++) if (y % gap === 0) c.fillText(y, (y - y0 + .5) * s, 87);
 }
 function paintSlide(e) {
@@ -223,7 +223,7 @@ function paintMap() {
 }
 function showPlace() {
   paintMap(); if (!forests) return; const own = local.filter(f => km(where, f) < 120), all = own.concat(near({ ...where, sp: $('kind').value }, forests, { k: 9999 })), s = all.slice().sort((a, b) => (a.d || km(where, a)) - (b.d || km(where, b)))[0];
-  $('place').textContent = all.length ? `${where.name ? 'It grew near' : 'Nearest forest is'} ${s.name}` : 'No measured forest within 600 km';
+  $('place').textContent = all.length ? where.name ? 'It grew in Rivera, Uruguay' : `Nearest forest is ${s.name}` : 'No measured forest within 600 km';
 }
 $('map').onclick = e => { const r = $('map').getBoundingClientRect(); where = { lon: Math.round(((e.clientX - r.left) / r.width * 360 - 180) * 10) / 10, lat: Math.round((84 - (e.clientY - r.top) / r.height * 144) * 10) / 10 }; ready.then(showPlace); };
 $('where').ontoggle = paintMap;
