@@ -5,18 +5,17 @@
    The folder needs list.json with the traced ring sizes. */
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
-import { chances, verdict } from '../web/date.js';
 const { chromium } = createRequire(process.env.PLAYWRIGHT || import.meta.url)('playwright-core'), dir = process.argv[3], TRUE = 2023;
 const list = JSON.parse(fs.readFileSync(dir + '/list.json')).filter(q => process.argv[4] ? q.id.startsWith(process.argv[4]) : !q.id.startsWith('T0')), b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] }), out = Array(list.length); let next = 0;
 await Promise.all([1, 2, 3].map(async () => {
   const p = await b.newPage(); await p.goto(process.argv[2]);
   while (next < list.length) {
     const i = next++, q = list[i], u = 'data:image/jpeg;base64,' + fs.readFileSync(`${dir}/${q.id}.jpg`).toString('base64');
-    const r = await p.evaluate(async u => { const T = Treestimony; await T.ready; await T.takePhoto(u, { lat: -31.2, lon: -55.8 }); const spot = T.state.spot; document.getElementById('claim').value = 2019; await T.askMine(); const { last, reading } = T.state; return { spot, rings: reading.rings.map(g => g.mean), sc: last.sc || null }; }, u);
+    const r = await p.evaluate(async u => { const T = Treestimony; await T.ready; await T.takePhoto(u, { lat: -31.2, lon: -55.8 }); const spot = T.state.spot; const ask = async y => { document.getElementById('claim').value = y; await T.askMine(); const a = T.state.last; return a.none ? null : { says: a.says, best: a.best, chance: a.chance, alive: a.alive }; }; const lie = await ask(2019), honest = await ask(2023); return { spot, rings: T.state.reading.rings.map(g => g.mean), lie, honest }; }, u);
     const off = Math.hypot(r.spot[0] - q.cx, r.spot[1] - q.cy) / q.truth.at(-1), used = new Set(); let found = 0;
     for (const t of q.truth) { let k = -1, d = q.truth.at(-1) * .012; r.rings.forEach((g, j) => { if (!used.has(j) && Math.abs(g - t) < d) { d = Math.abs(g - t); k = j; } }); if (k >= 0) { used.add(k); found++; } }
     const o = { id: q.id, rings: r.rings.length, traced: q.truth.length, found, extra: r.rings.length - found, centreOff: +off.toFixed(3) };
-    if (r.sc) { const c = chances(r.sc, .8), v = verdict(r.sc, c, TRUE - 4), h = verdict(r.sc, c, TRUE); Object.assign(o, { best: v.best, chance: +v.chance.toFixed(3), caught: v.says === 'against', accused: h.says === 'against' }); }
+    if (r.lie) Object.assign(o, { best: r.lie.best, chance: +r.lie.chance.toFixed(3), alive: r.lie.alive, caught: r.lie.says === 'against', accused: r.honest.says === 'against' });
     out[i] = o;
   }
 }));
