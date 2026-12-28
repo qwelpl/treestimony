@@ -1,4 +1,4 @@
-import { detrend, scores, chances, verdict, doubts, together, near, km } from './date.js';
+import { detrend, scores, chances, verdict, doubts, together, readable, near, km } from './date.js';
 import { read, centre } from './reader.js';
 
 const $ = id => document.getElementById(id), MODEL = 'rings.onnx';
@@ -20,6 +20,7 @@ const ready = Promise.all([get('ref/forests.json', 'json'), get('ref/forests.bin
 /* Everything the page says about a tree comes out of here. */
 function askRings(widths, place, claim, o) {
   o = o || {};
+  if (o.clear && o.clear.length && !readable(o.clear)) return { none: 'faint', refs: [], rings: widths.length };
   const x = detrend(widths).slice(o.fromCentre ? SKIP : 0);
   const close = local.filter(f => km(place, f) < 120 && (!place.sp || place.sp.slice(0, 2) === 'PI')).map(f => ({ ...f, w: 1 }));
   const refs = close.length ? close : near(place, forests, { skip: o.skip });
@@ -174,15 +175,16 @@ $('go').onclick = askMine;
 
 function showResult(claim) {
   const r = $('result'), a = last, n = reading.rings.length; r.hidden = false; r.className = 'result ' + (a.says || ''); const first = a.refs && a.refs[0];
-  const title = a.none === 'far' ? 'No measured forest is close enough' : a.none === 'few' ? 'Not enough rings to say' : a.says === 'against' ? `${a.load ? 'These trees were' : 'This tree was'} still growing in ${a.alive}` : a.says === 'fits' ? 'The rings agree with the papers' : "The rings don't settle it";
+  const title = a.none === 'far' ? 'No measured forest is close enough' : a.none === 'faint' ? 'This photo is too rough to read' : a.none === 'few' ? 'Not enough rings to say' : a.says === 'against' ? `${a.load ? 'These trees were' : 'This tree was'} still growing in ${a.alive}` : a.says === 'fits' ? 'The rings agree with the papers' : "The rings don't settle it";
   const body = a.none === 'far' ? 'There is no ring record within 600 km of that place. A few stumps from the same forest with known cutting dates would be needed.'
+    : a.none === 'faint' ? `The app marked ${n} rings, but most are too faint to trust, so it won't guess. A clean cut or a quick sanding makes them show.`
     : a.none === 'few' ? `The app found ${n} rings. Away from forests it knows well, it needs at least 30 after the first four.`
     : a.says === 'against' ? a.load ? `The papers say they were cut in ${claim}. Read together, the ${a.load} logs give a chance of ${pct(a.after)} that they were alive after that.` : `The papers say it was cut in ${claim}. The rings give a chance of ${pct(a.after)} that it was alive after that.`
     : a.says === 'fits' ? `The best match for the last ring is ${a.best}, and the papers say ${claim}. Outer rings can be stripped off, so this does not prove the papers are right.`
     : `The best match is ${a.best}, but other years fit nearly as well. The app stays quiet when it is less than 95% sure. ${a.load ? 'One more' : 'Another'} log from the same load can settle it.`;
   const kids = [el('h3', { textContent: title }), el('p', { textContent: body })];
   if (!a.none) kids.push(table([[a.load ? 'Rings found in this log' : 'Rings found', String(n)], ['Best match for the last ring', String(a.best)], ...(a.says === 'against' ? [['At least 95% sure it was alive in', String(a.alive)]] : []), ['Compared with', a.refs.length === 1 ? first.name : `${a.refs.length} forests, nearest ${first.name}`]]));
-  if (a.load) kids.push(el('div', { className: 'pile' }, pile.map(q => el('figure', {}, [q.thumb, el('figcaption', { textContent: q.ans.none ? 'Too few rings' : q.ans.best })]))), el('p', { className: 'small', textContent: 'Under each log is its own best match. Logs cut together share a last year, so the app weighs them as one. This only works if they really were cut together.' }));
+  if (a.load) kids.push(el('div', { className: 'pile' }, pile.map(q => el('figure', {}, [q.thumb, el('figcaption', { textContent: q.ans.none ? 'Not read' : q.ans.best })]))), el('p', { className: 'small', textContent: 'Under each log is its own best match. Logs cut together share a last year, so the app weighs them as one. This only works if they really were cut together.' }));
   kids.push(el('p', { className: 'small', textContent: 'This is a reason to look closer and call a tree ring lab. It is not proof on its own.' }));
   const row = el('div', { className: 'row' }); if (a.none !== 'far') row.append(el('button', { className: 'big' + (a.says === 'against' ? ' plain' : ''), textContent: 'Add a log from the same load', onclick: addLog })); if (!a.none) row.append(el('button', { className: 'big' + (a.says === 'against' ? '' : ' plain'), textContent: 'Save the evidence sheet', onclick: saveSheet }), el('a', { className: 'link', href: '#work', textContent: 'Check our working', style: 'display:flex;align-items:center' })); kids.push(row);
   r.replaceChildren(...kids); r.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' }); drawTrace();
