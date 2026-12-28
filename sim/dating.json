@@ -1,0 +1,60 @@
+{
+ "30": {
+  "n": 1200,
+  "right": 412,
+  "sure": 185,
+  "sureWrong": 20,
+  "lies": 1200,
+  "caught": 178,
+  "honest": 1200,
+  "accused": 0
+ },
+ "50": {
+  "n": 1200,
+  "right": 662,
+  "sure": 340,
+  "sureWrong": 13,
+  "lies": 1200,
+  "caught": 351,
+  "honest": 1200,
+  "accused": 1
+ },
+ "80": {
+  "n": 1200,
+  "right": 905,
+  "sure": 595,
+  "sureWrong": 4,
+  "lies": 1200,
+  "caught": 612,
+  "honest": 1200,
+  "accused": 2
+ },
+ "120": {
+  "n": 1200,
+  "right": 1013,
+  "sure": 785,
+  "sureWrong": 8,
+  "lies": 1200,
+  "caught": 798,
+  "honest": 1200,
+  "accused": 3
+ },
+ "alerce": {
+  "80": {
+   "alive": 38,
+   "right": 21,
+   "caught": 14,
+   "dead": 210,
+   "accused": 1,
+   "forests": 11
+  },
+  "150": {
+   "alive": 36,
+   "right": 31,
+   "caught": 29,
+   "dead": 159,
+   "accused": 0,
+   "forests": 11
+  }
+ }
+}

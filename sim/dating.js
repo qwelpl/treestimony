@@ -7,14 +7,14 @@ let seed = 5; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648
 const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(6.283 * rnd());
 const trees = JSON.parse(fs.readFileSync(R + '/data/test_trees.json'));
 function trial(t, N, opt) {
-  const s = forests[t.s], refs = D.near(s, forests, Object.assign({ skip: (f, d) => d < 1 || f.study === s.study }, opt));
+  const s = forests[t.s], refs = D.near(s, forests, Object.assign({ skip: (f, d) => d < 5 || f.study === s.study }, opt));
   if (refs.length < 3) return null;
   const w = t.w.slice(-N).map(v => v * Math.exp(.05 * gauss())), sc = D.scores(D.detrend(w), refs, 1850, 2026);
   return { sc, end: t.end, N: w.length };
 }
 module.exports = { trial, trees, forests, rnd, D, gauss };
 if (require.main === module) {
-  const pick = []; for (let i = 0; i < 1500; i++) { const t = trees[Math.floor(rnd() * trees.length)]; pick.push([t, [30, 50, 80, 120][i % 4]]); }
+  const pick = []; for (let i = 0; i < 1500; i++) { const t = trees[2 * Math.floor(rnd() * trees.length / 2)]; pick.push([t, [30, 50, 80, 120][i % 4]]); }
   for (const opt of [{}, { k: 6 }, { k: 15 }, { scale: 150 }]) {
     const T = pick.map(([t, N]) => t.w.length >= N ? trial(t, N, opt) : null).filter(Boolean); let best = [9];
     for (const h of [.05, .1, .15, .2, .3, .4, .6, .8, 1]) { let l = 0; for (const q of T) l -= Math.log(D.chances(q.sc, h)[q.end - 1850] + 1e-12); if (l / T.length < best[0]) best = [l / T.length, h]; }
