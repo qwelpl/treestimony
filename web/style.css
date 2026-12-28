@@ -15,7 +15,7 @@ a{color:inherit}
 button,select,input{font:inherit}
 :focus-visible{outline:3px solid var(--wood);outline-offset:3px;border-radius:6px}
 .big{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 28px;border:0;border-radius:999px;background:var(--red);color:#21100b;font-weight:700;font-size:18px;text-decoration:none;cursor:pointer}
-.big:hover{background:#ff7459}.big:disabled{opacity:.55;cursor:default}
+.big:hover{background:#ff7459}.big:disabled{opacity:.55;cursor:default}.big.plain{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.big.plain:hover{background:#17231d12}
 .ghost{background:var(--wood);color:var(--ink)}.ghost:hover{background:#ffdc9f}
 .link{min-height:44px;background:none;border:0;color:var(--pale);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:0 6px}
 .row{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-bottom:14px}
@@ -57,6 +57,7 @@ fieldset{border:0;padding:0;margin:0 0 26px}legend{font:400 23px Young,serif;pad
 label{font-weight:600}select,input[type=number]{display:block;width:100%;min-height:48px;margin-top:5px;border-radius:10px;border:2px solid #4d7a66;background:var(--deep);color:var(--pale);padding:0 12px;font-size:17px}
 form>.big{width:100%}
 .result{margin-top:34px;background:#fbf6e8;color:var(--ink);border-radius:20px;padding:clamp(22px,4vw,46px)}.result h3{font:400 clamp(27px,3.6vw,46px)/1.08 Young,serif;margin:0 0 12px;text-wrap:balance}.result.against h3{color:#b32a10}
+.pile{display:flex;flex-wrap:wrap;gap:14px;margin:4px 0 14px}.pile figure{margin:0;width:112px;text-align:center}.pile figcaption{color:var(--ink);font:400 24px/1.6 Young,serif}.result .pile canvas{border-radius:50%;height:112px}
 .result p{max-width:70ch}.result .small{color:#55605a}.result canvas{width:100%;display:block}.result .link{color:var(--ink)}.result table{border-collapse:collapse;margin:0 0 18px}.result td{padding:5px 20px 5px 0;vertical-align:top}.result td:first-child{color:#55605a}
 
 .work{background:var(--wood);color:var(--ink)}

@@ -3,6 +3,8 @@
   {"says": "{rings} rings found", "path": ["askMine", "loop"], "via": ["read", "rings"], "data": "Trained on 147 photos of other pine trees and tested on 72 photos of 18 trees it had never seen (UruDendro, CC BY 4.0)"},
   {"says": "Its last ring grew in {alive}", "path": ["askRings", "agree"], "via": ["scores"], "data": "Ring widths of pines in Rivera whose cutting year is known (UruDendro, CC BY 4.0)"},
   {"says": "Compared with {refs} forests", "path": ["askRings", "near"], "via": [], "data": "6,409 forests from the International Tree-Ring Data Bank, run by NOAA"},
+  {"says": "Logs cut together are weighed as one", "path": ["askMine", "together"], "via": [], "data": "The same test photos, drawn as made up loads of trees that really were cut in the same year"},
+  {"says": "It still holds if one ring was misread", "path": ["askRings", "doubts"], "via": [], "data": "How clearly the network saw each ring in your photo"},
   {"says": "More than 95% sure, or it stays quiet", "path": ["askRings", "verdict"], "via": [], "data": "4,800 checks on real trees, each compared only with forests other than its own"}
  ]
 }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { detrend, agree, scores, chances, verdict, near, km } from '../web/date.js';
+import { detrend, agree, scores, chances, verdict, near, km, together, doubts } from '../web/date.js';
 
 const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(9);
 const years = Array.from({ length: 160 }, () => Math.exp(.5 * (rnd() - .5))), grow = (from, n) => years.slice(from - 1860, from - 1860 + n).map((v, i) => v * (3 - i * .01) * Math.exp(.15 * (rnd() - .5)));
@@ -34,4 +34,16 @@ test('the forests file is whole and distances are right', () => {
   assert.equal(f.length, 6409); assert.equal(f.reduce((a, s) => a + s.n, 0), size);
   assert.ok(Math.abs(km({ lat: 51.5, lon: -.13 }, { lat: 48.86, lon: 2.35 }) - 343) < 4);
   const c = near({ lat: -42.5, lon: -73.8, sp: 'FICU' }, f); assert.ok(c.length && c.every(s => s.d <= 600) && c[0].sp === 'FICU');
+});
+
+test('logs cut together settle a year that each one leaves open', () => {
+  const sc = [2021, 2022, 2023, 2024].map(year => ({ year })), logs = [[.4, .05, .5, .05], [.05, .1, .45, .4], [.1, .3, .5, .1]].map(p => ({ sc, p })), j = together(logs);
+  assert.equal(verdict(j.sc, j.p, 2019).best, 2023); assert.ok(j.p[2] > .75 && Math.abs(j.p.reduce((a, b) => a + b) - 1) < 1e-9);
+});
+test('one badly read log cannot overrule four good ones', () => {
+  const sc = [2015, 2022, 2023].map(year => ({ year })), good = { sc, p: [0, .2, .8] }, bad = { sc, p: [1, 0, 0] }, j = together([good, good, bad, good, good]); assert.equal(verdict(j.sc, j.p, 2019).best, 2023);
+});
+test('a ring the reader was unsure of makes the answer less certain', () => {
+  const score = w => [2022, 2023, 2024].map(year => ({ year, t: year === 2000 + w.length ? 5 : 1 })), w = Array(23).fill(1), at = clear => doubts(w, clear, 4, score, .8);
+  const sure = at(Array(23).fill(1)), faint = at(Array(23).fill(.4)); assert.ok(sure.p[1] > faint.p[1]); assert.ok(faint.p[0] > sure.p[0]);
 });

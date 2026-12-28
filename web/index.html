@@ -62,13 +62,13 @@
 
 <section class="yours band" id="yours">
   <h2>Check a log</h2>
-  <p class="wide">Use a sharp photo of the whole cut end, taken straight on. Freshly cut or sanded wood reads best. Your photo stays on this device.</p>
+  <p class="wide">Use a sharp photo of the whole cut end, taken straight on. Freshly cut or sanded wood reads best. One log is often enough to catch a false date, and a few logs from one load are much surer. Your photos stay on this device.</p>
   <div class="tool">
     <div class="stage" id="stage"><canvas id="photo" width="1000" height="760" aria-label="Your photo. Tap the centre of the rings"></canvas><p id="hint" class="hint" role="status"></p></div>
     <form id="form" onsubmit="return false">
       <fieldset><legend>1. The photo</legend>
         <label class="big file">Choose a photo<input id="file" type="file" accept="image/*"></label>
-        <p class="small">Or try a real log the reader has never seen</p><div id="samples" class="samples"></div></fieldset>
+        <p class="small">Or try a real log the reader has never seen</p><div id="samples" class="samples"></div><button id="all" type="button" class="link">Ask all of them as one load</button></fieldset>
       <fieldset><legend>2. Where it grew</legend>
         <canvas id="map" height="230" aria-label="World map of forests. Tap where the tree grew"></canvas>
         <p id="place" class="small" role="status">Tap the map. Every dot is a forest whose rings have been measured.</p>

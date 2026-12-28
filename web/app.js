@@ -1,4 +1,4 @@
-import { detrend, scores, chances, verdict, doubts, near, km } from './date.js';
+import { detrend, scores, chances, verdict, doubts, together, near, km } from './date.js';
 import { read, centre } from './reader.js';
 
 const $ = id => document.getElementById(id), MODEL = 'rings.onnx';
@@ -26,12 +26,12 @@ function askRings(widths, place, claim, o) {
   if (!refs.length) return { none: 'far', refs };
   if (x.length < (close.length ? 9 : 30)) return { none: 'few', refs, rings: widths.length };
   const y0 = close.length ? 1990 : YEAR0, sc = scores(x, refs, y0, NOW), p = chances(sc, close.length ? HEAT.close : HEAT.far);
-  const v = verdict(sc, p, claim, SURE);
+  const v = verdict(sc, p, claim, SURE); let mix = { sc, p };
   if (o.clear) { /* a photo reading only counts if it still holds when one ring is wrong */
-    const d = doubts(widths, o.clear, SKIP, w => { const y = detrend(w).slice(SKIP); return y.length < 9 ? [] : scores(y, refs, y0, NOW); }, close.length ? HEAT.close : HEAT.far), u = verdict(d.sc, d.p, claim, SURE);
+    const d = mix = doubts(widths, o.clear, SKIP, w => { const y = detrend(w).slice(SKIP); return y.length < 9 ? [] : scores(y, refs, y0, NOW); }, close.length ? HEAT.close : HEAT.far), u = verdict(d.sc, d.p, claim, SURE);
     v.alive = Math.min(v.alive, u.alive); v.after = u.after > .5 ? Math.min(v.after, u.after) : Math.max(v.after, u.after); v.chance = Math.min(v.chance, d.p[d.sc.findIndex(s => s.year === v.best)] || 0); if (v.says !== u.says) v.says = 'unsure';
   }
-  return { ...v, sc, p, refs, x, close: close.length > 0, rings: widths.length, claim };
+  return { ...v, mix, sc, p, refs, x, close: close.length > 0, rings: widths.length, claim };
 }
 const widthsOf = rings => rings.map((r, i) => r.mean - (i ? rings[i - 1].mean : 0));
 
@@ -131,7 +131,8 @@ $('otherA').onclick = () => { at = (at + 1) % trees.length; showTree(); };
 get('cases/alerce.json', 'json').then(t => { trees = t; for (const q of t) q.disc = discFrom(q.w); showTree(); });
 
 /* ---------- your log ---------- */
-let pic = null, spot = null, where = null, reading = null, job = 0, last = null, samplePlace = null;
+/* pile holds every log of the load that has been read so far */
+let pic = null, spot = null, where = null, reading = null, job = 0, last = null, pile = [], adding = false;
 const hint = t => { $('hint').textContent = t; };
 function paintPhoto(rings, ans) {
   const cv = $('photo'), c = cv.getContext('2d'); if (!pic) { c.fillStyle = '#0f2c22'; c.fillRect(0, 0, cv.width, cv.height); return; }
@@ -140,16 +141,16 @@ function paintPhoto(rings, ans) {
   if (spot) { c.strokeStyle = RED; c.lineWidth = 2.4 * w; c.beginPath(); c.arc(spot[0], spot[1], 7 * w, 0, 7); c.moveTo(spot[0] - 13 * w, spot[1]); c.lineTo(spot[0] + 13 * w, spot[1]); c.moveTo(spot[0], spot[1] - 13 * w); c.lineTo(spot[0], spot[1] + 13 * w); c.stroke(); }
 }
 async function takePhoto(src, place) {
-  const me = ++job; reading = null; last = null; $('result').hidden = true; hint('Opening the photo.');
+  const me = ++job, more = adding; adding = false; if (!more) pile = []; reading = null; last = null; $('result').hidden = true; hint('Opening the photo.');
   try {
     const b = await (src instanceof Blob ? createImageBitmap(src, { imageOrientation: 'from-image' }) : img(src)); if (me !== job) return;
     const s = Math.min(1, 2000 / Math.max(b.width, b.height)), cv = el('canvas', { width: Math.round(b.width * s), height: Math.round(b.height * s) }); const c = cv.getContext('2d', { willReadFrequently: true }); c.imageSmoothingQuality = 'high'; c.drawImage(b, 0, 0, cv.width, cv.height);
     pic = cv; pic.data = c.getImageData(0, 0, cv.width, cv.height); spot = centre(pic.data); pic.name = src instanceof Blob ? src.name : place && place.name;
-    if (place) { where = place; $('kind').value = 'PI'; $('claim').value = 2019; showPlace(); }
-    paintPhoto(); hint('Is the red mark on the centre of the rings? If not, tap the centre.');
+    if (place && !more) { where = place; $('kind').value = 'PI'; $('claim').value = 2019; showPlace(); }
+    paintPhoto(); hint('Is the red mark on the centre of the rings? If not, tap the centre.'); if (more) await askMine();
   } catch (e) { console.error(e); if (me === job) hint("That photo couldn't be opened. Try a JPG or PNG."); }
 }
-$('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) { if (where && where.name) { where = null; $('place').textContent = 'Now tap where this tree grew.'; paintMap(); } takePhoto(f); } };
+$('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) { if (where && where.name && !adding) { where = null; $('place').textContent = 'Now tap where this tree grew.'; paintMap(); } takePhoto(f); } };
 $('photo').onclick = e => { if (!pic) return; const r = $('photo').getBoundingClientRect(); spot = [(e.clientX - r.left) / r.width * pic.width, (e.clientY - r.top) / r.height * pic.height]; job++; reading = null; $('result').hidden = true; $('go').disabled = false; paintPhoto(); hint('Centre set.'); };
 let ortReady = null;
 const loadOrt = () => ortReady = ortReady || new Promise((ok, no) => { const s = el('script', { src: 'ort.wasm.min.js' }); s.onload = () => { ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = new URL('./', location.href).href; ok(ort); }; s.onerror = () => { ortReady = null; no(Error('ort')); }; document.head.append(s); });
@@ -161,26 +162,32 @@ async function askMine() {
   try {
     if (!reading) { hint('Reading the rings.'); await new Promise(r => setTimeout(r, 30)); const o = await loadOrt(); const r = await read(o, MODEL, pic.data, spot[0], spot[1]); if (me !== job) return; reading = r; }
     await ready; const place = { ...where, sp: $('kind').value };
-    last = reading.rings.length ? askRings(widthsOf(reading.rings), place, claim, { fromCentre: true, clear: reading.rings.map(r => r.sure) }) : { none: 'few', rings: 0 };
-    paintPhoto(reading, last.none ? null : last); hint(`${reading.rings.length} rings found.`); showResult(claim);
+    if (!pile.some(q => q.pic === pic)) { const t = el('canvas', { width: 160, height: 160 }), m = Math.min(pic.width, pic.height); t.getContext('2d').drawImage(pic, (pic.width - m) / 2, (pic.height - m) / 2, m, m, 0, 0, 160, 160); pile.push({ pic, thumb: t }); }
+    pile.find(q => q.pic === pic).rings = reading.rings;
+    for (const q of pile) q.ans = q.rings.length ? askRings(widthsOf(q.rings), place, claim, { fromCentre: true, clear: q.rings.map(r => r.sure) }) : { none: 'few', rings: 0 };
+    last = pile.find(q => q.pic === pic).ans; const good = pile.filter(q => !q.ans.none);
+    if (good.length > 1) { const j = together(good.map(q => q.ans.mix)); last = { ...good[0].ans, ...(last.none ? {} : last), none: null, ...verdict(j.sc, j.p, claim, SURE), load: good.length }; }
+    paintPhoto(reading, last.none ? null : last); hint(`${reading.rings.length} rings found. Tap the centre again if the lines look off.`); showResult(claim);
   } catch (e) { console.error(e); hint("The ring reader couldn't start. Check your connection and try again."); } finally { $('go').disabled = false; }
 }
 $('go').onclick = askMine;
 
 function showResult(claim) {
   const r = $('result'), a = last, n = reading.rings.length; r.hidden = false; r.className = 'result ' + (a.says || ''); const first = a.refs && a.refs[0];
-  const title = a.none === 'far' ? 'No measured forest is close enough' : a.none === 'few' ? 'Not enough rings to say' : a.says === 'against' ? `This tree was still growing in ${a.alive}` : a.says === 'fits' ? 'The rings agree with the papers' : "The rings don't settle it";
+  const title = a.none === 'far' ? 'No measured forest is close enough' : a.none === 'few' ? 'Not enough rings to say' : a.says === 'against' ? `${a.load ? 'These trees were' : 'This tree was'} still growing in ${a.alive}` : a.says === 'fits' ? 'The rings agree with the papers' : "The rings don't settle it";
   const body = a.none === 'far' ? 'There is no ring record within 600 km of that place. A few stumps from the same forest with known cutting dates would be needed.'
     : a.none === 'few' ? `The app found ${n} rings. Away from forests it knows well, it needs at least 30 after the first four.`
-    : a.says === 'against' ? `The papers say it was cut in ${claim}. The rings give a ${pct(a.after)} chance that it was alive after that.`
+    : a.says === 'against' ? a.load ? `The papers say they were cut in ${claim}. Read together, the ${a.load} logs give a chance of ${pct(a.after)} that they were alive after that.` : `The papers say it was cut in ${claim}. The rings give a chance of ${pct(a.after)} that it was alive after that.`
     : a.says === 'fits' ? `The best match for the last ring is ${a.best}, and the papers say ${claim}. Outer rings can be stripped off, so this does not prove the papers are right.`
-    : `The best match is ${a.best}, but other years fit nearly as well. The app stays quiet when it is less than 95% sure.`;
+    : `The best match is ${a.best}, but other years fit nearly as well. The app stays quiet when it is less than 95% sure. ${a.load ? 'One more' : 'Another'} log from the same load can settle it.`;
   const kids = [el('h3', { textContent: title }), el('p', { textContent: body })];
-  if (!a.none) kids.push(table([['Rings found', String(n)], ['Best match for the last ring', String(a.best)], ...(a.says === 'against' ? [['At least 95% sure it was alive in', String(a.alive)]] : []), ['Compared with', a.refs.length === 1 ? first.name : `${a.refs.length} forests, nearest ${first.name}`]]));
+  if (!a.none) kids.push(table([[a.load ? 'Rings found in this log' : 'Rings found', String(n)], ['Best match for the last ring', String(a.best)], ...(a.says === 'against' ? [['At least 95% sure it was alive in', String(a.alive)]] : []), ['Compared with', a.refs.length === 1 ? first.name : `${a.refs.length} forests, nearest ${first.name}`]]));
+  if (a.load) kids.push(el('div', { className: 'pile' }, pile.map(q => el('figure', {}, [q.thumb, el('figcaption', { textContent: q.ans.none ? 'Too few rings' : q.ans.best })]))), el('p', { className: 'small', textContent: 'Under each log is its own best match. Logs cut together share a last year, so the app weighs them as one. This only works if they really were cut together.' }));
   kids.push(el('p', { className: 'small', textContent: 'This is a reason to look closer and call a tree ring lab. It is not proof on its own.' }));
-  const row = el('div', { className: 'row' }); if (!a.none) row.append(el('button', { className: 'big', textContent: 'Save the evidence sheet', onclick: saveSheet }), el('a', { className: 'link', href: '#work', textContent: 'Check our working', style: 'display:flex;align-items:center' })); kids.push(row);
+  const row = el('div', { className: 'row' }); if (a.none !== 'far') row.append(el('button', { className: 'big' + (a.says === 'against' ? ' plain' : ''), textContent: 'Add a log from the same load', onclick: addLog })); if (!a.none) row.append(el('button', { className: 'big' + (a.says === 'against' ? '' : ' plain'), textContent: 'Save the evidence sheet', onclick: saveSheet }), el('a', { className: 'link', href: '#work', textContent: 'Check our working', style: 'display:flex;align-items:center' })); kids.push(row);
   r.replaceChildren(...kids); r.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' }); drawTrace();
 }
+function addLog() { adding = true; hint(`${pile.length} ${pile.length === 1 ? 'log' : 'logs'} read. Choose the next one, or tap a sample.`); $('stage').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); }
 const pct = v => v > .999 ? 'more than 99.9%' : v > .99 ? 'more than 99%' : Math.round(v * 100) + '%';
 const table = rows => el('table', {}, el('tbody', {}, rows.map(q => el('tr', {}, q.map(t => el('td', { textContent: t }))))));
 
@@ -193,6 +200,7 @@ async function sheet() {
   const k = Math.min((W - 150) / P.width, 860 / P.height); c.drawImage(P, 75, y, P.width * k, P.height * k); y += P.height * k + 34;
   for (const tr of $('result').querySelectorAll('tr')) write(tr.cells[0].textContent + '. ' + tr.cells[1].textContent + '.', '27px Instrument,sans-serif', 40);
   write(`Place entered. ${where.lat.toFixed(1)}, ${where.lon.toFixed(1)}. Checked on ${new Date().toLocaleDateString()}.`, '27px Instrument,sans-serif', 40);
+  if (a.load) write(`${a.load} logs read together. Their own best matches are ${pile.filter(q => !q.ans.none).map(q => q.ans.best).join(', ')}.`, '27px Instrument,sans-serif', 40);
   if (a.says === 'against') write('Red rings grew after the year on the papers.', '27px Instrument,sans-serif', 40, '#b32a10'); y += 8;
   write('A reason to look closer. It is not proof on its own, and a tree ring lab should confirm it.', '24px Instrument,sans-serif', 34, '#55605a'); write(`Photo fingerprint ${id.slice(0, 32)} ${id.slice(32)}`, '19px Typed,monospace', 27, '#55605a'); return cv;
 }
@@ -221,7 +229,9 @@ get('ref/land.json', 'json').then(l => { land = l; paintMap(); }); ready.then(pa
 const takeFirst = q => { if (!pic && !job) takePhoto(q.photo, { lat: q.lat, lon: q.lon, name: 'Sample log' }).then(() => { if (job === 1) hint('This is a sample log. Ask it, or choose your own photo.'); }); };
 
 /* ---------- samples, numbers, limits, trace ---------- */
-get('cases/samples.json', 'json').then(s => $('samples').replaceChildren(...s.map((q, i) => { const b = el('button', { type: 'button', title: 'Sample log ' + (i + 1), onclick: () => takePhoto(q.photo, { lat: q.lat, lon: q.lon, name: 'Sample log ' + (i + 1) }) }); b.append(el('img', { src: q.thumb, alt: 'Sample log ' + (i + 1), width: 92, height: 92 })); return b; })) || takeFirst(s[3] || s[0]));
+get('cases/samples.json', 'json').then(s => $('samples').replaceChildren(...s.map((q, i) => { const b = el('button', { type: 'button', title: 'Sample log ' + (i + 1), onclick: () => takePhoto(q.photo, { lat: q.lat, lon: q.lon, name: 'Sample log ' + (i + 1) }) }); b.append(el('img', { src: q.thumb, alt: 'Sample log ' + (i + 1), width: 92, height: 92 })); return b; })) || takeFirst(s[3] || s[0]) || ($('all').onclick = async () => {
+  $('all').disabled = true; for (const [i, q] of s.entries()) { adding = i > 0; await takePhoto(q.photo, { lat: q.lat, lon: q.lon, name: 'Sample log ' + (i + 1) }); if (!i) await askMine(); } $('all').disabled = false;
+}));
 get('results.json', 'json').then(r => {
   $('nums').replaceChildren(...r.nums.map(([b, t]) => el('p', {}, [el('b', { textContent: b }), t])));
   $('limits').replaceChildren(...r.limits.map(t => el('li', { textContent: t }))); $('src').replaceChildren(...r.sources.flatMap(([t, u]) => [u ? el('a', { href: u, textContent: t }) : t, ' ']));

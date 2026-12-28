@@ -25,6 +25,10 @@ test('the slider starts on the papers year and locks in at the right one', { ski
 test('the tool starts with a sample, and your own photo needs a place first', { skip }, async () => {
   const p = await open(); await p.waitForFunction(() => /sample log/.test(document.getElementById('hint').textContent)); await p.locator('#file').setInputFiles(ROOT + 'cases/log-1.jpg'); await p.waitForFunction(() => /red mark/.test(document.getElementById('hint').textContent)); await p.click('#go'); assert.match(await p.textContent('#place'), /Tap the map/);
 });
+test('four logs asked as one load give the true year and not a year too late', { skip }, async () => {
+  const p = await open(); await p.waitForFunction(() => /sample log/.test(document.getElementById('hint').textContent)); await p.click('#all'); await p.waitForFunction(() => document.querySelectorAll('.pile figure').length === 4);
+  assert.match(await p.textContent('#result h3'), /These trees were still growing in 202[0-3]$/); await p.fill('#claim', '2023'); await p.click('#go'); await p.waitForFunction(() => !/still growing/.test(document.querySelector('#result h3').textContent));
+});
 test('a file that is not a photo is refused kindly', { skip }, async () => {
   const p = await open(); await p.locator('#file').setInputFiles({ name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('no') }); await p.waitForFunction(() => /couldn't be opened/.test(document.getElementById('hint').textContent));
 });
