@@ -60,6 +60,7 @@ function paintHero(shown) {
 }
 async function askHero() {
   await ready; if (!hero) return; const me = ++run, n = hero.rings.length, t0 = performance.now();
+  if (innerWidth < 821) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
   $('ask').disabled = true; $('stamp').hidden = true; $('year').className = 'year';
   const step = calm ? 0 : 175;
   await new Promise(done => { const f = t => { if (me !== run) return; const s = step ? Math.min(n, (t - t0) / step) : n, y = heroAns.best - n + Math.max(1, Math.ceil(s)); paintHero(s); $('year').textContent = y; $('year').classList.toggle('over', y > 2019); if (s < n) requestAnimationFrame(f); else done(); }; requestAnimationFrame(f); });
@@ -118,7 +119,7 @@ $('askA').onclick = async () => {
   await ready; if (!trees.length) return; const t = trees[at], a = askRings(t.w, { ...t, sp: 'FICU' }, 1976, { skip: (f, d) => d < 5 || f.study === t.study });
   paintDisc(a); const s = $('sayA'), sm = el('small');
   if (a.says === 'against') { s.replaceChildren(`It was still alive in ${a.alive}.`, el('br'), el('b', { textContent: 'It could not have died before the ban.' }), sm); sm.textContent = `The red rings grew after 1976. The scientists who sampled it recorded its last ring as ${t.end}. The app compared it with ${a.refs.length} other forests and never saw its own.`; }
-  else if (a.says === 'fits') { s.replaceChildren(`Its last ring grew in about ${a.best}.`, el('br'), 'These papers could be true.', sm); sm.textContent = `The scientists who sampled it recorded its last ring as ${t.end}.`; }
+  else if (a.says === 'fits') { const miss = t.end > 1976; s.replaceChildren(`It puts the last ring in ${a.best}.`, el('br'), miss ? 'That is wrong, and the app missed this one.' : 'These papers could be true.', sm); sm.textContent = `The scientists who sampled it recorded its last ring as ${t.end}.`; }
   else { s.replaceChildren("The rings don't settle it.", sm); sm.textContent = 'When the match is weak the app says so and does not guess.'; }
 };
 $('otherA').onclick = () => { at = (at + 1) % trees.length; showTree(); };
@@ -143,12 +144,12 @@ async function takePhoto(src, place) {
     paintPhoto(); hint('Is the red mark on the centre of the rings? If not, tap the centre.');
   } catch (e) { console.error(e); if (me === job) hint("That photo couldn't be opened. Try a JPG or PNG."); }
 }
-$('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) takePhoto(f); };
+$('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) { if (where && where.name) { where = null; $('place').textContent = 'Now tap where this tree grew.'; paintMap(); } takePhoto(f); } };
 $('photo').onclick = e => { if (!pic) return; const r = $('photo').getBoundingClientRect(); spot = [(e.clientX - r.left) / r.width * pic.width, (e.clientY - r.top) / r.height * pic.height]; job++; reading = null; $('result').hidden = true; $('go').disabled = false; paintPhoto(); hint('Centre set.'); };
 let ortReady = null;
 const loadOrt = () => ortReady = ortReady || new Promise((ok, no) => { const s = el('script', { src: 'ort.wasm.min.js' }); s.onload = () => { ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = new URL('./', location.href).href; ok(ort); }; s.onerror = () => { ortReady = null; no(Error('ort')); }; document.head.append(s); });
 async function askMine() {
-  if (!pic) { hint('Choose a photo first, or tap one of the sample logs.'); $('stage').scrollIntoView({ block: 'center' }); return; }
+  if (!pic) { hint('Choose a photo first.'); $('stage').scrollIntoView({ block: 'center' }); return; }
   if (!where) { $('place').textContent = 'Tap the map first, so the app knows which forests to compare with.'; $('map').scrollIntoView({ block: 'center' }); return; }
   const claim = +$('claim').value; if (!(claim >= 1850 && claim <= NOW)) { $('claim').focus(); return; }
   const me = job; $('go').disabled = true;
@@ -211,8 +212,11 @@ $('map').onclick = e => { const r = $('map').getBoundingClientRect(); where = { 
 $('kind').onchange = () => where ? showPlace() : paintMap();
 get('ref/land.json', 'json').then(l => { land = l; paintMap(); }); ready.then(paintMap);
 
+/* the tool starts with a real log in place, so it can be tried straight away */
+const takeFirst = q => { if (!pic && !job) takePhoto(q.photo, { lat: q.lat, lon: q.lon, name: 'Sample log' }).then(() => { if (job === 1) hint('This is a sample log. Ask it, or choose your own photo.'); }); };
+
 /* ---------- samples, numbers, limits, trace ---------- */
-get('cases/samples.json', 'json').then(s => $('samples').replaceChildren(...s.map((q, i) => { const b = el('button', { type: 'button', title: 'Sample log ' + (i + 1), onclick: () => takePhoto(q.photo, { lat: q.lat, lon: q.lon, name: 'Sample log ' + (i + 1) }) }); b.append(el('img', { src: q.thumb, alt: 'Sample log ' + (i + 1), width: 92, height: 92 })); return b; })));
+get('cases/samples.json', 'json').then(s => $('samples').replaceChildren(...s.map((q, i) => { const b = el('button', { type: 'button', title: 'Sample log ' + (i + 1), onclick: () => takePhoto(q.photo, { lat: q.lat, lon: q.lon, name: 'Sample log ' + (i + 1) }) }); b.append(el('img', { src: q.thumb, alt: 'Sample log ' + (i + 1), width: 92, height: 92 })); return b; })) || takeFirst(s[3] || s[0]));
 get('results.json', 'json').then(r => {
   $('nums').replaceChildren(...r.nums.map(([b, t]) => el('p', {}, [el('b', { textContent: b }), t])));
   $('limits').replaceChildren(...r.limits.map(t => el('li', { textContent: t }))); $('src').replaceChildren(...r.sources.flatMap(([t, u]) => [u ? el('a', { href: u, textContent: t }) : t, ' ']));
