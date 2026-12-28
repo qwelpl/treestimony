@@ -2,7 +2,7 @@
 @font-face{font-family:Instrument;src:url(fonts/instrument-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:Typed;src:url(fonts/courier-prime.woff2) format("woff2");font-display:swap}
 :root{color-scheme:dark;--pine:#173f31;--deep:#0f2c22;--wood:#f1c987;--pale:#f8ecd6;--ink:#17231d;--red:#ff5a3c;--soft:#b9d0c1}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:20px}
 body{margin:0;background:var(--pine);color:var(--pale);font:17px/1.55 Instrument,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(36px,6vw,88px) max(5vw,18px)}

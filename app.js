@@ -199,7 +199,7 @@ $('kind').append(...Object.entries(KINDS).map(([value, textContent]) => el('opti
 function paintMap() {
   const cv = $('map'), r = devicePixelRatio || 1, w = cv.clientWidth, h = Math.round(w * .5); cv.width = w * r; cv.height = h * r; cv.style.height = h + 'px'; const c = cv.getContext('2d'); c.scale(r, r);
   const X = o => (o + 180) / 360 * w, Y = l => (84 - l) / 144 * h;
-  if (land) { c.fillStyle = '#24604a'; c.beginPath(); for (const p of land) { p.forEach(([o, l], i) => c[i ? 'lineTo' : 'moveTo'](X(o), Y(l))); c.closePath(); } c.fill('evenodd'); }
+  if (land) { c.fillStyle = '#24604a'; c.beginPath(); for (const p of land) { p.forEach(([o, l], i) => c[i && Math.abs(o - p[i - 1][0]) < 180 ? 'lineTo' : 'moveTo'](X(o), Y(l))); } c.fill('evenodd'); }
   const k = $('kind').value; if (forests) for (const f of forests.concat(local)) { const on = !k || f.sp.slice(0, 2) === k; c.fillStyle = on ? '#f1c987' : '#f1c98733'; c.fillRect(X(f.lon) - .8, Y(f.lat) - .8, 1.7, 1.7); }
   if (where) { c.strokeStyle = RED; c.fillStyle = RED; c.lineWidth = 2; c.beginPath(); c.arc(X(where.lon), Y(where.lat), 8, 0, 7); c.stroke(); c.beginPath(); c.arc(X(where.lon), Y(where.lat), 2.5, 0, 7); c.fill(); }
 }
