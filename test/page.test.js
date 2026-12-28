@@ -22,8 +22,8 @@ test('the stored rings of the first log are what the reader finds now', { skip }
 test('the slider starts on the papers year and locks in at the right one', { skip }, async () => {
   const p = await open(); assert.match(await p.textContent('#match'), /don't match|not the whole/); await p.locator('#slide').fill('2023'); assert.match(await p.textContent('#match'), /locks in at 2023/);
 });
-test('asking without a photo or a place says what is missing', { skip }, async () => {
-  const p = await open(); await p.click('#go'); assert.match(await p.textContent('#hint'), /Choose a photo/); await p.locator('#file').setInputFiles(ROOT + 'cases/log-1.jpg'); await p.waitForFunction(() => /red mark/.test(document.getElementById('hint').textContent)); await p.click('#go'); assert.match(await p.textContent('#place'), /Tap the map/);
+test('the tool starts with a sample, and your own photo needs a place first', { skip }, async () => {
+  const p = await open(); await p.waitForFunction(() => /sample log/.test(document.getElementById('hint').textContent)); await p.locator('#file').setInputFiles(ROOT + 'cases/log-1.jpg'); await p.waitForFunction(() => /red mark/.test(document.getElementById('hint').textContent)); await p.click('#go'); assert.match(await p.textContent('#place'), /Tap the map/);
 });
 test('a file that is not a photo is refused kindly', { skip }, async () => {
   const p = await open(); await p.locator('#file').setInputFiles({ name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('no') }); await p.waitForFunction(() => /couldn't be opened/.test(document.getElementById('hint').textContent));
