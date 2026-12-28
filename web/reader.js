@@ -35,7 +35,7 @@ async function maps(ort, ses, img, cx, cy, reach) {
   return { edge: y.subarray(off, off + n), wood: y.subarray(P + off, P + off + n) };
 }
 
-/* img: ImageData, centre in its pixels. Looks twice: once to find the bark, once to read the rings. */
+/* Looks at the photo twice, once to find the bark and once to read the rings. */
 export async function read(ort, model, img, cx, cy) {
   const ses = await load(ort, model);
   let reach = Math.max(...[[0, 0], [img.width, 0], [0, img.height], [img.width, img.height]].map(p => Math.hypot(p[0] - cx, p[1] - cy))) * .85;

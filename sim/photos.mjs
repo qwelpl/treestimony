@@ -1,0 +1,24 @@
+/* Runs the page itself on every photo of the 24 test trees, exactly as a visitor would, and
+   compares its answers with the real cutting date (April to July 2024, so a last ring of 2023).
+   Usage: node sim/photos.mjs http://127.0.0.1:8099/ folder-with-photos [every nth]
+   The folder needs list.json with the traced ring sizes. */
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import { chances, verdict } from '../web/date.js';
+const { chromium } = createRequire(process.env.PLAYWRIGHT || import.meta.url)('playwright-core'), dir = process.argv[3], TRUE = 2023;
+const list = JSON.parse(fs.readFileSync(dir + '/list.json')).filter((_, i) => i % (+process.argv[4] || 1) === 0), b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] }), out = Array(list.length); let next = 0;
+await Promise.all([1, 2, 3].map(async () => {
+  const p = await b.newPage(); await p.goto(process.argv[2]);
+  while (next < list.length) {
+    const i = next++, q = list[i], u = 'data:image/jpeg;base64,' + fs.readFileSync(`${dir}/${q.id}.jpg`).toString('base64');
+    const r = await p.evaluate(async u => { const T = Treestimony; await T.ready; await T.takePhoto(u, { lat: -31.2, lon: -55.8 }); const spot = T.state.spot; document.getElementById('claim').value = 2019; await T.askMine(); const { last, reading } = T.state; return { spot, rings: reading.rings.map(g => g.mean), sc: last.sc || null }; }, u);
+    const off = Math.hypot(r.spot[0] - q.cx, r.spot[1] - q.cy) / q.truth.at(-1), used = new Set(); let found = 0;
+    for (const t of q.truth) { let k = -1, d = q.truth.at(-1) * .012; r.rings.forEach((g, j) => { if (!used.has(j) && Math.abs(g - t) < d) { d = Math.abs(g - t); k = j; } }); if (k >= 0) { used.add(k); found++; } }
+    const o = { id: q.id, rings: r.rings.length, traced: q.truth.length, found, extra: r.rings.length - found, centreOff: +off.toFixed(3) };
+    if (r.sc) { const c = chances(r.sc, .8), v = verdict(r.sc, c, TRUE - 4), h = verdict(r.sc, c, TRUE); Object.assign(o, { best: v.best, chance: +v.chance.toFixed(3), caught: v.says === 'against', accused: h.says === 'against' }); }
+    out[i] = o;
+  }
+}));
+await b.close(); const sum = f => out.reduce((a, o) => a + f(o), 0), tree = {}; for (const o of out) (tree[o.id.replace(/_[^_]*$/, '')] ||= []).push(o);
+const res = { photos: out.length, trees: Object.keys(tree).length, traced: sum(o => o.traced), found: sum(o => o.found), extra: sum(o => o.extra), exactCount: sum(o => o.rings === o.traced), right: sum(o => o.best === TRUE), caught: sum(o => !!o.caught), accused: sum(o => !!o.accused), sure: sum(o => o.chance >= .95), sureWrong: sum(o => o.chance >= .95 && o.best !== TRUE), centreMissed: sum(o => o.centreOff > .05), treesRight: Object.values(tree).filter(t => t.some(o => o.best === TRUE)).length };
+console.log(JSON.stringify(res)); if (!process.argv[4]) fs.writeFileSync(new URL('photos.json', import.meta.url), JSON.stringify({ ...res, list: out }, null, 1)); else console.log(out.map(o => [o.id, o.rings, o.traced, o.found, o.best, o.chance, o.centreOff].join(' ')).join('\n'));

@@ -39,6 +39,7 @@ function warp(row, T, n, D, cost) {
   return d;
 }
 
+/* Lines up all directions, so one ring is one peak, and keeps the peaks most directions agree on. */
 export function rings(edge, wood, A, R, o) {
   o = Object.assign({ n: 640, reach: 30, min: .3, gap: 5, cost: .1 }, o);
   const n = o.n, e = edges(wood, A, R), rows = [];

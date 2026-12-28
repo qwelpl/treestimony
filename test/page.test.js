@@ -1,0 +1,43 @@
+/* Drives the real page in Chrome. Skipped when no Chrome or playwright-core is installed. */
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+const ROOT = new URL('../web/', import.meta.url).pathname, CHROME = process.env.CHROME || '/usr/bin/google-chrome';
+let chromium = null; try { ({ chromium } = createRequire(process.env.PLAYWRIGHT || import.meta.url)('playwright-core')); } catch { /* not installed */ }
+const skip = !chromium || !fs.existsSync(CHROME), T = { js: 'text/javascript', mjs: 'text/javascript', html: 'text/html', css: 'text/css', json: 'application/json', wasm: 'application/wasm', webp: 'image/webp', jpg: 'image/jpeg' };
+let srv, b, url; const bad = [];
+const open = async (o = {}) => { const p = await b.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', ...o }); p.on('pageerror', e => bad.push(e.message)); await p.goto(url); await p.evaluate(() => Treestimony.heroReady); return p; };
+before(async () => { if (skip) return; srv = http.createServer((q, s) => { const f = ROOT + (q.url.split('?')[0].slice(1) || 'index.html'); if (!fs.existsSync(f)) { s.writeHead(404).end(); return; } s.writeHead(200, { 'content-type': T[f.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); }); await new Promise(r => srv.listen(0, r)); url = `http://127.0.0.1:${srv.address().port}/`; b = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] }); });
+after(async () => { if (skip) return; await b.close(); srv.close(); assert.deepEqual(bad, []); });
+
+test('the first log gives its answer in one tap', { skip }, async () => {
+  const p = await open(); await p.click('#ask'); await p.waitForSelector('#stamp:not([hidden])'); assert.match(await p.textContent('#h'), /still growing in 2023/); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
+});
+test('the stored rings of the first log are what the reader finds now', { skip }, async () => {
+  const p = await open(), r = await p.evaluate(async () => { const T = Treestimony; await T.takePhoto('cases/hero.jpg', { lat: -31.2, lon: -55.8 }); await T.askMine(); return [T.state.reading.rings.length, T.state.last.best, T.state.last.says, (await (await fetch('cases/hero.json')).json()).rings.length]; });
+  assert.equal(r[0], r[3]); assert.equal(r[1], 2023); assert.equal(r[2], 'against');
+});
+test('the slider starts on the papers year and locks in at the right one', { skip }, async () => {
+  const p = await open(); assert.match(await p.textContent('#match'), /don't match|not the whole/); await p.locator('#slide').fill('2023'); assert.match(await p.textContent('#match'), /locks in at 2023/);
+});
+test('asking without a photo or a place says what is missing', { skip }, async () => {
+  const p = await open(); await p.click('#go'); assert.match(await p.textContent('#hint'), /Choose a photo/); await p.locator('#file').setInputFiles(ROOT + 'cases/log-1.jpg'); await p.waitForFunction(() => /red mark/.test(document.getElementById('hint').textContent)); await p.click('#go'); assert.match(await p.textContent('#place'), /Tap the map/);
+});
+test('a file that is not a photo is refused kindly', { skip }, async () => {
+  const p = await open(); await p.locator('#file').setInputFiles({ name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('no') }); await p.waitForFunction(() => /couldn't be opened/.test(document.getElementById('hint').textContent));
+});
+test('an honest date is not called false, and the middle of the sea has no forests', { skip }, async () => {
+  const p = await open(), r = await p.evaluate(async () => { const T = Treestimony, at = { lat: -31.2, lon: -55.8 }; document.getElementById('claim').value = 2023; await T.takePhoto('cases/hero.jpg', at); document.getElementById('claim').value = 2023; await T.askMine(); const a = T.state.last.says; return [a, T.askRings(Array(60).fill(1).map((_, i) => 1 + i % 3), { lat: 0, lon: -30, sp: '' }, 2000, { fromCentre: true }).none]; });
+  assert.notEqual(r[0], 'against'); assert.equal(r[1], 'far');
+});
+test('moving the centre throws the old answer away', { skip }, async () => {
+  const p = await open(); await p.locator('#samples button').first().click(); await p.waitForFunction(() => /red mark/.test(document.getElementById('hint').textContent)); await p.click('#go'); await p.waitForSelector('#result:not([hidden])'); await p.click('#photo', { position: { x: 150, y: 150 } }); assert.equal(await p.isVisible('#result'), false);
+});
+test('the evidence sheet is a full picture', { skip }, async () => {
+  const p = await open(), n = await p.evaluate(async () => { const T = Treestimony; await T.takePhoto('cases/hero.jpg', { lat: -31.2, lon: -55.8 }); await T.askMine(); const c = await T.sheet(); return [c.width, c.height]; }); assert.deepEqual(n, [1240, 1754]);
+});
+test('every claim can be followed to code, a test and data', { skip }, async () => {
+  const p = await open(); await p.waitForSelector('.claims button'); for (let i = 0; i < 4; i++) { await p.locator('.claims button').nth(i).click(); assert.ok(await p.locator('.chain li').count() >= 4); assert.match(await p.textContent('.chain'), /test\.js/); }
+});
