@@ -79,6 +79,15 @@ export function doubts(widths, clear, skip, score, heat) {
   const years = Object.keys(by).map(Number).sort((a, b) => a - b); return { sc: years.map(year => ({ year })), p: years.map(y => by[y] / t) };
 }
 
+/* Logs that were cut together share a last year, so their chances multiply. Every log keeps
+   MISREAD of its weight spread over all years, so one badly read log can't overrule the rest. */
+export const MISREAD = .1;
+export function together(logs) {
+  const years = logs[0].sc.map(s => s.year).filter(y => logs.every(l => l.sc.some(s => s.year === y)));
+  const e = years.map(y => logs.reduce((t, l) => t + Math.log((1 - MISREAD) * l.p[l.sc.findIndex(s => s.year === y)] + MISREAD / l.sc.length), 0)), m = Math.max(...e), p = e.map(v => Math.exp(v - m)), t = p.reduce((a, b) => a + b, 0);
+  return { sc: years.map(year => ({ year })), p: p.map(v => v / t) };
+}
+
 const rad = Math.PI / 180;
 export function km(a, b) {
   const s = Math.sin((a.lat - b.lat) * rad / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin((a.lon - b.lon) * rad / 2) ** 2;
