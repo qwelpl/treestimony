@@ -19,16 +19,24 @@ Trees keep their own record. A dry year leaves a thin ring and a good year leave
 
 Every photo was read by a version of the reader that never trained on that tree. The first row is each photo on its own, and the 3 the app couldn't read count as missed. The other rows are loads drawn 2,000 times from the 69 photos it could read, one photo per tree, so they reuse the same 18 pines, all cut in 2024. All were matched to three small records from 32 other pines nearby.
 
-**931 trees it had never met.** Once the rules were set we tried open data from Belgium and Finland, 360 Douglas firs and 571 pines, spruces and larches. These are ring widths measured by scientists, not photos, and we put in misread rings as often as our reader makes them. No tree was compared with its own stand. With public records alone it called none of the 931 false when the date was honest. For loads of five from one stand, what matters is if anyone has measured trees nearby.
+Eighteen trees is a small test. Drawing the trees again at random, 95 times out of 100 one log catches 18 to 40%, four logs 88 to 99% and five logs 94 to 100%. The zeros came after we changed two rules in `web/date.js`. Before that, 2 of 2,000 honest loads of five were called false. So we then left the rules alone and tried trees from two other countries.
 
-| Compared with | False date caught (four years too early) | Honest load called false |
-|---|---|---|
-| Public records alone | 46% | 2 of 3,500 |
-| 10 measured trees from one stand nearby | 85% | 0 of 3,500 |
-| 15 trees from three stands | 96% | 2 of 3,500 |
-| 30 trees from three stands | 98% | 3 of 3,500 |
+**931 trees it had never met.** Once the rules were set we tried open data from Belgium and Finland, 360 Douglas firs and 571 pines, spruces and larches. These are ring widths measured by scientists, not photos, and we put in misread rings as often as our reader makes them. No tree was compared with its own stand. Papers don't always come off by four years, so the table has other sizes too.
 
-Nearby means within 120 km, the same kind of tree, and records that stop two years before the logs were cut. One tree on its own was wrongly called false 3 times in 708 with the 15 trees, which is why the app asks for the whole load. In forests like these, an inspector's office could cover a district by measuring ten to fifteen trees.
+**Single trees.** With public records alone, none of the 931 were called false when the date was honest. With 15 measured trees nearby it was 3 of 708, which is why the app asks for the whole load. Only 708 count there because the other trees had no second stand of their kind within 120 km.
+
+**Loads of five from one stand.** What matters is if anyone has measured trees nearby.
+
+| Loads of five, compared with | 2 years too early | 3 | 4 | 6 | 10 | Honest load called false |
+|---|---|---|---|---|---|---|
+| Public records alone | 43% | 46% | 46% | 46% | 46% | 2 of 3,500 |
+| 10 measured trees from one stand nearby | 79% | 85% | 85% | 85% | 87% | 0 of 3,500 |
+| 15 trees from three stands | 89% | 96% | 96% | 96% | 97% | 2 of 3,500 |
+| 30 trees from three stands | 91% | 98% | 98% | 98% | 98% | 3 of 3,500 |
+
+Nearby means within 120 km, the same kind of tree, and records that stop two years before the logs were cut. The two honest loads of five called false show up both with public records alone and with 15 trees. In forests like these, an inspector's office could cover a district by measuring ten to fifteen trees.
+
+**Could a photo do this for alerce?** Not a photo of the whole log. Alerce rings are about 0.4 mm wide, so a phone gets about 4 pixels across each. We tested 14 real spruce cores at six levels of sharpness, and the reader needs about 20. A close-up about 7 cm wide would do it. We trained a second reader for close-ups, and it gets about 97% of rings right at that sharpness, but it named the right year on only 7 of the 14 cores, so we kept it out of the app. It's all in [closeup](closeup/README.md).
 
 More results, with everything that went wrong, are in [sim/README.md](sim/README.md).
 
@@ -38,7 +46,7 @@ More results, with everything that went wrong, are in [sim/README.md](sim/README
 - Always settle it from one log, or call papers false over a gap of one year.
 - Catch someone who takes off the outer wood. On half of our alerce records, everything grown after 1976 was less than 9 mm of wood.
 - Prove papers right.
-- Vouch for photos of alerce yet. The photo test was clean pine discs from one district in Uruguay.
+- Date an alerce from a photo of the whole log. Its rings are about 0.4 mm wide, so each one gets about 4 pixels, and our test on real spruce cores says it takes about 20. That means a close-up about 7 cm wide, which we built a reader for but don't trust yet. The photo test was clean pine discs from one district in Uruguay.
 
 ## Run it
 Serve the `web` folder. Nothing needs installing and photos never leave the device.
@@ -75,6 +83,7 @@ In Uruguay, Argentina and Chile the growing season runs over new year. Tree ring
 - Photos and traced rings by the UruDendro project (UruDendro 1, 2 and 4 on Zenodo, records 15110647, 15652452 and 15653340, CC BY 4.0).
 - The three local records come from 32 other pines in Rivera, 7 from plantation F and 7 from plantation L (UruDendro 1) and 18 from Curticeiras (UruDendro 2). They were cut earlier than the test trees, their records stop between 2018 and 2021, and none of them is in the photo test. `ml/local.js` builds them.
 - New trees from Belgium (Zenodo record 16736963) and Finland (18655673), both CC BY 4.0. `sim/fresh.py` turns them into `data/fresh_trees.json`.
+- Spruce core scans and hand measurements by Poláček and others (Zenodo record 7981462, CC BY 4.0), used only in `closeup`.
 - Photos of 38 rough saw logs by Holmström and Raatevaara, 2022 (Zenodo record 7281916, CC BY 4.0), 24 used to set the limit for photos the app can't read and 14 to check it. Results are in `sim/rough.json`.
 - Ring widths from the International Tree-Ring Data Bank, NOAA National Centers for Environmental Information, through the tidy copy at huggingface.co/datasets/taziksh/itrdb-tree-rings (snapshot of October 28, 2026). We couldn't compare that copy with NOAA's own files. `data/sources.txt` has its fingerprints. `web/ref/forests.json` keeps the study number of every forest, and `https://www.ncei.noaa.gov/access/paleo-search/study/<number>` leads to the people who measured it.
 - Alerce facts from the Royal Botanic Garden Edinburgh's Threatened Conifers site.

@@ -4,13 +4,13 @@ The size of the lie matters. Five logs caught 75% of dates two years too early, 
 
 **By group.** The trees come from three groups of six. Four logs from one group caught 98%, 94%, 96% of dates four years too early, with no honest load called false. The exact year came out in 93%, 32%, 91% of them, so in one group the app often knew the papers were wrong but not the exact year.
 
-**Photos.** 72 photos, 18 trees. The reader found 1,246 of 1,352 rings traced by hand, plus 75 that are not in the tracing. One photo gave the exact last year 35 times out of 72. With the photos shrunk to 80% and 60% that was 29 both times, and five logs still caught 97% and 98%. If we draw the 18 trees again at random, 95 times out of 100 one log catches 18 to 40%, four logs 88 to 99% and five logs 94 to 100%. Loads were made up by drawing one photo each from different trees, 2,000 times per size.
+**Photos.** 72 photos, 18 trees. The reader found 1,246 of 1,352 rings traced by hand, plus 75 that are not in the tracing. One photo gave the exact last year 35 times out of 72. With the photos shrunk to 80% and 60% that was 29 both times, and five logs still caught 97% and 98%. Loads were made up by drawing one photo each from different trees, 2,000 times per size.
 
-**Alerce.** 29 of 36 real alerce records were shown to run past 1976, from 150 measured ring widths each. 34 of them grew in Argentina and 2 in Chile, all checked against the date of Chile's ban. In 159 older cases, made by cutting the records back to a year before 1976, none were wrongly accused. That is 36 records and not all 38 because two of the four Chilean trees have fewer than 150 rings. The trees run 9 to 35 years past the ban, so that is the size of the lie being caught.
+**Alerce.** 29 of 36 real alerce records were shown to run past 1976, from 150 measured ring widths each. 34 of them grew in Argentina and 2 in Chile, all checked against the date of Chile's ban. In 159 older cases, made by cutting the records back to a year before 1976, none were wrongly accused. That is 36 records and not all 38 because two of the four Chilean trees have fewer than 150 rings. The trees run 9 to 35 years past the ban, so that is the size of the lie being caught. Of the 7 it missed, it stayed unsure about 6 and wrongly said 1 could be from before the ban.
 
 With 80 rings, all 38 records and more of the cut back cases are long enough. There it caught 14 of 38 and wrongly accused 1 of 210.
 
-**Where alerce breaks down.** `sim/limits.mjs` takes outer wood off the alerce records. With 2 rings left after 1976 it still caught about 31 of 36, and with one left it caught none, because it never speaks over a gap of one year. Everything grown after 1976 was between 1.3 and 26.8 mm of wood, 8.4 mm in the middle, so taking off that much beats it. Old forest records matter less. When we stopped them 40 years before the tree did, it still caught about 29 of 36. Each run adds small random mistakes to the ring widths, so the count moves by one or two. These are averages of 30 runs, which went from 28 to 31 with nothing removed.
+**Where alerce breaks down.** `sim/limits.mjs` takes outer wood off the alerce records. With 2 rings left after 1976 it still caught about 31 of 36, and with one left it caught none, because it never speaks over a gap of one year. Everything grown after 1976 was between 1.3 and 26.8 mm of wood, 8.4 mm in the middle, so taking off that much beats it. Old forest records matter less. When we stopped them 40 years before the tree did, it still caught about 29 of 36. Each run adds small random mistakes to the ring widths, so the count moves a little. These are averages of 30 runs. With nothing removed they average 30 and go from 28 to 31. Taking wood off can even help a little. Most nearby records stop in the 1990s, and two of the trees ran on to 2004 and 2006, so with their newest rings gone more of the 150 rings overlap the records.
 
 **Where the pines break down.** The nearby pine records stop in 2021 and the trees were cut in 2024. If the records stopped in 2019, five logs would have caught 69%, and if they stopped in 2017, 12%. With the public archive alone the app answered for 0 of 72 photos.
 
@@ -20,10 +20,10 @@ With 80 rings, all 38 records and more of the cut back cases are long enough. Th
 |---|---|---|---|
 | 30 | 34% | 15% | 0 of 1,200 |
 | 50 | 55% | 29% | 1 of 1,200 |
-| 80 | 75% | 51% | 2 of 1,200 |
-| 120 | 84% | 67% | 3 of 1,200 |
+| 80 | 75% | 51% | 0 of 1,200 |
+| 120 | 84% | 67% | 0 of 1,200 |
 
-More rings bring a few more false accusations because the app speaks up more often. With 30 rings it mostly stays quiet.
+With 30 rings it mostly stays quiet.
 
 Run them again. The first five work from this repository alone. The photo test needs the UruDendro4 photos from Zenodo record 15653340, `playwright-core` and Chrome.
 ```
