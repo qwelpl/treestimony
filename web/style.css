@@ -88,3 +88,6 @@ dialog{border:0;border-radius:18px;padding:18px;background:var(--deep);color:var
 dialog .row{flex-wrap:nowrap}dialog .row .big{width:auto;flex:1}
 #all{background:none;border:2px solid var(--wood);color:var(--wood)}.tips+.small{margin-top:8px}
 .key{font-size:15px;display:flex;align-items:center;gap:7px;margin-top:-6px}.key i{width:15px;height:20px;box-sizing:border-box}.key i+i,.key i:not(:first-child){margin-left:12px}.thin{background:#5c3416}.fat{background:#f2dca2}.gap{border:1.5px dashed #17231d80}
+
+.own{margin-top:6px}.own summary{font-weight:500}.pick{position:relative;display:inline-flex;cursor:pointer}.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}.pick:focus-within{outline:3px solid var(--wood);outline-offset:3px}
+.up h3{font:400 28px/1.15 Young,serif;margin:12px 0 8px}.need{margin:20px 0 8px}.need p{display:grid;grid-template-columns:minmax(0,1fr) 3.2em;gap:4px 12px;align-items:center;margin:0 0 14px}.need p>span:first-child{grid-column:1/3;font-size:16px}.track{height:16px;border-radius:8px;background:#ffffff1c;overflow:hidden}.track i{display:block;height:100%;border-radius:8px;background:var(--wood)}.need b{font:400 24px/1 Young,serif;color:var(--wood);text-align:right}

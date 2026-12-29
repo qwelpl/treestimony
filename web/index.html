@@ -77,7 +77,8 @@
       <details id="where"><summary><span id="place" role="status">Where did it grow?</span></summary>
         <canvas id="map" height="230" aria-label="World map of forests. Tap where the tree grew"></canvas>
         <p class="small"><span id="mapHint" role="status">Tap the map to zoom in. Every dot is a measured forest.</span> <button id="mapBack" type="button" class="link" hidden>Whole map</button></p>
-        <label>Kind of tree <select id="kind"><option value="">Not sure</option></select></label></details>
+        <label>Kind of tree <select id="kind"><option value="">Not sure</option></select></label>
+        <details class="own"><summary>Add trees you measured</summary><p class="small">Ring widths of ten trees from one stand nearby are often enough. Use a lab's .rwl file, or a table with tree, year and width (<a href="cases/stand.csv" download>example</a>). It stays on this device.</p><label class="link pick">Choose a file<input id="ownFile" type="file" accept=".csv,.rwl,.txt"></label> <button id="ownClear" type="button" class="link" hidden>Remove them</button><p class="small" id="ownSay" role="status"></p></details></details>
       <label class="year2">Its papers say it was cut in <input id="claim" type="number" inputmode="numeric" min="1850" max="2026" value="2019"></label>
       <button id="go" class="big" type="button">Ask the tree</button>
     </form>
@@ -88,7 +89,7 @@
 <section class="limits band" id="tested">
   <h2>How well it works</h2>
   <div class="nums" id="nums"></div>
-  <div class="two up"><details class="more"><summary>How we tested it</summary><ul id="tests"></ul></details>
+  <div class="two up"><div><h3>Ten measured trees make the difference</h3><p>False dates caught with five logs from a forest it had never met, by how many trees someone had measured nearby. From ring widths, not photos.</p><div id="need" class="need"></div><details class="more"><summary>How we tested it</summary><ul id="tests"></ul></details></div>
   <details class="more" open><summary>What it can't do</summary><ul id="limits"></ul></details></div>
 </section>
 
