@@ -3,12 +3,12 @@
   {
    "size": 4,
    "times": 2000,
-   "caught": 70
+   "caught": 62
   },
   {
    "size": 5,
    "times": 2000,
-   "caught": 102
+   "caught": 90
   }
  ],
  "trimmed": [
@@ -17,16 +17,16 @@
    "size": 5,
    "times": 2000,
    "right": 1569,
-   "caught": 1958,
-   "accused": 2
+   "caught": 1959,
+   "accused": 0
   },
   {
    "off": 1,
    "size": 5,
    "times": 2000,
    "right": 1557,
-   "caught": 1984,
-   "accused": 3
+   "caught": 1983,
+   "accused": 0
   },
   {
    "off": 2,
@@ -34,7 +34,7 @@
    "times": 2000,
    "right": 1504,
    "caught": 1995,
-   "accused": 5
+   "accused": 0
   },
   {
    "off": 3,
@@ -42,7 +42,7 @@
    "times": 2000,
    "right": 1664,
    "caught": 1999,
-   "accused": 1
+   "accused": 0
   },
   {
    "off": 4,
@@ -50,7 +50,7 @@
    "times": 2000,
    "right": 1896,
    "caught": 2000,
-   "accused": 2
+   "accused": 0
   },
   {
    "off": 5,
@@ -58,7 +58,7 @@
    "times": 2000,
    "right": 1888,
    "caught": 2000,
-   "accused": 38
+   "accused": 2
   }
  ]
 }

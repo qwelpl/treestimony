@@ -48,3 +48,6 @@ test('a ring the reader was unsure of makes the answer less certain', () => {
   const sure = at(Array(23).fill(1)), faint = at(Array(23).fill(.4)); assert.ok(sure.p[1] > faint.p[1]); assert.ok(faint.p[0] > sure.p[0]);
 });
 test('a rough photo with faint rings is refused', () => { assert.ok(readable([.9, .8, .85, .5])); assert.ok(!readable([.7, .6, .8, .5])); });
+test('a gap of one year is never enough to call papers false', () => {
+  const sc = [2021, 2022, 2023, 2024, 2025].map(year => ({ year })), late = { sc, p: [0, 0, .01, .99, 0] }, j = together([late, late, late, late]); assert.equal(verdict(j.sc, j.p, 2023).says, 'unsure'); assert.equal(verdict(j.sc, j.p, 2019).says, 'against');
+});

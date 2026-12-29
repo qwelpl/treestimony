@@ -64,7 +64,7 @@ export function verdict(sc, p, claim, sure) {
 }
 
 /* How clearly the reader saw the rings on average, from 0 to 1. Below CLEAR the photo is too rough
-   to trust. Set between clean discs (all above .79) and rough saw logs (all below .71). */
+   to trust. Set between clean discs (all above .79) and 24 rough saw logs, then tried on 14 more (all below .73). */
 export const CLEAR = .75;
 export const readable = clear => clear.reduce((a, b) => a + b, 0) / clear.length >= CLEAR;
 
@@ -87,10 +87,15 @@ export function doubts(widths, clear, skip, score, heat) {
 /* Logs that were cut together share a last year, so their chances multiply. Every log keeps
    MISREAD of its weight spread over all years, so one badly read log can't overrule the rest. */
 export const MISREAD = .1;
+/* Most reading mistakes are one ring too many or too few, and logs cut together can share the same
+   one. So a part of every chance moves to the year before and the year after. It also means a gap
+   of a single year is never enough to call papers false. */
+export const OFF = .06;
+export const offByOne = (sc, p) => { const at = new Map(sc.map((s, i) => [s.year, p[i]])), q = sc.map((s, i) => p[i] * (1 - 2 * OFF) + OFF * ((at.get(s.year - 1) || 0) + (at.get(s.year + 1) || 0))), t = q.reduce((a, b) => a + b, 0); return q.map(v => v / t); };
 export function together(logs) {
   const years = logs[0].sc.map(s => s.year).filter(y => logs.every(l => l.sc.some(s => s.year === y)));
   const e = years.map(y => logs.reduce((t, l) => t + Math.log((1 - MISREAD) * l.p[l.sc.findIndex(s => s.year === y)] + MISREAD / l.sc.length), 0)), m = Math.max(...e), p = e.map(v => Math.exp(v - m)), t = p.reduce((a, b) => a + b, 0);
-  return { sc: years.map(year => ({ year })), p: p.map(v => v / t) };
+  const sc = years.map(year => ({ year })); return { sc, p: offByOne(sc, p.map(v => v / t)) };
 }
 
 const rad = Math.PI / 180;
