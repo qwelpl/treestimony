@@ -1,0 +1,354 @@
+{
+ "public Belgium measured": {
+  "trees": 360,
+  "answered": 360,
+  "right": 181,
+  "honest": 0,
+  "lie4": 5,
+  "lie10": 6,
+  "loads": {
+   "stands": 24,
+   "times": 2400,
+   "right": 2035,
+   "honest": 0,
+   "lie4": 1268,
+   "lie10": 1315,
+   "company": {
+    "times": 2400,
+    "right": 2035,
+    "honest": 0,
+    "lie4": 1268
+   }
+  }
+ },
+ "public Belgium misread": {
+  "trees": 360,
+  "answered": 360,
+  "right": 123,
+  "honest": 0,
+  "lie4": 4,
+  "lie10": 4,
+  "loads": {
+   "stands": 24,
+   "times": 2400,
+   "right": 1534,
+   "honest": 0,
+   "lie4": 774,
+   "lie10": 806,
+   "company": {
+    "times": 2400,
+    "right": 1534,
+    "honest": 0,
+    "lie4": 774
+   }
+  }
+ },
+ "public Finland measured": {
+  "trees": 571,
+  "answered": 571,
+  "right": 420,
+  "honest": 0,
+  "lie4": 318,
+  "lie10": 320,
+  "loads": {
+   "stands": 17,
+   "times": 1700,
+   "right": 1435,
+   "honest": 17,
+   "lie4": 1455,
+   "lie10": 1456,
+   "company": {
+    "times": 1100,
+    "right": 875,
+    "honest": 17,
+    "lie4": 856
+   }
+  }
+ },
+ "public Finland misread": {
+  "trees": 571,
+  "answered": 571,
+  "right": 337,
+  "honest": 0,
+  "lie4": 277,
+  "lie10": 284,
+  "loads": {
+   "stands": 17,
+   "times": 1700,
+   "right": 1327,
+   "honest": 2,
+   "lie4": 1402,
+   "lie10": 1403,
+   "company": {
+    "times": 1100,
+    "right": 807,
+    "honest": 2,
+    "lie4": 821
+   }
+  }
+ },
+ "1 stand of 10 Belgium measured": {
+  "trees": 360,
+  "answered": 360,
+  "right": 274,
+  "honest": 0,
+  "lie4": 106,
+  "lie10": 122,
+  "loads": {
+   "stands": 24,
+   "times": 2400,
+   "right": 2370,
+   "honest": 0,
+   "lie4": 2327,
+   "lie10": 2352,
+   "company": {
+    "times": 2400,
+    "right": 2370,
+    "honest": 0,
+    "lie4": 2327
+   }
+  }
+ },
+ "1 stand of 10 Belgium misread": {
+  "trees": 360,
+  "answered": 360,
+  "right": 195,
+  "honest": 0,
+  "lie4": 62,
+  "lie10": 75,
+  "loads": {
+   "stands": 24,
+   "times": 2400,
+   "right": 2193,
+   "honest": 0,
+   "lie4": 1956,
+   "lie10": 2054,
+   "company": {
+    "times": 2400,
+    "right": 2193,
+    "honest": 0,
+    "lie4": 1956
+   }
+  }
+ },
+ "1 stand of 10 Finland measured": {
+  "trees": 348,
+  "answered": 348,
+  "right": 275,
+  "honest": 0,
+  "lie4": 254,
+  "lie10": 254,
+  "loads": {
+   "stands": 11,
+   "times": 1100,
+   "right": 1063,
+   "honest": 0,
+   "lie4": 1054,
+   "lie10": 1055,
+   "company": {
+    "times": 1100,
+    "right": 1063,
+    "honest": 0,
+    "lie4": 1054
+   }
+  }
+ },
+ "1 stand of 10 Finland misread": {
+  "trees": 348,
+  "answered": 348,
+  "right": 229,
+  "honest": 2,
+  "lie4": 218,
+  "lie10": 219,
+  "loads": {
+   "stands": 11,
+   "times": 1100,
+   "right": 912,
+   "honest": 0,
+   "lie4": 1004,
+   "lie10": 1005,
+   "company": {
+    "times": 1100,
+    "right": 912,
+    "honest": 0,
+    "lie4": 1004
+   }
+  }
+ },
+ "3 stands of 5 Belgium measured": {
+  "trees": 360,
+  "answered": 360,
+  "right": 274,
+  "honest": 0,
+  "lie4": 261,
+  "lie10": 289,
+  "loads": {
+   "stands": 24,
+   "times": 2400,
+   "right": 2297,
+   "honest": 0,
+   "lie4": 2364,
+   "lie10": 2389,
+   "company": {
+    "times": 2400,
+    "right": 2297,
+    "honest": 0,
+    "lie4": 2364
+   }
+  }
+ },
+ "3 stands of 5 Belgium misread": {
+  "trees": 360,
+  "answered": 360,
+  "right": 233,
+  "honest": 1,
+  "lie4": 227,
+  "lie10": 247,
+  "loads": {
+   "stands": 24,
+   "times": 2400,
+   "right": 2210,
+   "honest": 1,
+   "lie4": 2300,
+   "lie10": 2331,
+   "company": {
+    "times": 2400,
+    "right": 2210,
+    "honest": 1,
+    "lie4": 2300
+   }
+  }
+ },
+ "3 stands of 5 Finland measured": {
+  "trees": 348,
+  "answered": 348,
+  "right": 262,
+  "honest": 0,
+  "lie4": 246,
+  "lie10": 249,
+  "loads": {
+   "stands": 11,
+   "times": 1100,
+   "right": 1063,
+   "honest": 1,
+   "lie4": 1079,
+   "lie10": 1079,
+   "company": {
+    "times": 1100,
+    "right": 1063,
+    "honest": 1,
+    "lie4": 1079
+   }
+  }
+ },
+ "3 stands of 5 Finland misread": {
+  "trees": 348,
+  "answered": 348,
+  "right": 219,
+  "honest": 2,
+  "lie4": 205,
+  "lie10": 208,
+  "loads": {
+   "stands": 11,
+   "times": 1100,
+   "right": 930,
+   "honest": 1,
+   "lie4": 1054,
+   "lie10": 1054,
+   "company": {
+    "times": 1100,
+    "right": 930,
+    "honest": 1,
+    "lie4": 1054
+   }
+  }
+ },
+ "3 stands of 10 Belgium measured": {
+  "trees": 360,
+  "answered": 360,
+  "right": 266,
+  "honest": 0,
+  "lie4": 280,
+  "lie10": 306,
+  "loads": {
+   "stands": 24,
+   "times": 2400,
+   "right": 2265,
+   "honest": 0,
+   "lie4": 2388,
+   "lie10": 2392,
+   "company": {
+    "times": 2400,
+    "right": 2265,
+    "honest": 0,
+    "lie4": 2388
+   }
+  }
+ },
+ "3 stands of 10 Belgium misread": {
+  "trees": 360,
+  "answered": 360,
+  "right": 233,
+  "honest": 1,
+  "lie4": 246,
+  "lie10": 262,
+  "loads": {
+   "stands": 24,
+   "times": 2400,
+   "right": 2262,
+   "honest": 2,
+   "lie4": 2367,
+   "lie10": 2374,
+   "company": {
+    "times": 2400,
+    "right": 2262,
+    "honest": 2,
+    "lie4": 2367
+   }
+  }
+ },
+ "3 stands of 10 Finland measured": {
+  "trees": 348,
+  "answered": 348,
+  "right": 268,
+  "honest": 0,
+  "lie4": 262,
+  "lie10": 262,
+  "loads": {
+   "stands": 11,
+   "times": 1100,
+   "right": 1061,
+   "honest": 2,
+   "lie4": 1081,
+   "lie10": 1082,
+   "company": {
+    "times": 1100,
+    "right": 1061,
+    "honest": 2,
+    "lie4": 1081
+   }
+  }
+ },
+ "3 stands of 10 Finland misread": {
+  "trees": 348,
+  "answered": 348,
+  "right": 228,
+  "honest": 2,
+  "lie4": 220,
+  "lie10": 222,
+  "loads": {
+   "stands": 11,
+   "times": 1100,
+   "right": 937,
+   "honest": 1,
+   "lie4": 1046,
+   "lie10": 1047,
+   "company": {
+    "times": 1100,
+    "right": 937,
+    "honest": 1,
+    "lie4": 1046
+   }
+  }
+ }
+}
