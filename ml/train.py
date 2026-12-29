@@ -1,7 +1,8 @@
 """Trains the ring reader. Usage: python ml/train.py u4/T6 32 WORKDIR [START.pt]
 The first argument is the group of test trees held back, u4 for all of them or u4/T2, u4/T4 or u4/T6 for one.
 The six T0 trees are never tested on. Each reader in ml/folds held back one group, and web/rings.onnx is the T6 one.
-WORKDIR/data/cache.pkl comes from ml/prepare.py. The shipped model was trained in rounds, each starting from the one before."""
+WORKDIR/data/cache.pkl comes from ml/prepare.py. The shipped model was trained in rounds, each starting from the one before.
+Every earlier round held back all 18 test trees, so no reader ever learned from the trees it is tested on."""
 import sys,pickle,time
 from net import *
 torch.set_num_threads(4);test=sys.argv[1];mins=float(sys.argv[2]);WORK=sys.argv[3];rng=np.random.default_rng(3)
