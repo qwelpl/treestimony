@@ -53,7 +53,7 @@ test('the same photo cannot count twice in a load', { skip }, async () => {
   const p = await open(), n = await p.evaluate(async () => { const T = Treestimony, at = { lat: -31.2, lon: -55.8 }; await T.takePhoto('cases/hero.jpg', at); await T.askMine(); [...document.querySelectorAll('#result button')].find(b => /Add a log/.test(b.textContent)).click(); await T.takePhoto('cases/hero.jpg', at); return [document.getElementById('hint').textContent, T.state.last]; });
   assert.match(n[0], /already in the load/); assert.equal(n[1], null);
 });
-test('the three sample logs that read a year late do not call an honest year false', { skip }, async () => {
+test('the three harder sample logs do not call an honest year false', { skip }, async () => {
   const p = await open(), says = await p.evaluate(async () => { const T = Treestimony, at = { lat: -31.2, lon: -55.8 }, year = document.getElementById('claim'), go = async y => { year.value = y; await T.askMine(); return T.state.last.says; }; for (const i of [1, 2, 3]) { if (i > 1) [...document.querySelectorAll('#result button')].find(b => /Add a log/.test(b.textContent)).click(); await T.takePhoto(`cases/log-${i}.jpg`, at); await T.askMine(); } return [T.state.last.load, await go(2023), await go(2019)]; });
   assert.deepEqual([says[0], says[1] === 'against', says[2]], [3, false, 'against']);
 });
