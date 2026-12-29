@@ -156,6 +156,7 @@ $('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; ow
 $('photo').onclick = e => { if (!pic) return; const r = $('photo').getBoundingClientRect(); spot = [(e.clientX - r.left) / r.width * pic.width, (e.clientY - r.top) / r.height * pic.height]; job++; reading = null; $('result').hidden = true; $('go').disabled = false; paintPhoto(); hint('Centre set.'); };
 let ortReady = null;
 const loadOrt = () => ortReady = ortReady || new Promise((ok, no) => { const s = el('script', { src: 'ort.wasm.min.js' }); s.onload = () => { ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = new URL('./', location.href).href; ok(ort); }; s.onerror = () => { ortReady = null; no(Error('ort')); }; document.head.append(s); });
+const print = async p => p.id = p.id || Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', p.data.data)), v => v.toString(16).padStart(2, '0')).join('');
 async function askMine() {
   if (!pic) { hint('Choose a photo first.'); $('stage').scrollIntoView({ block: 'center' }); return; }
   if (!where) { $('place').textContent = 'Tap the map to show where it grew'; $('where').open = true; $('map').scrollIntoView({ block: 'center' }); return; }
@@ -164,9 +165,12 @@ async function askMine() {
   try {
     if (!reading) { hint(busy || 'Reading the rings.'); $('stage').classList.add('reading'); await new Promise(r => setTimeout(r, 30)); const o = await loadOrt(); const r = await read(o, MODEL, pic.data, spot[0], spot[1]); if (me !== job) return; reading = r; }
     await ready; const place = { ...where, sp: $('kind').value };
-    if (!pile.some(q => q.pic === pic)) { const t = el('canvas', { width: 160, height: 160 }), m = Math.min(pic.width, pic.height); t.getContext('2d').drawImage(pic, (pic.width - m) / 2, (pic.height - m) / 2, m, m, 0, 0, 160, 160); pile.push({ pic, thumb: t }); }
+    const id = await print(pic), twin = pile.find(q => q.id === id && q.pic !== pic);
+    if (twin) { hint('That photo is already in the load. Choose a different log.'); adding = true; return; }
+    if (!pile.some(q => q.pic === pic)) { const t = el('canvas', { width: 160, height: 160 }), m = Math.min(pic.width, pic.height); t.getContext('2d').drawImage(pic, (pic.width - m) / 2, (pic.height - m) / 2, m, m, 0, 0, 160, 160); pile.push({ pic, id, thumb: t }); }
     pile.find(q => q.pic === pic).rings = reading.rings;
     for (const q of pile) q.ans = q.rings.length ? askRings(widthsOf(q.rings), place, claim, { fromCentre: true, clear: q.rings.map(r => r.sure) }) : { none: 'few', rings: 0 };
+    for (const q of pile) if (!q.ans.none) q.ans.own = q.ans.mix.sc[q.ans.mix.p.indexOf(Math.max(...q.ans.mix.p))].year;
     last = pile.find(q => q.pic === pic).ans; const good = pile.filter(q => !q.ans.none);
     if (good.length > 1) { const j = together(good.map(q => q.ans.mix)); last = { ...good[0].ans, ...(last.none ? {} : last), none: null, ...verdict(j.sc, j.p, claim, SURE), load: good.length }; }
     paintPhoto(reading, last.none ? null : last); hint(`${reading.rings.length} rings found. Tap the centre again if the lines look off.`); showResult(claim);
@@ -184,8 +188,8 @@ function showResult(claim) {
     : a.says === 'fits' ? `The best match for the last ring is ${a.best}, and the papers say ${claim}. Outer rings can be stripped off, so this does not prove the papers are right.`
     : `The best match is ${a.best}, but other years fit nearly as well. The app stays quiet when it is less than 95% sure. ${a.load ? 'One more' : 'Another'} log from the same load can settle it.`;
   const kids = [el('h3', { textContent: title }), el('p', { textContent: body })];
-  const facts = a.none ? null : table([[a.load ? 'Rings found in this log' : 'Rings found', String(n)], ...(a.says === 'against' ? [['Still alive in, at least 95% sure', String(a.alive)]] : []), [a.says === 'against' ? 'Closest single year, may be one off' : 'Best match for the last ring', String(a.best)], ['Compared with', a.refs.length === 1 ? first.name : `${a.refs.length} forests, nearest ${first.name}`]]);
-  if (a.load) kids.push(el('div', { className: 'pile' }, pile.map(q => el('figure', {}, [q.thumb, el('figcaption', { textContent: q.ans.none ? 'Not read' : q.ans.best })]))), el('p', { className: 'small', textContent: "Each log's own best match. Logs cut together share a last year, so the app weighs them as one." }));
+  const facts = a.none ? null : table([...(a.load ? [] : [['Rings found', String(n)]]), ...(a.says === 'against' ? [['Still alive in, at least 95% sure', String(a.alive)]] : []), [a.says === 'against' ? 'Closest single year, may be one off' : 'Best match for the last ring', String(a.best)], ['Compared with', a.refs.length === 1 ? first.name : `${a.refs.length} forests, nearest ${first.name}`]]);
+  if (a.load) kids.push(el('div', { className: 'pile' }, pile.map(q => el('figure', {}, [q.thumb, el('figcaption', { textContent: q.ans.none ? 'Not read' : q.ans.own })]))), el('p', { className: 'small', textContent: "Each log's own best match. Logs cut together share a last year, so the app weighs them as one." }));
   kids.push(el('p', { className: 'small', textContent: 'A reason to call a tree ring lab, not proof on its own.' }));
   if (facts) kids.push(el('details', {}, [el('summary', { textContent: 'More detail' }), facts, el('p', { className: 'small', textContent: a.load ? 'Weighing a load as one only works if the logs really were cut together.' : 'Outer wood can be stripped off, so a match does not prove the papers right.' })]));
   const row = el('div', { className: 'row' }); if (a.none !== 'far') row.append(el('button', { className: 'big' + (a.says === 'against' ? ' plain' : ''), textContent: 'Add a log from the same load', onclick: addLog })); if (!a.none) row.append(el('button', { className: 'big' + (a.says === 'against' ? '' : ' plain'), textContent: 'See the evidence sheet', onclick: saveSheet }), el('a', { className: 'link', href: '#work', textContent: 'Check our working', style: 'display:flex;align-items:center' })); kids.push(row);
@@ -197,16 +201,20 @@ const table = rows => el('table', {}, el('tbody', {}, rows.map(q => el('tr', {},
 
 /* one picture with the log, the result and a fingerprint of the photo, so it can be checked later */
 async function sheet() {
-  const a = last, W = 1240, H = 1754, cv = el('canvas', { width: W, height: H }), c = cv.getContext('2d'), P = $('photo'), id = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', pic.data.data)), v => v.toString(16).padStart(2, '0')).join('');
+  const a = last, W = 1240, H = 2400, cv = el('canvas', { width: W, height: H }), c = cv.getContext('2d'), P = $('photo'), id = await print(pic), four = a.load ? pile : null;
   c.fillStyle = '#fbf6e8'; c.fillRect(0, 0, W, H); c.fillStyle = '#17231d'; c.textBaseline = 'top'; let y = 70;
   const write = (t, f, gap, col) => { c.font = f; c.fillStyle = col || '#17231d'; let l = ''; for (const w of t.split(' ')) { if (c.measureText(l + w).width > W - 150) { c.fillText(l, 75, y); y += gap; l = ''; } l += w + ' '; } c.fillText(l, 75, y); y += gap; };
   write('Treestimony evidence sheet', '30px Instrument,sans-serif', 50, '#55605a'); write($('result').querySelector('h3').textContent, '62px Young,serif', 72, a.says === 'against' ? '#b32a10' : '#17231d'); write($('result').querySelector('p').textContent, '29px Instrument,sans-serif', 42); y += 18;
-  const k = Math.min((W - 150) / P.width, 860 / P.height); c.drawImage(P, 75, y, P.width * k, P.height * k); y += P.height * k + 34;
+  if (four) { /* every log of the load, with its own year and fingerprint */
+    const n = Math.min(4, Math.max(2, Math.ceil(four.length / 2))), s = Math.min(500, (W - 150 - (n - 1) * 24) / n);
+    four.forEach((q, i) => { const x = 75 + i % n * (s + 24), m = Math.min(q.pic.width, q.pic.height), t = y + Math.floor(i / n) * (s + 76); c.drawImage(q.pic, (q.pic.width - m) / 2, (q.pic.height - m) / 2, m, m, x, t, s, s); c.font = '25px Instrument,sans-serif'; c.fillStyle = '#17231d'; c.fillText(q.ans.none ? 'Not read' : `${q.rings.length} rings, best year ${q.ans.own}`, x, t + s + 8); c.font = '17px Typed,monospace'; c.fillStyle = '#55605a'; c.fillText(q.id.slice(0, 24), x, t + s + 42); });
+    y += Math.ceil(four.length / n) * (s + 76) + 14;
+  } else { const k = Math.min((W - 150) / P.width, 860 / P.height); c.drawImage(P, 75, y, P.width * k, P.height * k); y += P.height * k + 34; }
   for (const tr of $('result').querySelectorAll('tr')) write(tr.cells[0].textContent + '   ' + tr.cells[1].textContent, '27px Instrument,sans-serif', 40);
   write(`Place entered. ${where.lat.toFixed(1)}, ${where.lon.toFixed(1)}. Checked on ${new Date().toLocaleDateString()}.`, '27px Instrument,sans-serif', 40);
-  if (a.load) write(`${a.load} logs read together. Their own best matches are ${pile.filter(q => !q.ans.none).map(q => q.ans.best).join(', ')}.`, '27px Instrument,sans-serif', 40);
-  if (a.says === 'against') write('Red rings grew after the year on the papers.', '27px Instrument,sans-serif', 40, '#b32a10'); y += 8;
-  write('A reason to look closer. It is not proof on its own, and a tree ring lab should confirm it.', '24px Instrument,sans-serif', 34, '#55605a'); write(`Photo fingerprint ${id.slice(0, 32)} ${id.slice(32)}`, '19px Typed,monospace', 27, '#55605a'); const out = el('canvas', { width: W, height: Math.min(H, y + 50) }); out.getContext('2d').drawImage(cv, 0, 0); return out;
+  if (a.load) write(`${a.load} logs weighed as one.`, '27px Instrument,sans-serif', 40);
+  if (a.says === 'against' && !four) write('Red rings grew after the year on the papers.', '27px Instrument,sans-serif', 40, '#b32a10'); y += 8;
+  write('A reason to look closer. It is not proof on its own, and a tree ring lab should confirm it.', '24px Instrument,sans-serif', 34, '#55605a'); if (!four) write(`Photo fingerprint ${id.slice(0, 32)} ${id.slice(32)}`, '19px Typed,monospace', 27, '#55605a'); const out = el('canvas', { width: W, height: Math.min(H, y + 50) }); out.getContext('2d').drawImage(cv, 0, 0); return out;
 }
 /* shown first, so it can be read before it is saved and still works where downloads are blocked */
 async function saveSheet() {
@@ -227,7 +235,7 @@ function paintMap() {
 }
 function showPlace() {
   paintMap(); if (!forests) return; const own = local.filter(f => km(where, f) < 120), all = own.concat(near({ ...where, sp: $('kind').value }, forests, { k: 9999 })), s = all.slice().sort((a, b) => (a.d || km(where, a)) - (b.d || km(where, b)))[0];
-  $('place').textContent = all.length ? where.name ? 'It grew in Rivera, Uruguay' : `Nearest forest is ${s.name}` : 'No measured forest within 600 km';
+  $('place').textContent = all.length ? where.name ? 'It grew in Rivera, Uruguay' : own.length ? 'Near our Rivera pines' : `Nearest forest is ${s.name}` : 'No measured forest within 600 km';
 }
 $('map').onclick = e => { const r = $('map').getBoundingClientRect(); where = { lon: Math.round(((e.clientX - r.left) / r.width * 360 - 180) * 10) / 10, lat: Math.round((84 - (e.clientY - r.top) / r.height * 144) * 10) / 10 }; ready.then(showPlace); };
 $('where').ontoggle = paintMap;

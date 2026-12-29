@@ -49,3 +49,7 @@ test('tapping code on the map names the sentences that rest on it', { skip }, as
 test('every claim can be followed to code, a test and data', { skip }, async () => {
   const p = await open(); await p.waitForSelector('.claims button'); for (let i = 0; i < 4; i++) { await p.locator('.claims button').nth(i).click(); assert.ok(await p.locator('.chain li').count() >= 4); assert.match(await p.textContent('.chain'), /test\.js/); }
 });
+test('the same photo cannot count twice in a load', { skip }, async () => {
+  const p = await open(), n = await p.evaluate(async () => { const T = Treestimony, at = { lat: -31.2, lon: -55.8 }; await T.takePhoto('cases/hero.jpg', at); await T.askMine(); [...document.querySelectorAll('#result button')].find(b => /Add a log/.test(b.textContent)).click(); await T.takePhoto('cases/hero.jpg', at); return [document.getElementById('hint').textContent, T.state.last]; });
+  assert.match(n[0], /already in the load/); assert.equal(n[1], null);
+});
