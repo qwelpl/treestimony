@@ -3,11 +3,11 @@
    Usage: node sim/photos.mjs http://127.0.0.1:8099/ folder-with-photos [start of the name]
    The six T0 trees helped tune the reader, so they are left out of the test. The other 18 come in
    three groups, and ml/folds holds one reader for each group that never saw it.
-   The folder needs list.json with the traced ring sizes. */
+   sim/photos.py makes the folder. photo-list.json holds the traced ring sizes. */
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 const { chromium } = createRequire(process.env.PLAYWRIGHT || import.meta.url)('playwright-core'), dir = process.argv[3], TRUE = 2023;
-const list = JSON.parse(fs.readFileSync(dir + '/list.json')).filter(q => process.argv[4] ? q.id.startsWith(process.argv[4]) : !q.id.startsWith('T0')), b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] }), out = Array(list.length);
+const list = JSON.parse(fs.readFileSync(new URL('photo-list.json', import.meta.url))).filter(q => process.argv[4] ? q.id.startsWith(process.argv[4]) : !q.id.startsWith('T0')), b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] }), out = Array(list.length);
 const folds = process.argv[4] ? null : new URL('../ml/folds/', import.meta.url).pathname, page = async fold => { const p = await b.newPage(); if (fold) await p.route('**/rings.onnx', r => r.fulfill({ path: `${folds}${fold}.onnx` })); await p.goto(process.argv[2]); await p.waitForFunction(() => /sample log/.test(document.getElementById('hint').textContent)); return p; };
 /* every photo is read by the version of the reader that never trained on its group of trees */
 for (const group of folds ? (process.env.GROUPS_ || 'T2,T4,T6').split(',') : ['']) { const todo = list.map((q, i) => i).filter(i => list[i].id.startsWith(group)); let next = 0; await Promise.all([1, 2, 3].map(async () => {
