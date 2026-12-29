@@ -23,11 +23,11 @@ test('the edge of the wood is found in every direction', () => {
   const l = log(12, .04), e = edges(l.wood, l.A, l.R); assert.ok(Math.max(...e) - Math.min(...e) > 30 && Math.max(...e) < 768);
 });
 
-/* Graphify showed that claims rest on read() and unroll() and that no test reached them. The
-   network is swapped for one that calls dark lines ring edges and pale pixels wood. */
+/* a stand-in for the network that calls dark lines ring edges and pale pixels wood */
+const ort = { Tensor: class { constructor(_, d, dims) { this.data = d; this.dims = dims; } }, InferenceSession: { create: async () => ({ run: async ({ x }) => { const n = x.data.length / 3, y = new Float32Array(2 * n); for (let i = 0; i < n; i++) { const v = x.data[i] + .5; y[i] = v > .3 ? Math.min(.98, Math.max(.02, (.86 - v) * 1.9)) : .02; y[n + i] = v > .2 ? .98 : .02; } return { y: { data: y } }; } }) } };
+/* Graphify showed that claims rest on read() and unroll() and that no test reached them. */
 test('a drawn log goes from photo to rings at the right size, off centre and with the last ring', async () => {
   const W = 600, at = [60, 95, 125, 150, 180, 205, 225, 240], cx = 320, cy = 280, data = new Uint8ClampedArray(W * W * 4);
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const d = Math.hypot(x + .5 - cx, y + .5 - cy), v = d > 241 ? 0 : 220 - 130 * Math.max(...at.map(r => Math.exp(-((d - r) ** 2) / 3))); data.set([v, v, v, 255], (y * W + x) * 4); }
-  const ort = { Tensor: class { constructor(_, d, dims) { this.data = d; this.dims = dims; } }, InferenceSession: { create: async () => ({ run: async ({ x }) => { const n = x.data.length / 3, y = new Float32Array(2 * n); for (let i = 0; i < n; i++) { const v = x.data[i] + .5; y[i] = v > .3 ? Math.min(.98, Math.max(.02, (.86 - v) * 1.9)) : .02; y[n + i] = v > .2 ? .98 : .02; } return { y: { data: y } }; } }) } };
   const g = await read(ort, 'model', { data, width: W, height: W }, cx, cy); assert.equal(g.rings.length, at.length); g.rings.forEach((r, i) => assert.ok(Math.abs(r.mean - at[i]) < 4, `ring ${i} at ${r.mean}`));
 });
