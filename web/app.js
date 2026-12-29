@@ -1,6 +1,7 @@
 import { detrend, verdict, together, near, km } from './date.js';
 import { askRings, use } from './ask.js';
 import { read, centre } from './reader.js';
+import { trees as measured, record } from './record.js';
 
 const $ = id => document.getElementById(id), MODEL = 'rings.onnx';
 const NOW = new Date().getFullYear(), SURE = .95;
@@ -163,11 +164,11 @@ $('go').onclick = askMine; $('claim').oninput = () => { $('result').hidden = tru
 function showResult(claim) {
   const r = $('result'), a = last, n = reading.rings.length; r.hidden = false; r.className = 'result ' + (a.says || ''); const first = a.refs && a.refs[0];
   const title = a.none === 'kind' ? 'What kind of tree is it?' : a.none === 'far' ? 'No measured forest is close enough' : a.none === 'faint' ? 'This photo is too rough to read' : a.none === 'few' ? 'Not enough rings to say' : a.says === 'against' ? `${a.load ? 'These trees were' : 'This tree was'} still growing after ${claim}` : a.says === 'fits' ? 'The rings agree with the papers' : "The rings don't settle it";
-  const body = a.none === 'kind' ? 'The records near there are all pines. If this log is a pine, choose Pine under the map and ask again.'
-    : a.none === 'far' ? 'There is no ring record within 600 km of that place. A few stumps from the same forest with known cutting dates would be needed.'
+  const body = a.none === 'kind' ? 'The records near there only cover some trees. Choose the kind under the map and ask again.'
+    : a.none === 'far' ? 'There is no ring record within 600 km of that place. Ring widths of ten trees from a stand nearby would do, and you can add them under the map.'
     : a.none === 'faint' ? `The app marked ${n} rings, but most are too faint to trust, so it won't guess. A clean cut or a quick sanding makes them show.`
     : a.none === 'few' && n < 6 ? 'No clear rings found. Is this the cut end of a log?'
-    : a.none === 'few' ? `The app found ${n} rings. Away from forests it knows well, it needs at least 34. If this isn't the whole end of a log, try another photo.`
+    : a.none === 'few' ? `The app found ${n} rings. Away from forests it knows well, it needs at least 34 rings. If this isn't the whole end of a log, try another photo.`
     : a.says === 'against' ? a.load ? `The papers say they were cut in ${claim}. Read together, the ${a.load} logs give a chance of ${pct(a.after)} that they were alive after that. Their last ring fits ${a.best} best.` : `The papers say it was cut in ${claim}. The rings give a chance of ${pct(a.after)} that it was alive after that. Its last ring fits ${a.best} best.`
     : a.says === 'fits' ? `The best match for the last ring is ${a.best}, and the papers say ${claim}. Outer rings can be stripped off, so this does not prove the papers are right.`
     : a.best === claim ? `The best match is ${a.best}, the same year as the papers. One misread ring could change that, so the app says no more.`
@@ -205,7 +206,7 @@ async function sheet() {
   if (a.load) write(`${a.load} logs weighed as one. The codes are the SHA-256 of each photo file.`, '27px Instrument,sans-serif', 40);
   if (a.says === 'against') write(four ? "Red rings grew after the year on the papers, by each log's own best year." : 'Red rings grew after the year on the papers.', '27px Instrument,sans-serif', 40, '#b32a10'); y += 8;
   write('A reason to look closer. It is not proof on its own, and a tree ring lab should confirm it. If the bark is gone, the newest rings may be missing.', '24px Instrument,sans-serif', 34, '#55605a'); write('A photo code shows the file was not changed later, not when or where it was taken.', '24px Instrument,sans-serif', 38, '#55605a');
-  write(`To repeat this check, use ring reader ${await print(MODEL)}, forest records ${await print('ref/forests.bin')} and Rivera records ${await print('ref/local.json')}.`, '17px Typed,monospace', 27, '#55605a'); if (!four) write(`SHA-256 of the photo file ${id}`, '17px Typed,monospace', 27, '#55605a'); const out = el('canvas', { width: W, height: Math.min(H, y + 50) }); out.getContext('2d').drawImage(cv, 0, 0); return out;
+  write(`To repeat this check, use ring reader ${await print(MODEL)}, forest records ${await print('ref/forests.bin')} and Rivera records ${await print('ref/local.json')}.${a.refs.some(f => !f.name.endsWith('Rivera') && a.close) ? ' It also used ring widths added on this device, so send that file too.' : ''}`, '17px Typed,monospace', 27, '#55605a'); if (!four) write(`SHA-256 of the photo file ${id}`, '17px Typed,monospace', 27, '#55605a'); const out = el('canvas', { width: W, height: Math.min(H, y + 50) }); out.getContext('2d').drawImage(cv, 0, 0); return out;
 }
 /* shown first, so it can be read before it is saved and still works where downloads are blocked */
 async function saveSheet() {
@@ -226,8 +227,18 @@ function paintMap() {
 }
 function showPlace() {
   paintMap(); if (!forests) return; const own = local.filter(f => km(where, f) < 120), all = own.concat(near({ ...where, sp: $('kind').value }, forests, { k: 9999 })), s = all.slice().sort((a, b) => (a.d || km(where, a)) - (b.d || km(where, b)))[0];
-  $('place').textContent = all.length ? where.name ? 'It grew in Rivera, Uruguay' : own.length ? 'Near our Rivera pines' : `Nearest forest is ${s.name}` : 'No measured forest within 600 km';
+  $('place').textContent = all.length ? where.name ? 'It grew in Rivera, Uruguay' : own.length ? own[0].name.endsWith('Rivera') ? 'Near our Rivera pines' : `Near your ${own[0].name}` : `Nearest forest is ${s.name}` : 'No measured forest within 600 km';
 }
+/* forests someone measured themselves, kept on this device and used like our own three records */
+const KEEP = 'treestimony-own', rivera = 3, saveOwn = () => { try { localStorage.setItem(KEEP, JSON.stringify(local.slice(rivera))); } catch { /* private window */ } }, showOwn = () => { $('ownClear').hidden = local.length === rivera; $('result').hidden = true; if (where) showPlace(); else paintMap(); };
+async function addOwn(f) {
+  await heroReady; const say = t => { $('ownSay').textContent = t; }, sp = $('kind').value; if (!where) return say('Tap the map first, to show where they grew.'); if (!sp) return say('Choose the kind of tree first.');
+  const list = measured(await f.text()), r = record(list, { name: f.name.replace(/\.\w+$/, ''), sp, lat: where.lat, lon: where.lon }); if (!r) return say(`That file has ${list.length} trees the app can use. It needs at least five, with years that overlap.`);
+  local.push(r); saveOwn(); showOwn(); say(`Added ${r.trees} trees, ${r.from} to ${r.from + r.v.length - 1}. Logs from within 120 km are now compared with them.`);
+}
+$('ownFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) addOwn(f); };
+$('ownClear').onclick = () => { local.length = rivera; saveOwn(); showOwn(); $('ownSay').textContent = 'Removed.'; };
+heroReady.then(() => { try { local.push(...JSON.parse(localStorage.getItem(KEEP) || '[]')); showOwn(); } catch { /* nothing saved */ } });
 /* the first tap zooms in, the second sets the place, so a finger can hit the right forest */
 $('map').onclick = e => {
   const r = $('map').getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, one = v => Math.round(v * 10) / 10;
@@ -258,6 +269,7 @@ get('cases/samples.json', 'json').then(s => $('samples').replaceChildren(...s.ma
   $('all').disabled = true; for (const [i, q] of s.entries()) { busy = `Reading log ${i + 1} of ${s.length}.`; adding = i > 0; await takePhoto(q.photo, { lat: q.lat, lon: q.lon, name: 'Sample log ' + (i + 1) }); if (!i) await askMine(); } $('all').disabled = false; busy = '';
 }));
 get('results.json', 'json').then(r => {
+  $('need').replaceChildren(...r.need.map(([t, v]) => { const b = el('i'); b.style.width = v + '%'; return el('p', {}, [el('span', { textContent: t }), el('span', { className: 'track' }, [b]), el('b', { textContent: v + '%' })]); }));
   $('tests').replaceChildren(...r.tests.map(t => el('li', { textContent: t }))); $('nums').replaceChildren(...r.nums.map(([b, t]) => el('p', {}, [el('b', { textContent: b }), t])));
   $('limits').replaceChildren(...r.limits.map(t => el('li', { textContent: t }))); $('src').replaceChildren(...r.sources.flatMap(([t, u]) => [u ? el('a', { href: u, textContent: t }) : t, ' ']));
 });

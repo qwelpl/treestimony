@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { detrend, agree, scores, chances, verdict, near, km, together, doubts, readable } from '../web/date.js';
 import { askRings, use } from '../web/ask.js';
+import { trees, record } from '../web/record.js';
 
 const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(9);
 const years = Array.from({ length: 160 }, () => Math.exp(.5 * (rnd() - .5))), grow = (from, n) => years.slice(from - 1860, from - 1860 + n).map((v, i) => v * (3 - i * .01) * Math.exp(.15 * (rnd() - .5)));
@@ -60,4 +61,11 @@ test('the whole way from ring widths to an answer, and why it stays quiet', () =
   const rd = f => JSON.parse(fs.readFileSync(new URL('../web/' + f, import.meta.url))), hero = rd('cases/hero.json').rings, w = hero.map((r, i) => r.mean - (i ? hero[i - 1].mean : 0)), o = { fromCentre: true, clear: hero.map(r => r.sure ?? 1) }, at = { lat: -31.2, lon: -55.8, sp: 'PITA' };
   use([], rd('ref/local.json')); const a = askRings(w, at, 2019, o); assert.equal(a.says, 'against'); assert.equal(a.best, 2023); assert.notEqual(askRings(w, at, 2023, o).says, 'against');
   assert.equal(askRings(w, { ...at, sp: '' }, 2019, o).none, 'kind'); assert.equal(askRings(w, { lat: 0, lon: 0, sp: 'PITA' }, 2019, o).none, 'far'); assert.equal(askRings(w, at, 2019, { ...o, clear: w.map(() => .5) }).none, 'faint');
+});
+
+test('ring widths someone measured become a record, from a table or a lab file, and find the year', () => {
+  const list = trees(fs.readFileSync(new URL('../web/cases/stand.csv', import.meta.url), 'utf8')); assert.equal(list.length, 10); assert.ok(list.every(t => t.end === 2020)); const r = record(list.slice(1), { name: 'x', sp: 'PSME', lat: 50, lon: 5 });
+  use([], [r]); const w = list[0].w, a = c => askRings(w, { lat: 50, lon: 5.2, sp: 'PSME' }, c, { fromCentre: true, clear: w.map(() => 1) }); assert.equal(a(2012).best, 2020); assert.equal(a(2012).says, 'against'); assert.notEqual(a(2020).says, 'against');
+  assert.equal(record(list.slice(0, 4), {}), null); assert.deepEqual(trees('hello'), []);
+  const rwl = 'TREE01  1990' + Array(10).fill('   150').join('') + '\nTREE01  2000' + Array(10).fill('   200').join('') + '\nTREE01  2010   999\n', q = trees(rwl); assert.equal(q.length, 1); assert.equal(q[0].end, 2009); assert.equal(q[0].w[0], 1.5);
 });
