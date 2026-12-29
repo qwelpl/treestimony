@@ -3,6 +3,6 @@ Silent animated video with music made in code. Serve `web/`, then:
 node video/capture.mjs http://127.0.0.1:8099/   # pictures of the real app
 python video/grid.py FOLDER                      # sheet of test photos
 node video/data.mjs                              # numbers and rings from the test results
-python video/music.py music.wav 178
+python video/music.py music.wav 170.73
 node video/record.cjs treestimony.mp4 music.wav
 ```
