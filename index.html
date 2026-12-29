@@ -6,6 +6,7 @@
 <meta name="claude:search" content="Reads the rings in a photo of a cut tree and works out the last year it was growing, then compares that with the cutting date on its papers. Has a worked example with a real pine log, a slider that lines up ring patterns, a world map of forests and a tool for your own photo. Dark green page with large wood photographs. Also called tree ring dating or dendrochronology.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="A photo of a cut tree shows if its papers can be true.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f1c987'/%3E%3Cg fill='none' stroke='%238a4f1f' stroke-width='2'%3E%3Ccircle cx='16' cy='16' r='10'/%3E%3Ccircle cx='16' cy='16' r='5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <link rel="preload" href="fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -64,11 +65,13 @@
 
 <section class="yours band" id="yours">
   <h2>Check a log</h2>
+  <p class="wide">For anyone who checks timber. Photograph four or five logs from a load, then send the result to a tree ring lab.</p>
   <div class="tool">
     <div class="stage" id="stage"><canvas id="photo" width="1000" height="760" aria-label="Your photo. Tap the centre of the rings"></canvas><div class="scan" aria-hidden="true"></div><canvas id="lens" class="lens" width="380" height="380" aria-hidden="true"></canvas><p id="hint" class="hint" role="status"></p></div>
     <form id="form" onsubmit="return false">
       <label class="big file" id="drop">Choose or drop a photo<input id="file" type="file" accept="image/*"></label>
-      <p class="small">A clean cut, whole and straight on. It stays on this device.</p>
+      <div class="tips"><figure><img src="cases/log-3-small.webp" alt="A clean cut with clear rings" width="64" height="64"><figcaption>Clean cut, works</figcaption></figure><figure><img src="cases/rough-small.webp" alt="A rough saw cut with faint rings" width="64" height="64"><figcaption>Rough cut, too faint</figcaption></figure></div>
+      <p class="small">Show the whole end, straight on. It stays on this device.</p>
       <p class="or">Or try a real log</p><div id="samples" class="samples"></div><button id="all" type="button" class="link">Ask all four as one load</button>
       <details id="where"><summary><span id="place" role="status">Where did it grow?</span></summary>
         <canvas id="map" height="230" aria-label="World map of forests. Tap where the tree grew"></canvas>

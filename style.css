@@ -25,7 +25,7 @@ nav{display:flex;gap:22px;align-items:center}nav a{text-decoration:none;font-siz
 
 .hero{min-height:min(100svh,900px);display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:center;padding-block:84px 40px;background:radial-gradient(90% 90% at 25% 55%,#24604a 0,var(--pine) 70%);overflow:clip}
 .hero>*{margin:0}
-.log{position:relative;margin-left:max(-14vw,-190px)}
+.log{position:relative;width:min(100% + 10vw,min(100svh,900px) - 96px);margin-left:max(-9vw,-120px)!important}
 .log canvas{display:block;width:100%;height:auto;filter:drop-shadow(0 26px 30px #0008)}
 .year{position:absolute;right:3%;bottom:2%;font:400 clamp(44px,7vw,96px)/1 Young,serif;color:var(--pale);text-shadow:0 3px 16px #000a}.year.over{color:var(--red)}
 .lead{font-size:20px;max-width:34ch}
@@ -84,3 +84,4 @@ footer{background:#0a1f18;font-size:14.5px;color:var(--soft)}footer.band{padding
 .stage.over{outline:4px dashed var(--wood);outline-offset:-10px}
 @supports (animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.band:not(.hero)>h2,.two figure,.nums p{animation:rise both;animation-timeline:view();animation-range:entry 0% entry 90%}@keyframes rise{from{transform:translateY(46px)}}}}
 dialog{border:0;border-radius:18px;padding:18px;background:var(--deep);color:var(--pale);width:min(560px,94vw);max-height:94svh;overflow:auto}dialog::backdrop{background:#0a1f18d9}dialog img{display:block;width:100%;border-radius:8px;margin-bottom:14px}dialog .row{margin:0}
+.tips{display:flex;gap:22px;flex-wrap:wrap}.tips figure{display:flex;align-items:center;gap:10px;margin:0}.tips img{border-radius:12px;object-fit:cover}.tips figcaption{font-size:15px;max-width:9ch;line-height:1.25;text-align:left}
