@@ -82,69 +82,95 @@
   {
    "left": 1,
    "trees": 36,
-   "caught": 0
+   "caught": 0,
+   "low": 0,
+   "high": 0
   },
   {
    "left": 2,
    "trees": 36,
-   "caught": 32
+   "caught": 31.4,
+   "low": 30,
+   "high": 32
   },
   {
    "left": 3,
    "trees": 36,
-   "caught": 31
+   "caught": 31,
+   "low": 30,
+   "high": 33
   },
   {
    "left": 5,
    "trees": 36,
-   "caught": 31
+   "caught": 30.8,
+   "low": 30,
+   "high": 32
   },
   {
    "left": 8,
    "trees": 36,
-   "caught": 31
+   "caught": 31.1,
+   "low": 30,
+   "high": 32
   },
   {
    "left": 11,
    "trees": 34,
-   "caught": 29
+   "caught": 29,
+   "low": 27,
+   "high": 30
   },
   {
    "left": 15,
    "trees": 31,
-   "caught": 27
+   "caught": 26.8,
+   "low": 26,
+   "high": 28
   }
  ],
  "old": [
   {
    "gap": 0,
    "trees": 36,
-   "caught": 30
+   "caught": 29.8,
+   "low": 28,
+   "high": 31
   },
   {
    "gap": 10,
    "trees": 36,
-   "caught": 30
+   "caught": 29.8,
+   "low": 29,
+   "high": 31
   },
   {
    "gap": 20,
    "trees": 36,
-   "caught": 30
+   "caught": 30,
+   "low": 29,
+   "high": 31
   },
   {
    "gap": 30,
    "trees": 36,
-   "caught": 30
+   "caught": 29.7,
+   "low": 28,
+   "high": 31
   },
   {
    "gap": 40,
    "trees": 36,
-   "caught": 30
+   "caught": 29.3,
+   "low": 28,
+   "high": 30
   },
   {
    "gap": 60,
    "trees": 36,
-   "caught": 27
+   "caught": 26.5,
+   "low": 25,
+   "high": 29
   }
  ],
  "world": [
