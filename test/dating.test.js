@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { detrend, agree, scores, chances, verdict, near, km, together, doubts, readable } from '../web/date.js';
-import { askRings, use } from '../web/ask.js';
+import { askRings, askLoad, use } from '../web/ask.js';
 import { trees, record } from '../web/record.js';
 
 const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(9);
@@ -68,4 +68,8 @@ test('ring widths someone measured become a record, from a table or a lab file, 
   use([], [r]); const w = list[0].w, a = c => askRings(w, { lat: 50, lon: 5.2, sp: 'PSME' }, c, { fromCentre: true, clear: w.map(() => 1) }); assert.equal(a(2012).best, 2020); assert.equal(a(2012).says, 'against'); assert.notEqual(a(2020).says, 'against');
   assert.equal(record(list.slice(0, 4), {}), null); assert.deepEqual(trees('hello'), []);
   const rwl = 'TREE01  1990' + Array(10).fill('   150').join('') + '\nTREE01  2000' + Array(10).fill('   200').join('') + '\nTREE01  2010   999\n', q = trees(rwl); assert.equal(q.length, 1); assert.equal(q[0].end, 2009); assert.equal(q[0].w[0], 1.5);
+});
+test('a load is weighed as one, and a log that could not be read is left out', () => {
+  const at = { lat: 45.9, lon: 25, sp: 'PCAB' }, log = () => ({ widths: grow(1960, 50), clear: Array(50).fill(.9) }); use([], [{ ...forest(1870, 145), min: 9, ...at }]);
+  const l = askLoad([log(), log(), { widths: [], clear: [] }], at, 2000), a = l.of(2); assert.equal(l.each[2].none, 'few'); assert.equal(a.load, 2); assert.equal(a.best, 2009); assert.equal(a.says, 'against'); assert.notEqual(askLoad([log(), log()], at, 2009).of(0).says, 'against'); assert.equal(askLoad([log()], at, 2000).of(0).load, undefined);
 });
