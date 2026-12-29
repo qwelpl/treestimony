@@ -54,6 +54,8 @@ It also changed the project. Graphify showed that the code that unrolls the phot
 | 4 logs | 95% | 0 of 2,000 |
 | 5 logs | 98% | 0 of 2,000 |
 
+The size of the lie matters. Five logs caught 75% of dates two years too early, 94% at three years and 99% at six. It almost never calls a lie of one year.
+
 Measured on 72 photos of 18 real pines cut in 2024. Every photo was read by a version of the reader that never trained on that tree. All of them were matched to three small records from 32 other pines nearby. The first row is each photo on its own. The other rows are loads we drew 2,000 times from the 69 photos the app could read, one photo per tree, so they reuse the same 18 trees. The honest date is the year the trees really stopped growing.
 
 **Is it just guessing a recent year?** We ran two checks. With the rings of the same photos shuffled, five logs caught 4% instead of 98%. Then we took one to five outer rings off every log, as if the trees had been cut sooner. The answer moved back by exactly that many years in 75% to 95% of loads.
