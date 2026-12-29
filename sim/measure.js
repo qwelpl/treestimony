@@ -24,10 +24,10 @@ for (const N of [30, 50, 80, 120]) {
 /* alerce: every tree from the archive that lived past 1976, then the same trees with their rings cut back to a year from 1930 to 1975 */
 const F = trees.filter(t => forests[t.s].sp === 'FICU'), al = out.alerce = {};
 for (const N of [80, 150]) {
-  const a = { alive: 0, right: 0, caught: 0, dead: 0, accused: 0, forests: new Set() };
+  const a = { alive: 0, right: 0, caught: 0, dead: 0, accused: 0, unsure: 0, fits: 0, forests: new Set() };
   for (const t of F) {
     const refs = refsOf(forests[t.s]);
-    if (t.end > 1976 && t.w.length >= N) { const { sc, p } = ask(t.w.slice(-N), refs), v = verdict(sc, p, 1976); a.alive++; a.forests.add(t.s); a.right += v.best === t.end; a.caught += v.says === 'against'; }
+    if (t.end > 1976 && t.w.length >= N) { const { sc, p } = ask(t.w.slice(-N), refs), v = verdict(sc, p, 1976); a.alive++; a.forests.add(t.s); a.right += v.best === t.end; a.caught += v.says === 'against'; a.unsure += v.says === 'unsure'; a.fits += v.says === 'fits'; }
     for (let k = 0; k < 5; k++) { const e = 1930 + Math.floor(rnd() * 46), c = t.end - e; if (c < 0 || t.w.length - c < N) continue; const { sc, p } = ask(t.w.slice(0, t.w.length - c).slice(-N), refs); a.dead++; a.accused += verdict(sc, p, 1976).says === 'against'; }
   }
   a.forests = a.forests.size; al[N] = a; console.log('alerce', N, JSON.stringify(a));

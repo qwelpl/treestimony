@@ -27,7 +27,7 @@
   "lies": 1200,
   "caught": 612,
   "honest": 1200,
-  "accused": 2
+  "accused": 0
  },
  "120": {
   "n": 1200,
@@ -37,7 +37,7 @@
   "lies": 1200,
   "caught": 798,
   "honest": 1200,
-  "accused": 3
+  "accused": 0
  },
  "alerce": {
   "80": {
@@ -46,6 +46,8 @@
    "caught": 14,
    "dead": 210,
    "accused": 1,
+   "unsure": 19,
+   "fits": 5,
    "forests": 11
   },
   "150": {
@@ -54,6 +56,8 @@
    "caught": 29,
    "dead": 159,
    "accused": 0,
+   "unsure": 6,
+   "fits": 1,
    "forests": 11
   }
  }

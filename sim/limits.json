@@ -186,13 +186,13 @@
   },
   {
    "rings": 80,
-   "spoke": 614,
-   "accused": 2
+   "spoke": 612,
+   "accused": 0
   },
   {
    "rings": 120,
-   "spoke": 801,
-   "accused": 3
+   "spoke": 798,
+   "accused": 0
   }
  ]
 }
