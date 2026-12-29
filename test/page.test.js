@@ -13,7 +13,7 @@ before(async () => { if (skip) return; srv = http.createServer((q, s) => { const
 after(async () => { if (skip) return; await b.close(); srv.close(); assert.deepEqual(bad, []); });
 
 test('the first log gives its answer in one tap', { skip }, async () => {
-  const p = await open(); await p.click('#ask'); await p.waitForSelector('#stamp:not([hidden])'); assert.match(await p.textContent('#h'), /still growing in 2023/); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
+  const p = await open(); await p.click('#ask'); await p.waitForSelector('#stamp:not([hidden])'); assert.match(await p.textContent('#h'), /last ring says 2023/); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
 });
 test('the stored rings of the first log are what the reader finds now', { skip }, async () => {
   const p = await open(), r = await p.evaluate(async () => { const T = Treestimony; await T.takePhoto('cases/hero.jpg', { lat: -31.2, lon: -55.8 }); await T.askMine(); return [T.state.reading.rings.length, T.state.last.best, T.state.last.says, (await (await fetch('cases/hero.json')).json()).rings.length]; });
@@ -27,7 +27,7 @@ test('the tool starts with a sample, and your own photo needs a place first', { 
 });
 test('four logs asked as one load give the true year and not a year too late', { skip }, async () => {
   const p = await open(); await p.waitForFunction(() => /sample log/.test(document.getElementById('hint').textContent)); await p.click('#all'); await p.waitForFunction(() => document.querySelectorAll('.pile figure').length === 4);
-  assert.match(await p.textContent('#result h3'), /These trees were still growing in 202[0-3]$/); await p.fill('#claim', '2023'); await p.click('#go'); await p.waitForFunction(() => !/still growing/.test(document.querySelector('#result h3').textContent));
+  assert.match(await p.textContent('#result h3'), /These trees were still growing after 2019$/); assert.match(await p.textContent('#result'), /last ring fits 2023 best/); await p.fill('#claim', '2023'); await p.click('#go'); await p.waitForFunction(() => !/still growing/.test(document.querySelector('#result h3').textContent));
 });
 test('a file that is not a photo is refused kindly', { skip }, async () => {
   const p = await open(); await p.locator('#file').setInputFiles({ name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('no') }); await p.waitForFunction(() => /couldn't be opened/.test(document.getElementById('hint').textContent));
@@ -52,4 +52,8 @@ test('every claim can be followed to code, a test and data', { skip }, async () 
 test('the same photo cannot count twice in a load', { skip }, async () => {
   const p = await open(), n = await p.evaluate(async () => { const T = Treestimony, at = { lat: -31.2, lon: -55.8 }; await T.takePhoto('cases/hero.jpg', at); await T.askMine(); [...document.querySelectorAll('#result button')].find(b => /Add a log/.test(b.textContent)).click(); await T.takePhoto('cases/hero.jpg', at); return [document.getElementById('hint').textContent, T.state.last]; });
   assert.match(n[0], /already in the load/); assert.equal(n[1], null);
+});
+test('the three sample logs that read a year late do not call an honest year false', { skip }, async () => {
+  const p = await open(), says = await p.evaluate(async () => { const T = Treestimony, at = { lat: -31.2, lon: -55.8 }, year = document.getElementById('claim'), go = async y => { year.value = y; await T.askMine(); return T.state.last.says; }; for (const i of [1, 2, 3]) { if (i > 1) [...document.querySelectorAll('#result button')].find(b => /Add a log/.test(b.textContent)).click(); await T.takePhoto(`cases/log-${i}.jpg`, at); await T.askMine(); } return [T.state.last.load, await go(2023), await go(2019)]; });
+  assert.deepEqual([says[0], says[1] === 'against', says[2]], [3, false, 'against']);
 });
