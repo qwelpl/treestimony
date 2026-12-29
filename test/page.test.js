@@ -61,3 +61,7 @@ test('an answer goes away when the place, the kind of tree or the year changes',
   const p = await open(), n = await p.evaluate(async () => { const T = Treestimony, $ = i => document.getElementById(i), out = [], go = async () => { await T.askMine(); return !$('result').hidden; }; await T.takePhoto('cases/hero.jpg', { lat: -31.2, lon: -55.8 }); out.push(await go()); $('kind').dispatchEvent(new Event('change')); out.push($('result').hidden); out.push(await go()); $('claim').value = 2018; $('claim').dispatchEvent(new Event('input')); out.push($('result').hidden); out.push(await go()); $('where').open = true; $('map').click(); out.push($('result').hidden); return out; });
   assert.deepEqual(n, [true, true, true, true, true, true]);
 });
+test('the sheet of a load marks the late rings on every log', { skip }, async () => {
+  const p = await open(), red = await p.evaluate(async () => { const T = Treestimony, at = { lat: -31.2, lon: -55.8 }; await T.takePhoto('cases/hero.jpg', at); await T.askMine(); [...document.querySelectorAll('#result button')].find(b => /Add a log/.test(b.textContent)).click(); await T.takePhoto('cases/log-3.jpg', at); const c = await T.sheet(), g = c.getContext('2d'), n = [0, 0]; for (const i of [0, 1]) { const d = g.getImageData(75 + i * 524, 250, 500, 500).data; for (let j = 0; j < d.length; j += 4) if (d[j] > 240 && d[j + 1] < 110 && d[j + 2] < 90) n[i]++; } return n; });
+  assert.ok(red.every(n => n > 1500), String(red));
+});
