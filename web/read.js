@@ -16,14 +16,14 @@ export function edges(wood, A, R) {
 
 /* The best closed line between two others: the way round the log that stays on ring edges the
    most. It goes round twice so the two ends meet, and keeps the middle lap. */
-function loop(edge, A, R, lo, hi, step) {
+function loop(edge, A, R, lo, hi, step, stiff = .035) {
   const N = 2 * A, best = new Float32Array(R).fill(0), next = new Float32Array(R), from = new Int8Array(N * R);
   for (let n = 0; n < N; n++) {
     const a = n % A, p = (a + A - 1) % A;
     for (let r = lo[a]; r <= hi[a]; r++) {
       let b = -1e9, f = 0;
-      for (let d = -step; d <= step; d++) { const q = r + d; if (n && (q < lo[p] || q > hi[p]) || q < 0 || q >= R) continue; const v = best[q] - .035 * Math.abs(d); if (v > b) { b = v; f = d; } }
-      if (b === -1e9) { const q = Math.max(lo[p], Math.min(hi[p], r)); f = q - r; b = best[q] - .035 * Math.abs(f); }
+      for (let d = -step; d <= step; d++) { const q = r + d; if (n && (q < lo[p] || q > hi[p]) || q < 0 || q >= R) continue; const v = best[q] - stiff * Math.abs(d); if (v > b) { b = v; f = d; } }
+      if (b === -1e9) { const q = Math.max(lo[p], Math.min(hi[p], r)); f = q - r; b = best[q] - stiff * Math.abs(f); }
       next[r] = b + edge[a * R + r]; from[n * R + r] = f;
     }
     best.set(next);
@@ -53,7 +53,7 @@ export function rings(edge, wood, A, R, o) {
     /* share of directions with space for one more ring, since rings pinch together on one side */
     room = (lo, hi) => { let w = 0; for (let a = 0; a < A; a++) w += hi[a] - lo[a] >= 1; return w / A; };
   const look = (lo, hi) => {
-    if (room(lo, hi) < o.room) return; hi = hi.map((v, a) => Math.max(v, lo[a])); const l = loop(line, A, R, lo, hi, o.step); if (l.sure < o.min || l.on < o.on) return;
+    if (room(lo, hi) < o.room) return; hi = hi.map((v, a) => Math.max(v, lo[a])); const l = loop(line, A, R, lo, hi, o.step, o.stiff); if (l.sure < o.min || l.on < o.on) return;
     found.push(l); look(lo, l.r.map(v => v - o.gap)); look(l.r.map(v => v + o.gap), hi);
   };
   look(new Int16Array(A).fill(o.inner), Int16Array.from(e, v => Math.min(R - 1, v + 8)));

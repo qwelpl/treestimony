@@ -1,0 +1,772 @@
+{
+ "cores": 14,
+ "sharp": {
+  "5": {
+   "rings": 1577,
+   "miss": 451,
+   "extra": 6,
+   "public": {
+    "right": 0,
+    "near": 0,
+    "lie4": 0,
+    "lie10": 0,
+    "honest": 0
+   },
+   "own": {
+    "right": 0,
+    "near": 0,
+    "lie4": 0,
+    "lie10": 0,
+    "honest": 0
+   },
+   "list": {
+    "05a": {
+     "miss": 35,
+     "extra": 0,
+     "rings": 99,
+     "public": 1979,
+     "own": 1979
+    },
+    "05b": {
+     "miss": 16,
+     "extra": 0,
+     "rings": 96,
+     "public": 1967,
+     "own": 1967
+    },
+    "08a": {
+     "miss": 26,
+     "extra": 0,
+     "rings": 125,
+     "public": 1987,
+     "own": 1905
+    },
+    "08b": {
+     "miss": 37,
+     "extra": 0,
+     "rings": 116,
+     "public": 1977,
+     "own": 1977
+    },
+    "11b": {
+     "miss": 18,
+     "extra": 0,
+     "rings": 85,
+     "public": 1871,
+     "own": 1871
+    },
+    "21a": {
+     "miss": 2,
+     "extra": 3,
+     "rings": 78,
+     "public": 1858,
+     "own": 1858
+    },
+    "23a": {
+     "miss": 32,
+     "extra": 0,
+     "rings": 125,
+     "public": 1880,
+     "own": 1880
+    },
+    "23b": {
+     "miss": 2,
+     "extra": 0,
+     "rings": 133,
+     "public": 1874,
+     "own": 1874
+    },
+    "24b": {
+     "miss": 45,
+     "extra": 3,
+     "rings": 153,
+     "public": 1999,
+     "own": 1999
+    },
+    "28b": {
+     "miss": 88,
+     "extra": 0,
+     "rings": 88,
+     "public": "faint",
+     "own": "faint"
+    },
+    "32a": {
+     "miss": 46,
+     "extra": 0,
+     "rings": 149,
+     "public": 1952,
+     "own": 1952
+    },
+    "36a": {
+     "miss": 18,
+     "extra": 0,
+     "rings": 85,
+     "public": 1943,
+     "own": 1943
+    },
+    "48b": {
+     "miss": 70,
+     "extra": 0,
+     "rings": 152,
+     "public": 1922,
+     "own": 1922
+    },
+    "58b": {
+     "miss": 16,
+     "extra": 0,
+     "rings": 93,
+     "public": 1876,
+     "own": 1876
+    }
+   }
+  },
+  "7": {
+   "rings": 1577,
+   "miss": 386,
+   "extra": 11,
+   "public": {
+    "right": 1,
+    "near": 1,
+    "lie4": 1,
+    "lie10": 1,
+    "honest": 0
+   },
+   "own": {
+    "right": 1,
+    "near": 1,
+    "lie4": 1,
+    "lie10": 1,
+    "honest": 0
+   },
+   "list": {
+    "05a": {
+     "miss": 29,
+     "extra": 0,
+     "rings": 99,
+     "public": 1910,
+     "own": 1910
+    },
+    "05b": {
+     "miss": 23,
+     "extra": 0,
+     "rings": 96,
+     "public": 1974,
+     "own": 1974
+    },
+    "08a": {
+     "miss": 12,
+     "extra": 1,
+     "rings": 125,
+     "public": 1940,
+     "own": 2003
+    },
+    "08b": {
+     "miss": 18,
+     "extra": 0,
+     "rings": 116,
+     "public": 1926,
+     "own": 1926
+    },
+    "11b": {
+     "miss": 18,
+     "extra": 0,
+     "rings": 85,
+     "public": 1962,
+     "own": 1962
+    },
+    "21a": {
+     "miss": 1,
+     "extra": 2,
+     "rings": 78,
+     "public": 1942,
+     "own": 1942
+    },
+    "23a": {
+     "miss": 19,
+     "extra": 0,
+     "rings": 125,
+     "public": 1857,
+     "own": 1857
+    },
+    "23b": {
+     "miss": 0,
+     "extra": 1,
+     "rings": 133,
+     "public": 2019,
+     "own": 2019
+    },
+    "24b": {
+     "miss": 34,
+     "extra": 2,
+     "rings": 153,
+     "public": 1977,
+     "own": 1977
+    },
+    "28b": {
+     "miss": 88,
+     "extra": 0,
+     "rings": 88,
+     "public": "faint",
+     "own": "faint"
+    },
+    "32a": {
+     "miss": 46,
+     "extra": 0,
+     "rings": 149,
+     "public": 1888,
+     "own": 1888
+    },
+    "36a": {
+     "miss": 17,
+     "extra": 0,
+     "rings": 85,
+     "public": 1972,
+     "own": 2012
+    },
+    "48b": {
+     "miss": 68,
+     "extra": 5,
+     "rings": 152,
+     "public": 1984,
+     "own": 2025
+    },
+    "58b": {
+     "miss": 13,
+     "extra": 0,
+     "rings": 93,
+     "public": 2007,
+     "own": 2007
+    }
+   }
+  },
+  "10": {
+   "rings": 1577,
+   "miss": 283,
+   "extra": 13,
+   "public": {
+    "right": 1,
+    "near": 2,
+    "lie4": 2,
+    "lie10": 2,
+    "honest": 0
+   },
+   "own": {
+    "right": 1,
+    "near": 2,
+    "lie4": 2,
+    "lie10": 3,
+    "honest": 0
+   },
+   "list": {
+    "05a": {
+     "miss": 17,
+     "extra": 0,
+     "rings": 99,
+     "public": 1891,
+     "own": 1856
+    },
+    "05b": {
+     "miss": 12,
+     "extra": 0,
+     "rings": 96,
+     "public": 1900,
+     "own": 1900
+    },
+    "08a": {
+     "miss": 2,
+     "extra": 2,
+     "rings": 125,
+     "public": 1940,
+     "own": 2016
+    },
+    "08b": {
+     "miss": 8,
+     "extra": 0,
+     "rings": 116,
+     "public": 1875,
+     "own": 1875
+    },
+    "11b": {
+     "miss": 13,
+     "extra": 0,
+     "rings": 85,
+     "public": 1964,
+     "own": 1964
+    },
+    "21a": {
+     "miss": 1,
+     "extra": 3,
+     "rings": 78,
+     "public": 1942,
+     "own": 1942
+    },
+    "23a": {
+     "miss": 4,
+     "extra": 0,
+     "rings": 125,
+     "public": 2018,
+     "own": 2018
+    },
+    "23b": {
+     "miss": 0,
+     "extra": 1,
+     "rings": 133,
+     "public": 2019,
+     "own": 2019
+    },
+    "24b": {
+     "miss": 31,
+     "extra": 5,
+     "rings": 153,
+     "public": 1875,
+     "own": 1875
+    },
+    "28b": {
+     "miss": 88,
+     "extra": 0,
+     "rings": 88,
+     "public": "faint",
+     "own": "faint"
+    },
+    "32a": {
+     "miss": 21,
+     "extra": 2,
+     "rings": 149,
+     "public": 1962,
+     "own": 1962
+    },
+    "36a": {
+     "miss": 19,
+     "extra": 0,
+     "rings": 85,
+     "public": 1978,
+     "own": 1978
+    },
+    "48b": {
+     "miss": 63,
+     "extra": 0,
+     "rings": 152,
+     "public": 1966,
+     "own": 2003
+    },
+    "58b": {
+     "miss": 4,
+     "extra": 0,
+     "rings": 93,
+     "public": 2016,
+     "own": 2016
+    }
+   }
+  },
+  "15": {
+   "rings": 1577,
+   "miss": 96,
+   "extra": 13,
+   "public": {
+    "right": 3,
+    "near": 6,
+    "lie4": 4,
+    "lie10": 4,
+    "honest": 0
+   },
+   "own": {
+    "right": 5,
+    "near": 6,
+    "lie4": 5,
+    "lie10": 5,
+    "honest": 0
+   },
+   "list": {
+    "05a": {
+     "miss": 5,
+     "extra": 0,
+     "rings": 99,
+     "public": 1884,
+     "own": 1884
+    },
+    "05b": {
+     "miss": 4,
+     "extra": 0,
+     "rings": 96,
+     "public": 1854,
+     "own": 1854
+    },
+    "08a": {
+     "miss": 0,
+     "extra": 2,
+     "rings": 125,
+     "public": 2019,
+     "own": 2019
+    },
+    "08b": {
+     "miss": 3,
+     "extra": 0,
+     "rings": 116,
+     "public": 2019,
+     "own": 2019
+    },
+    "11b": {
+     "miss": 3,
+     "extra": 0,
+     "rings": 85,
+     "public": 1898,
+     "own": 1898
+    },
+    "21a": {
+     "miss": 0,
+     "extra": 1,
+     "rings": 78,
+     "public": 1942,
+     "own": 1942
+    },
+    "23a": {
+     "miss": 1,
+     "extra": 2,
+     "rings": 125,
+     "public": 2020,
+     "own": 2019
+    },
+    "23b": {
+     "miss": 0,
+     "extra": 1,
+     "rings": 133,
+     "public": 2019,
+     "own": 2019
+    },
+    "24b": {
+     "miss": 9,
+     "extra": 6,
+     "rings": 153,
+     "public": 1890,
+     "own": 1890
+    },
+    "28b": {
+     "miss": 29,
+     "extra": 0,
+     "rings": 88,
+     "public": "faint",
+     "own": "faint"
+    },
+    "32a": {
+     "miss": 1,
+     "extra": 1,
+     "rings": 149,
+     "public": 2018,
+     "own": 2018
+    },
+    "36a": {
+     "miss": 7,
+     "extra": 0,
+     "rings": 85,
+     "public": 1952,
+     "own": 1952
+    },
+    "48b": {
+     "miss": 31,
+     "extra": 0,
+     "rings": 152,
+     "public": 1910,
+     "own": 1962
+    },
+    "58b": {
+     "miss": 3,
+     "extra": 0,
+     "rings": 93,
+     "public": 2018,
+     "own": 2019
+    }
+   }
+  },
+  "25": {
+   "rings": 1577,
+   "miss": 41,
+   "extra": 28,
+   "public": {
+    "right": 5,
+    "near": 6,
+    "lie4": 3,
+    "lie10": 3,
+    "honest": 1
+   },
+   "own": {
+    "right": 7,
+    "near": 8,
+    "lie4": 8,
+    "lie10": 8,
+    "honest": 1
+   },
+   "list": {
+    "05a": {
+     "miss": 4,
+     "extra": 0,
+     "rings": 99,
+     "public": 1885,
+     "own": 1885
+    },
+    "05b": {
+     "miss": 3,
+     "extra": 0,
+     "rings": 96,
+     "public": 2019,
+     "own": 2019
+    },
+    "08a": {
+     "miss": 0,
+     "extra": 2,
+     "rings": 125,
+     "public": 2019,
+     "own": 2019
+    },
+    "08b": {
+     "miss": 3,
+     "extra": 0,
+     "rings": 116,
+     "public": 2019,
+     "own": 2019
+    },
+    "11b": {
+     "miss": 0,
+     "extra": 0,
+     "rings": 85,
+     "public": 1949,
+     "own": 2019
+    },
+    "21a": {
+     "miss": 0,
+     "extra": 3,
+     "rings": 78,
+     "public": 1942,
+     "own": 1942
+    },
+    "23a": {
+     "miss": 0,
+     "extra": 3,
+     "rings": 125,
+     "public": 2023,
+     "own": 2019
+    },
+    "23b": {
+     "miss": 0,
+     "extra": 1,
+     "rings": 133,
+     "public": 2019,
+     "own": 2019
+    },
+    "24b": {
+     "miss": 1,
+     "extra": 6,
+     "rings": 153,
+     "public": 1927,
+     "own": 1927
+    },
+    "28b": {
+     "miss": 24,
+     "extra": 0,
+     "rings": 88,
+     "public": "faint",
+     "own": "faint"
+    },
+    "32a": {
+     "miss": 0,
+     "extra": 4,
+     "rings": 149,
+     "public": 2021,
+     "own": 2023
+    },
+    "36a": {
+     "miss": 2,
+     "extra": 0,
+     "rings": 85,
+     "public": 1890,
+     "own": 2026
+    },
+    "48b": {
+     "miss": 2,
+     "extra": 9,
+     "rings": 152,
+     "public": 2018,
+     "own": 2018
+    },
+    "58b": {
+     "miss": 2,
+     "extra": 0,
+     "rings": 93,
+     "public": 2019,
+     "own": 2019
+    }
+   }
+  },
+  "50": {
+   "rings": 1577,
+   "miss": 35,
+   "extra": 24,
+   "public": {
+    "right": 5,
+    "near": 5,
+    "lie4": 4,
+    "lie10": 4,
+    "honest": 1
+   },
+   "own": {
+    "right": 7,
+    "near": 7,
+    "lie4": 6,
+    "lie10": 6,
+    "honest": 1
+   },
+   "list": {
+    "05a": {
+     "miss": 1,
+     "extra": 1,
+     "rings": 99,
+     "public": 1893,
+     "own": 1893
+    },
+    "05b": {
+     "miss": 3,
+     "extra": 0,
+     "rings": 96,
+     "public": 1879,
+     "own": 1879
+    },
+    "08a": {
+     "miss": 0,
+     "extra": 2,
+     "rings": 125,
+     "public": 2019,
+     "own": 2019
+    },
+    "08b": {
+     "miss": 3,
+     "extra": 0,
+     "rings": 116,
+     "public": 2019,
+     "own": 2019
+    },
+    "11b": {
+     "miss": 0,
+     "extra": 0,
+     "rings": 85,
+     "public": 1949,
+     "own": 2019
+    },
+    "21a": {
+     "miss": 1,
+     "extra": 1,
+     "rings": 78,
+     "public": 1942,
+     "own": 1942
+    },
+    "23a": {
+     "miss": 1,
+     "extra": 3,
+     "rings": 125,
+     "public": 2023,
+     "own": 2019
+    },
+    "23b": {
+     "miss": 0,
+     "extra": 1,
+     "rings": 133,
+     "public": 2019,
+     "own": 2019
+    },
+    "24b": {
+     "miss": 4,
+     "extra": 4,
+     "rings": 153,
+     "public": 1934,
+     "own": 1934
+    },
+    "28b": {
+     "miss": 18,
+     "extra": 0,
+     "rings": 88,
+     "public": "faint",
+     "own": "faint"
+    },
+    "32a": {
+     "miss": 0,
+     "extra": 4,
+     "rings": 149,
+     "public": 2022,
+     "own": 2022
+    },
+    "36a": {
+     "miss": 2,
+     "extra": 0,
+     "rings": 85,
+     "public": 1936,
+     "own": 1936
+    },
+    "48b": {
+     "miss": 0,
+     "extra": 8,
+     "rings": 152,
+     "public": 2019,
+     "own": 2019
+    },
+    "58b": {
+     "miss": 2,
+     "extra": 0,
+     "rings": 93,
+     "public": 2019,
+     "own": 2019
+    }
+   }
+  }
+ },
+ "hand": 11,
+ "alerce": 0.37,
+ "spruce": 1.11,
+ "curve": [
+  {
+   "lo": 0,
+   "hi": 6,
+   "photos": 16,
+   "rings": 1747,
+   "bad": 747,
+   "share": 0.428
+  },
+  {
+   "lo": 6,
+   "hi": 10,
+   "photos": 18,
+   "rings": 2040,
+   "bad": 389,
+   "share": 0.191
+  },
+  {
+   "lo": 10,
+   "hi": 15,
+   "photos": 12,
+   "rings": 1404,
+   "bad": 116,
+   "share": 0.083
+  },
+  {
+   "lo": 15,
+   "hi": 20,
+   "photos": 11,
+   "rings": 1241,
+   "bad": 56,
+   "share": 0.045
+  },
+  {
+   "lo": 20,
+   "hi": 30,
+   "photos": 9,
+   "rings": 1033,
+   "bad": 30,
+   "share": 0.029
+  },
+  {
+   "lo": 30,
+   "hi": null,
+   "photos": 18,
+   "rings": 1997,
+   "bad": 49,
+   "share": 0.025
+  }
+ ]
+}
