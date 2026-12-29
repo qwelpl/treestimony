@@ -9,12 +9,12 @@ export function askRings(widths, place, claim, o) {
   o = o || {}; const NOW = new Date().getFullYear();
   if (o.clear && o.clear.length && !readable(o.clear)) return { none: 'faint', refs: [], rings: widths.length };
   const x = detrend(widths).slice(o.fromCentre ? SKIP : 0);
-  const close = local.filter(f => km(place, f) < 120 && place.sp && place.sp.slice(0, 2) === 'PI').map(f => ({ ...f, w: 1 }));
+  const close = local.filter(f => km(place, f) < 120 && place.sp && place.sp.slice(0, 2) === f.sp.slice(0, 2)).map(f => ({ ...f, w: 1 }));
   if (!place.sp && local.some(f => km(place, f) < 120)) return { none: 'kind', refs: [], rings: widths.length };
   const refs = close.length ? close : near(place, forests, { skip: o.skip });
   if (!refs.length) return { none: 'far', refs };
   if (x.length < (close.length ? 9 : 30)) return { none: 'few', refs, rings: widths.length };
-  const y0 = close.length ? 1990 : YEAR0, sc = scores(x, refs, y0, NOW), p = chances(sc, close.length ? HEAT.close : HEAT.far);
+  const y0 = close.length ? Math.min(1990, ...close.map(f => f.from + (f.min || 9))) : YEAR0, sc = scores(x, refs, y0, NOW), p = chances(sc, close.length ? HEAT.close : HEAT.far);
   const v = verdict(sc, p, claim, SURE); let mix = { sc, p };
   if (o.clear) { /* a photo reading only counts if it still holds when one ring is wrong */
     const d = mix = doubts(widths, o.clear, SKIP, w => { const y = detrend(w).slice(SKIP); return y.length < 9 ? [] : scores(y, refs, y0, NOW); }, close.length ? HEAT.close : HEAT.far), u = verdict(d.sc, offByOne(d.sc, d.p), claim, SURE);
