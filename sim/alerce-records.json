@@ -1,0 +1,178 @@
+[
+ {
+  "site": "Río Frias (arge087)",
+  "trees": 4,
+  "with": [
+   "Río Alerce (arge088)",
+   "Río Alerce (arge144)",
+   "La Esperanza (arge092)",
+   "Río Horqueta 2 (arge090)",
+   "Río Horqueta (arge089)",
+   "Río Motoco (arge091)",
+   "Río Cisne Chubut (arge030)",
+   "Río Alejandro (arge094)",
+   "Puerto Café (arge093)",
+   "Tiuchue Isla de Chiloe (chil015)"
+  ]
+ },
+ {
+  "site": "Río Alerce (arge088)",
+  "trees": 3,
+  "with": [
+   "Río Frias (arge087)",
+   "Río Frias (arge142)",
+   "La Esperanza (arge092)",
+   "Río Horqueta 2 (arge090)",
+   "Río Horqueta (arge089)",
+   "Río Motoco (arge091)",
+   "Río Cisne Chubut (arge030)",
+   "Río Alejandro (arge094)",
+   "Puerto Café (arge093)",
+   "Tiuchue Isla de Chiloe (chil015)"
+  ]
+ },
+ {
+  "site": "Río Horqueta (arge089)",
+  "trees": 2,
+  "with": [
+   "Río Motoco (arge091)",
+   "Río Cisne Chubut (arge030)",
+   "La Esperanza (arge092)",
+   "Río Alerce (arge088)",
+   "Río Alerce (arge144)",
+   "Río Frias (arge087)",
+   "Río Frias (arge142)",
+   "Río Alejandro (arge094)",
+   "Puerto Café (arge093)",
+   "Tiuchue Isla de Chiloe (chil015)"
+  ]
+ },
+ {
+  "site": "Río Horqueta 2 (arge090)",
+  "trees": 4,
+  "with": [
+   "Río Motoco (arge091)",
+   "Río Cisne Chubut (arge030)",
+   "La Esperanza (arge092)",
+   "Río Alerce (arge088)",
+   "Río Alerce (arge144)",
+   "Río Frias (arge087)",
+   "Río Frias (arge142)",
+   "Río Alejandro (arge094)",
+   "Puerto Café (arge093)",
+   "Tiuchue Isla de Chiloe (chil015)"
+  ]
+ },
+ {
+  "site": "Río Motoco (arge091)",
+  "trees": 4,
+  "with": [
+   "Río Cisne Chubut (arge030)",
+   "Río Horqueta 2 (arge090)",
+   "Río Horqueta (arge089)",
+   "Río Alejandro (arge094)",
+   "Puerto Café (arge093)",
+   "La Esperanza (arge092)",
+   "Río Alerce (arge088)",
+   "Río Alerce (arge144)",
+   "Río Frias (arge087)",
+   "Río Frias (arge142)"
+  ]
+ },
+ {
+  "site": "La Esperanza (arge092)",
+  "trees": 4,
+  "with": [
+   "Río Alerce (arge088)",
+   "Río Alerce (arge144)",
+   "Río Frias (arge087)",
+   "Río Frias (arge142)",
+   "Río Horqueta 2 (arge090)",
+   "Río Horqueta (arge089)",
+   "Río Motoco (arge091)",
+   "Río Cisne Chubut (arge030)",
+   "Río Alejandro (arge094)",
+   "Puerto Café (arge093)"
+  ]
+ },
+ {
+  "site": "Puerto Café (arge093)",
+  "trees": 3,
+  "with": [
+   "Río Alejandro (arge094)",
+   "Río Cisne Chubut (arge030)",
+   "Río Motoco (arge091)",
+   "Río Horqueta 2 (arge090)",
+   "Río Horqueta (arge089)",
+   "Tiuchue Isla de Chiloe (chil015)",
+   "La Esperanza (arge092)",
+   "Río Alerce (arge088)",
+   "Río Alerce (arge144)",
+   "Río Frias (arge087)"
+  ]
+ },
+ {
+  "site": "Río Alejandro (arge094)",
+  "trees": 3,
+  "with": [
+   "Puerto Café (arge093)",
+   "Río Motoco (arge091)",
+   "Río Cisne Chubut (arge030)",
+   "Río Horqueta 2 (arge090)",
+   "Río Horqueta (arge089)",
+   "La Esperanza (arge092)",
+   "Tiuchue Isla de Chiloe (chil015)",
+   "Río Alerce (arge088)",
+   "Río Alerce (arge144)",
+   "Río Frias (arge087)"
+  ]
+ },
+ {
+  "site": "Río Frias (arge142)",
+  "trees": 4,
+  "with": [
+   "Río Alerce (arge088)",
+   "Río Alerce (arge144)",
+   "La Esperanza (arge092)",
+   "Río Horqueta 2 (arge090)",
+   "Río Horqueta (arge089)",
+   "Río Motoco (arge091)",
+   "Río Cisne Chubut (arge030)",
+   "Río Alejandro (arge094)",
+   "Puerto Café (arge093)",
+   "Tiuchue Isla de Chiloe (chil015)"
+  ]
+ },
+ {
+  "site": "Río Alerce (arge144)",
+  "trees": 3,
+  "with": [
+   "Río Frias (arge087)",
+   "Río Frias (arge142)",
+   "La Esperanza (arge092)",
+   "Río Horqueta 2 (arge090)",
+   "Río Horqueta (arge089)",
+   "Río Motoco (arge091)",
+   "Río Cisne Chubut (arge030)",
+   "Río Alejandro (arge094)",
+   "Puerto Café (arge093)",
+   "Tiuchue Isla de Chiloe (chil015)"
+  ]
+ },
+ {
+  "site": "Tiuchue Isla de Chiloe (chil015)",
+  "trees": 2,
+  "with": [
+   "Río Alejandro (arge094)",
+   "Puerto Café (arge093)",
+   "Río Motoco (arge091)",
+   "Río Horqueta 2 (arge090)",
+   "Río Horqueta (arge089)",
+   "Río Cisne Chubut (arge030)",
+   "La Esperanza (arge092)",
+   "Río Alerce (arge088)",
+   "Río Alerce (arge144)",
+   "Río Frias (arge087)"
+  ]
+ }
+]
