@@ -16,9 +16,9 @@ A permit can say anything. The tree was there.
 ## What it does
 Take a photo of the cut end of a log and type in the year on its papers. Treestimony marks the rings, works out the last year the tree was growing, and tells you if the papers can be true.
 
-You can try it on the first screen. A real pine log comes with a made up permit that says 2019. Tap once and its rings light up year by year, then keep going in red until 2023. That log was really cut in 2024. It is one of the clearest logs in our test. The reader in the app never trained on any of the four sample trees.
+You can try it on the first screen. A real pine log comes with a made up permit that says 2019. Tap once and its rings light up year by year, then keep going in red until 2023. That log was really cut in 2024, before that year's ring was done, so 2023 is right. It is one of the clearest logs in our test. The reader in the app never trained on any of the four sample trees.
 
-Many logs are harder to read, so you can add more from the same load. Logs cut together share a last year. In our sample load three of the four logs say 2024 on their own, a year too late. Weighed together they say 2023, which is right.
+Many logs are harder to read, so you can add more from the same load. Logs cut together share a last year. In our sample load three of the four logs say 2024 on their own, one ring too many. Weighed together they say 2023, which is right.
 
 You leave with an evidence sheet that has the photo, the red rings, the result and a fingerprint of the photo, ready to send to someone who can check the load.
 
