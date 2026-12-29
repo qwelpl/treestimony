@@ -15,7 +15,7 @@ fs.writeFileSync(new URL('../web/results.json', import.meta.url), JSON.stringify
   limits: [
     'Read rough saw cuts. We set the limit with 24 Finnish saw logs, and it refused all 14 new ones.',
     'Date a tree with no measured forest nearby, which rules out most of the tropics.',
-    'Always settle it from one log, or over a gap of one year.',
+    'Always settle it from one log, or call papers false over a gap of one year.',
     'Prove papers right. Outer wood can be stripped off.',
     'Vouch for photos of alerce yet. The photo test was clean pine discs from one district in Uruguay.'],
   sources: [['Photos by the UruDendro project, CC BY 4.0.', 'https://zenodo.org/records/15653340'], ['Rough log photo by Holmström and Raatevaara, CC BY 4.0.', 'https://zenodo.org/records/7281916'], ['Ring records from the International Tree-Ring Data Bank, NOAA.', 'https://www.ncei.noaa.gov/products/paleoclimatology/tree-ring'], ['Alerce facts from the Royal Botanic Garden Edinburgh.', 'https://threatenedconifers.rbge.org.uk/conifers/fitzroya-cupressoides'], ['Built with help from Claude.']]

@@ -27,7 +27,7 @@ test('the tool starts with a sample, and your own photo needs a place first', { 
 });
 test('four logs asked as one load give the true year and not a year too late', { skip }, async () => {
   const p = await open(); await p.waitForFunction(() => /sample log/.test(document.getElementById('hint').textContent)); await p.click('#all'); await p.waitForFunction(() => document.querySelectorAll('.pile figure').length === 4);
-  assert.match(await p.textContent('#result h3'), /These trees were still growing after 2019$/); assert.match(await p.textContent('#result'), /last ring fits 2023 best/); await p.fill('#claim', '2023'); await p.click('#go'); await p.waitForFunction(() => !/still growing/.test(document.querySelector('#result h3').textContent));
+  assert.match(await p.textContent('#result h3'), /These trees were still growing after 2019$/); assert.match(await p.textContent('#result'), /last ring fits 2023 best/); await p.fill('#claim', '2022'); await p.click('#go'); await p.waitForSelector('#result:not([hidden])'); assert.doesNotMatch(await p.textContent('#result h3'), /still growing/); await p.fill('#claim', '2023'); await p.click('#go'); await p.waitForFunction(() => !/still growing/.test(document.querySelector('#result h3').textContent));
 });
 test('a file that is not a photo is refused kindly', { skip }, async () => {
   const p = await open(); await p.locator('#file').setInputFiles({ name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('no') }); await p.waitForFunction(() => /couldn't be opened/.test(document.getElementById('hint').textContent));
@@ -56,4 +56,8 @@ test('the same photo cannot count twice in a load', { skip }, async () => {
 test('the three sample logs that read a year late do not call an honest year false', { skip }, async () => {
   const p = await open(), says = await p.evaluate(async () => { const T = Treestimony, at = { lat: -31.2, lon: -55.8 }, year = document.getElementById('claim'), go = async y => { year.value = y; await T.askMine(); return T.state.last.says; }; for (const i of [1, 2, 3]) { if (i > 1) [...document.querySelectorAll('#result button')].find(b => /Add a log/.test(b.textContent)).click(); await T.takePhoto(`cases/log-${i}.jpg`, at); await T.askMine(); } return [T.state.last.load, await go(2023), await go(2019)]; });
   assert.deepEqual([says[0], says[1] === 'against', says[2]], [3, false, 'against']);
+});
+test('an answer goes away when the place, the kind of tree or the year changes', { skip }, async () => {
+  const p = await open(), n = await p.evaluate(async () => { const T = Treestimony, $ = i => document.getElementById(i), out = [], go = async () => { await T.askMine(); return !$('result').hidden; }; await T.takePhoto('cases/hero.jpg', { lat: -31.2, lon: -55.8 }); out.push(await go()); $('kind').dispatchEvent(new Event('change')); out.push($('result').hidden); out.push(await go()); $('claim').value = 2018; $('claim').dispatchEvent(new Event('input')); out.push($('result').hidden); out.push(await go()); $('where').open = true; $('map').click(); out.push($('result').hidden); return out; });
+  assert.deepEqual(n, [true, true, true, true, true, true]);
 });

@@ -59,12 +59,14 @@ export function verdict(sc, p, claim, sure) {
   let after = 0, alive = null, tail = 0, best = 0;
   sc.forEach((s, i) => { if (s.year > claim) after += p[i]; if (p[i] > p[best]) best = i; });
   for (let i = sc.length - 1; i >= 0; i--) { tail += p[i]; if (tail >= sure) { alive = sc[i].year; break; } }
-  const says = after >= sure ? 'against' : 1 - after >= sure ? 'fits' : 'unsure';
+  /* one missed or extra ring could explain a gap of one year, so that is never called false */
+  const says = after >= sure && sc[best].year - claim > 1 ? 'against' : 1 - after >= sure ? 'fits' : 'unsure';
   return { says, after, alive, best: sc[best].year, chance: p[best] };
 }
 
 /* How clearly the reader saw the rings on average, from 0 to 1. Below CLEAR the photo is too rough
-   to trust. Set between clean discs (all above .79) and 24 rough saw logs, then tried on 14 more (all below .73). */
+   to trust. Set with 24 rough saw logs and the clean discs of six trees that are not in the photo
+   test. In that test it turned away 3 of 72 clean photos. */
 export const CLEAR = .75;
 export const readable = clear => clear.reduce((a, b) => a + b, 0) / clear.length >= CLEAR;
 
@@ -88,8 +90,7 @@ export function doubts(widths, clear, skip, score, heat) {
    MISREAD of its weight spread over all years, so one badly read log can't overrule the rest. */
 export const MISREAD = .1;
 /* Most reading mistakes are one ring too many or too few, and logs cut together can share the same
-   one. So a part of every chance moves to the year before and the year after. It also means a gap
-   of a single year is never enough to call papers false. */
+   one. So a part of every chance moves to the year before and the year after. */
 export const OFF = .06;
 export const offByOne = (sc, p) => { const at = new Map(sc.map((s, i) => [s.year, p[i]])), q = sc.map((s, i) => p[i] * (1 - 2 * OFF) + OFF * ((at.get(s.year - 1) || 0) + (at.get(s.year + 1) || 0))), t = q.reduce((a, b) => a + b, 0); return q.map(v => v / t); };
 export function together(logs) {

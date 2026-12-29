@@ -51,3 +51,6 @@ test('a rough photo with faint rings is refused', () => { assert.ok(readable([.9
 test('a gap of one year is never enough to call papers false', () => {
   const sc = [2021, 2022, 2023, 2024, 2025].map(year => ({ year })), late = { sc, p: [0, 0, .01, .99, 0] }, j = together([late, late, late, late]); assert.equal(verdict(j.sc, j.p, 2023).says, 'unsure'); assert.equal(verdict(j.sc, j.p, 2019).says, 'against');
 });
+test('a best match one year after the papers is not called false, even when the chance is split over two years', () => {
+  const sc = [2021, 2022, 2023, 2024, 2025].map(year => ({ year })); assert.equal(verdict(sc, [0, .02, .6, .38, 0], 2022).says, 'unsure'); assert.equal(verdict(sc, [0, .02, .6, .38, 0], 2021).says, 'against');
+});

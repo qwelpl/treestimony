@@ -8,7 +8,7 @@
   {
    "size": 5,
    "times": 2000,
-   "caught": 90
+   "caught": 88
   }
  ],
  "trimmed": [
@@ -33,7 +33,7 @@
    "size": 5,
    "times": 2000,
    "right": 1504,
-   "caught": 1995,
+   "caught": 1993,
    "accused": 0
   },
   {
@@ -58,7 +58,7 @@
    "times": 2000,
    "right": 1888,
    "caught": 2000,
-   "accused": 2
+   "accused": 1
   }
  ]
 }
