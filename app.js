@@ -167,7 +167,7 @@ async function askMine() {
     const id = pic.id, twin = pile.find(q => q.id === id && q.pic !== pic);
     if (twin) { hint('That photo is already in the load. Choose a different log.'); adding = true; return; }
     if (!pile.some(q => q.pic === pic)) { const t = el('canvas', { width: 160, height: 160 }), m = Math.min(pic.width, pic.height); t.getContext('2d').drawImage(pic, (pic.width - m) / 2, (pic.height - m) / 2, m, m, 0, 0, 160, 160); pile.push({ pic, id, thumb: t }); }
-    pile.find(q => q.pic === pic).rings = reading.rings;
+    Object.assign(pile.find(q => q.pic === pic), { rings: reading.rings, cx: reading.cx, cy: reading.cy });
     for (const q of pile) q.ans = q.rings.length ? askRings(widthsOf(q.rings), place, claim, { fromCentre: true, clear: q.rings.map(r => r.sure) }) : { none: 'few', rings: 0 };
     last = pile.find(q => q.pic === pic).ans; const good = pile.filter(q => !q.ans.none);
     if (good.length > 1) { const j = together(good.map(q => q.ans.mix)); last = { ...good[0].ans, ...(last.none ? {} : last), none: null, ...verdict(j.sc, j.p, claim, SURE), load: good.length }; }
@@ -185,6 +185,8 @@ function showResult(claim) {
     : a.none === 'few' ? `The app found ${n} rings. Away from forests it knows well, it needs at least 34. If this isn't the whole end of a log, try another photo.`
     : a.says === 'against' ? a.load ? `The papers say they were cut in ${claim}. Read together, the ${a.load} logs give a chance of ${pct(a.after)} that they were alive after that. Their last ring fits ${a.best} best.` : `The papers say it was cut in ${claim}. The rings give a chance of ${pct(a.after)} that it was alive after that. Its last ring fits ${a.best} best.`
     : a.says === 'fits' ? `The best match for the last ring is ${a.best}, and the papers say ${claim}. Outer rings can be stripped off, so this does not prove the papers are right.`
+    : a.best === claim ? `The best match is ${a.best}, the same year as the papers. One misread ring could change that, so the app says no more.`
+    : a.best === claim + 1 ? `The best match is ${a.best}, only one year after the papers. One misread ring could explain that, so the app won't call them false.`
     : `The best match is ${a.best}, but other years fit nearly as well. The app stays quiet when it is less than 95% sure. ${a.load ? 'One more' : 'Another'} log from the same load can settle it.`;
   const kids = [el('h3', { textContent: title }), el('p', { textContent: body })];
   const facts = a.none ? null : table([...(a.load ? [] : [['Rings found', String(n)]]), ['Best match for the last ring', String(a.best)], ['Compared with', a.refs.length === 1 ? first.name : `${a.refs.length} forests, nearest ${first.name}`]]);
@@ -207,13 +209,14 @@ async function sheet() {
   write('Treestimony evidence sheet', '30px Instrument,sans-serif', 50, '#55605a'); write($('result').querySelector('h3').textContent, '62px Young,serif', 72, a.says === 'against' ? '#b32a10' : '#17231d'); write($('result').querySelector('p').textContent, '29px Instrument,sans-serif', 42); y += 18;
   if (four) { /* every log of the load, with its own year and fingerprint */
     const n = Math.min(4, Math.max(2, Math.ceil(four.length / 2))), s = Math.min(500, (W - 150 - (n - 1) * 24) / n);
-    four.forEach((q, i) => { const x = 75 + i % n * (s + 24), m = Math.min(q.pic.width, q.pic.height), t = y + Math.floor(i / n) * (s + 96); c.drawImage(q.pic, (q.pic.width - m) / 2, (q.pic.height - m) / 2, m, m, x, t, s, s); c.font = '25px Instrument,sans-serif'; c.fillStyle = '#17231d'; c.fillText(q.ans.none ? 'Not read' : `${q.rings.length} rings, best year ${q.ans.best}`, x, t + s + 8); c.font = '17px Typed,monospace'; c.fillStyle = '#55605a'; c.fillText(q.id.slice(0, 32), x, t + s + 42); c.fillText(q.id.slice(32), x, t + s + 62); });
+    four.forEach((q, i) => { const x = 75 + i % n * (s + 24), m = Math.min(q.pic.width, q.pic.height), t = y + Math.floor(i / n) * (s + 96); c.drawImage(q.pic, (q.pic.width - m) / 2, (q.pic.height - m) / 2, m, m, x, t, s, s);
+      c.save(); c.beginPath(); c.rect(x, t, s, s); c.clip(); const k = s / m; drawRings(c, q.rings, x + (q.cx - (q.pic.width - m) / 2) * k, t + (q.cy - (q.pic.height - m) / 2) * k, k, q.ans.none ? 0 : q.ans.best, a.says === 'against' && !q.ans.none ? a.claim : null, 999, 1.2); c.restore(); c.font = '25px Instrument,sans-serif'; c.fillStyle = '#17231d'; c.fillText(q.ans.none ? 'Not read' : `${q.rings.length} rings, best year ${q.ans.best}`, x, t + s + 8); c.font = '17px Typed,monospace'; c.fillStyle = '#55605a'; c.fillText(q.id.slice(0, 32), x, t + s + 42); c.fillText(q.id.slice(32), x, t + s + 62); });
     y += Math.ceil(four.length / n) * (s + 96) + 14;
   } else { const k = Math.min((W - 150) / P.width, 860 / P.height); c.drawImage(P, 75, y, P.width * k, P.height * k); y += P.height * k + 34; }
   for (const tr of $('result').querySelectorAll('tr')) write(tr.cells[0].textContent + '   ' + tr.cells[1].textContent, '27px Instrument,sans-serif', 40);
   write(`Place entered. ${where.lat.toFixed(1)}, ${where.lon.toFixed(1)}. Checked on ${new Date().toLocaleDateString()}.`, '27px Instrument,sans-serif', 40);
   if (a.load) write(`${a.load} logs weighed as one. The codes are the SHA-256 of each photo file.`, '27px Instrument,sans-serif', 40);
-  if (a.says === 'against' && !four) write('Red rings grew after the year on the papers.', '27px Instrument,sans-serif', 40, '#b32a10'); y += 8;
+  if (a.says === 'against') write(four ? "Red rings grew after the year on the papers, by each log's own best year." : 'Red rings grew after the year on the papers.', '27px Instrument,sans-serif', 40, '#b32a10'); y += 8;
   write('A reason to look closer. It is not proof on its own, and a tree ring lab should confirm it.', '24px Instrument,sans-serif', 34, '#55605a'); if (!four) write(`SHA-256 of the photo file ${id}`, '17px Typed,monospace', 27, '#55605a'); const out = el('canvas', { width: W, height: Math.min(H, y + 50) }); out.getContext('2d').drawImage(cv, 0, 0); return out;
 }
 /* shown first, so it can be read before it is saved and still works where downloads are blocked */
