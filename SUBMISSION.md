@@ -16,11 +16,11 @@ Take a photo of the cut end of a log and type in the year on its papers. Treesti
 
 You can try it on the first screen. A real pine log comes with a made up permit that says 2019. Tap once and its rings light up year by year, then keep going in red until 2023. That log was really cut in 2024. It is one of the clearest logs in our test.
 
-Many logs are harder to read, so you can add more from the same load. Logs cut together share a last year. In our sample load the four logs say 2023, 2011, 2024 and 2024 on their own. Weighed together they say 2023, which is right.
+Many logs are harder to read, so you can add more from the same load. Logs cut together share a last year. In our sample load three of the four logs say 2024 on their own, a year too late. Weighed together they say 2023, which is right.
 
 You leave with an evidence sheet that has the photo, the red rings, the result and a fingerprint of the photo, ready to send to someone who can check the load.
 
-**Who it's for.** Anyone who checks timber on the road or at a sawmill. They clean the ends of four or five logs, photograph each one, and know in a minute if the load is worth stopping. The sheet goes to a tree ring lab.
+**Who it's for.** Anyone who checks timber on the road or at a sawmill. They clean the ends of four or five logs, photograph each one, and see if the load is worth stopping. The sheet goes to a tree ring lab.
 
 ## Why plants
 The plant is the witness. A dry year leaves a thin ring and a good year leaves a wide one, and trees in the same forest share the pattern. Every tree keeps a dated record of its own life that nobody can rewrite. INTERPOL and the UN Environment Programme estimated in 2012 that illegal logging makes up 15 to 30 percent of the global timber trade.
@@ -28,7 +28,7 @@ The plant is the witness. A dry year leaves a thin ring and a good year leaves a
 ## How we built it
 **Reading.** The app unrolls the photo around the centre of the log, so the rings turn into lines. A 1.3 MB neural network trained for this project marks the ring edges. Our own search joins them into closed rings that never cross, even around knots.
 
-**Dating.** We turned the International Tree-Ring Data Bank into a 1.4 MB file with the good and bad years of 6,409 forests. The app slides the log's pattern along the nearest ones and gives every year a chance.
+**Dating.** We turned the International Tree-Ring Data Bank into a 1.4 MB file with the good and bad years of 6,409 forests. The app slides the log's pattern along the nearest ones and gives every year a chance. That archive has no pines near the ones in our photos, so we also built three small records from 32 other pines there. All our photo results use those three.
 
 **Doubting.** It tries again with every ring taken away and every ring split in two, in case the photo fooled it. It speaks up only when it is still 95% sure.
 
@@ -52,7 +52,9 @@ It also changed the project. Graphify showed that the code that unrolls the phot
 | 4 logs | 95% | 1 of 2,000 |
 | 5 logs | 98% | 2 of 2,000 |
 
-Measured on 72 photos of 18 real pines cut in 2024. Every photo was read by a version of the reader that never trained on that tree. The first row is each photo on its own. The other rows are loads we drew 2,000 times from the 69 photos the app could read, one photo per tree, so they reuse the same 18 trees.
+Measured on 72 photos of 18 real pines cut in 2024. Every photo was read by a version of the reader that never trained on that tree. All of them were matched to three small records from 32 other pines nearby. The first row is each photo on its own. The other rows are loads we drew 2,000 times from the 69 photos the app could read, one photo per tree, so they reuse the same 18 trees.
+
+**Is it just guessing a recent year?** We ran two checks. With the rings of the same photos shuffled, five logs caught 5% instead of 98%. Then we took one to five outer rings off every log, as if the trees had been cut sooner. The answer moved back by exactly that many years in 75% to 95% of loads.
 
 We also asked alerce. 29 of 36 real alerce trees were shown to be alive after the 1976 ban, from 150 measured ring widths each. In 159 older cases, made by cutting the records back to a year before the ban, none were wrongly accused. With 80 rings it caught 14 of 38 and wrongly accused 1 of 210.
 
