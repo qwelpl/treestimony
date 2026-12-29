@@ -22,7 +22,8 @@ function askRings(widths, place, claim, o) {
   o = o || {};
   if (o.clear && o.clear.length && !readable(o.clear)) return { none: 'faint', refs: [], rings: widths.length };
   const x = detrend(widths).slice(o.fromCentre ? SKIP : 0);
-  const close = local.filter(f => km(place, f) < 120 && (!place.sp || place.sp.slice(0, 2) === 'PI')).map(f => ({ ...f, w: 1 }));
+  const close = local.filter(f => km(place, f) < 120 && place.sp && place.sp.slice(0, 2) === 'PI').map(f => ({ ...f, w: 1 }));
+  if (!place.sp && local.some(f => km(place, f) < 120)) return { none: 'kind', refs: [], rings: widths.length };
   const refs = close.length ? close : near(place, forests, { skip: o.skip });
   if (!refs.length) return { none: 'far', refs };
   if (x.length < (close.length ? 9 : 30)) return { none: 'few', refs, rings: widths.length };
@@ -72,7 +73,7 @@ async function askHero() {
   await new Promise(done => { const f = t => { if (me !== run) return; const s = step ? Math.min(n, (t - t0) / step) : n, y = heroAns.best - n + Math.max(1, Math.ceil(s)); paintHero(s); $('year').textContent = y; $('year').classList.toggle('over', y > 2019); if (s < n) requestAnimationFrame(f); else done(); }; requestAnimationFrame(f); });
   if (me !== run) return;
   $('stamp').hidden = false; $('stamp').classList.add('pop'); $('h').textContent = `Its last ring says ${heroAns.best}.`;
-  $('lead').textContent = `The red rings grew after the date on the permit. This tree was really cut in 2024.`;
+  $('lead').textContent = `The red rings grew after the date on the permit. The tree was really cut in 2024, before that year's ring was done.`;
   $('ask').hidden = true; $('again').hidden = $('next').hidden = false;
 }
 const heroReady = Promise.all([get('cases/hero.json', 'json'), img('cases/hero.webp'), ready]).then(([j, p]) => {
@@ -149,7 +150,7 @@ async function takePhoto(src, place) {
     pic = cv; pic.id = id; pic.data = c.getImageData(0, 0, cv.width, cv.height); spot = centre(pic.data); pic.name = src instanceof Blob ? src.name : place && place.name;
     if (place && !more) { where = place; $('where').open = false; $('kind').value = 'PI'; $('claim').value = 2019; showPlace(); }
     paintPhoto(); hint('Is the red mark on the centre of the rings? If not, tap the centre.'); if (more) await askMine();
-  } catch (e) { console.error(e); if (me === job) hint("That photo couldn't be opened. Try a JPG or PNG."); }
+  } catch (e) { console.error(e); if (me !== job) return; pic = spot = null; adding = more; paintPhoto(); hint("That photo couldn't be opened. Try a JPG or PNG."); }
 }
 const ownPhoto = f => { if (!f) return; if (where && where.name && !adding) { where = null; $('kind').value = ''; $('claim').value = ''; $('place').textContent = 'Where did it grow?'; $('where').open = true; paintMap(); } takePhoto(f); };
 $('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; ownPhoto(f); };
@@ -178,8 +179,9 @@ $('go').onclick = askMine; $('claim').oninput = () => { $('result').hidden = tru
 
 function showResult(claim) {
   const r = $('result'), a = last, n = reading.rings.length; r.hidden = false; r.className = 'result ' + (a.says || ''); const first = a.refs && a.refs[0];
-  const title = a.none === 'far' ? 'No measured forest is close enough' : a.none === 'faint' ? 'This photo is too rough to read' : a.none === 'few' ? 'Not enough rings to say' : a.says === 'against' ? `${a.load ? 'These trees were' : 'This tree was'} still growing after ${claim}` : a.says === 'fits' ? 'The rings agree with the papers' : "The rings don't settle it";
-  const body = a.none === 'far' ? 'There is no ring record within 600 km of that place. A few stumps from the same forest with known cutting dates would be needed.'
+  const title = a.none === 'kind' ? 'What kind of tree is it?' : a.none === 'far' ? 'No measured forest is close enough' : a.none === 'faint' ? 'This photo is too rough to read' : a.none === 'few' ? 'Not enough rings to say' : a.says === 'against' ? `${a.load ? 'These trees were' : 'This tree was'} still growing after ${claim}` : a.says === 'fits' ? 'The rings agree with the papers' : "The rings don't settle it";
+  const body = a.none === 'kind' ? 'The records near there are all pines. If this log is a pine, choose Pine under the map and ask again.'
+    : a.none === 'far' ? 'There is no ring record within 600 km of that place. A few stumps from the same forest with known cutting dates would be needed.'
     : a.none === 'faint' ? `The app marked ${n} rings, but most are too faint to trust, so it won't guess. A clean cut or a quick sanding makes them show.`
     : a.none === 'few' && n < 6 ? 'No clear rings found. Is this the cut end of a log?'
     : a.none === 'few' ? `The app found ${n} rings. Away from forests it knows well, it needs at least 34. If this isn't the whole end of a log, try another photo.`
@@ -191,10 +193,10 @@ function showResult(claim) {
   const kids = [el('h3', { textContent: title }), el('p', { textContent: body })];
   const facts = a.none ? null : table([...(a.load ? [] : [['Rings found', String(n)]]), ['Best match for the last ring', String(a.best)], ['Compared with', a.refs.length === 1 ? first.name : `${a.refs.length} forests, nearest ${first.name}`]]);
   if (a.load) kids.push(el('div', { className: 'pile' }, pile.map(q => el('figure', {}, [q.thumb, el('figcaption', { textContent: q.ans.none ? 'Not read' : q.ans.best })]))), el('p', { className: 'small', textContent: "Each log's own best match. Logs cut together share a last year, so the app weighs them as one." }));
-  if (where.name && !a.none && !a.load && a.best === 2024) kids.push(el('p', { className: 'small', textContent: 'This sample was really cut in 2024, so its last full ring grew in 2023. It reads a year late. That is why the app asks for more logs.' }));
+  if (where.name && !a.none && !a.load && a.best === 2024) kids.push(el('p', { className: 'small', textContent: "This sample was really cut in 2024, before that year's ring was done, so 2023 is right. It reads a year late. That is why the app asks for more logs." }));
   if (a.says === 'against') kids.push(el('p', { className: 'small', textContent: 'A reason to call a tree ring lab, not proof on its own.' }));
   if (facts) kids.push(el('details', {}, [el('summary', { textContent: 'More detail' }), facts, el('p', { className: 'small', textContent: a.load ? 'Weighing a load as one only works if the logs really were cut together.' : 'Outer wood can be stripped off, so a match does not prove the papers right.' })]));
-  const row = el('div', { className: 'row' }); if (a.none !== 'far') row.append(el('button', { className: 'big' + (a.says === 'against' ? ' plain' : ''), textContent: 'Add a log from the same load', onclick: addLog })); if (!a.none) row.append(el('button', { className: 'big' + (a.says === 'against' ? '' : ' plain'), textContent: 'See the evidence sheet', onclick: saveSheet }), el('a', { className: 'link', href: '#work', textContent: 'Check our working', style: 'display:flex;align-items:center' })); kids.push(row);
+  const row = el('div', { className: 'row' }); if (a.none !== 'far' && a.none !== 'kind') row.append(el('button', { className: 'big' + (a.says === 'against' ? ' plain' : ''), textContent: 'Add a log from the same load', onclick: addLog })); if (!a.none) row.append(el('button', { className: 'big' + (a.says === 'against' ? '' : ' plain'), textContent: 'See the evidence sheet', onclick: saveSheet }), el('a', { className: 'link', href: '#work', textContent: 'Check our working', style: 'display:flex;align-items:center' })); kids.push(row);
   r.replaceChildren(...kids); r.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' }); drawTrace();
 }
 function addLog() { adding = true; hint(`${pile.length} ${pile.length === 1 ? 'log' : 'logs'} read. Choose the next one, or tap a sample.`); $('stage').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); }
@@ -226,21 +228,27 @@ async function saveSheet() {
 }
 
 /* ---------- map ---------- */
-let land = null;
+let land = null, zoom = null; const ZOOM = 9, MAPHINT = $('mapHint').textContent;
 const KINDS = { PI: 'Pine', PC: 'Spruce', AB: 'Fir', LA: 'Larch', PS: 'Douglas fir', TS: 'Hemlock', JU: 'Juniper', TH: 'Cedar (Thuja)', CD: 'Cedar (Cedrus)', FI: 'Alerce', AU: 'Austrocedrus', NO: 'Southern beech', QU: 'Oak', FA: 'Beech', FR: 'Ash', TE: 'Teak', TA: 'Bald cypress or yew' };
 $('kind').append(...Object.entries(KINDS).map(([value, textContent]) => el('option', { value, textContent })));
 function paintMap() {
   const cv = $('map'), r = devicePixelRatio || 1, w = cv.clientWidth; if (!w) return; const h = Math.round(w * .5); cv.width = w * r; cv.height = h * r; cv.style.height = h + 'px'; const c = cv.getContext('2d'); c.scale(r, r);
-  const X = o => (o + 180) / 360 * w, Y = l => (84 - l) / 144 * h;
+  const z = zoom ? ZOOM : 1, X = o => zoom ? ((o - zoom.lon) / 360 * z + .5) * w : (o + 180) / 360 * w, Y = l => zoom ? ((zoom.lat - l) / 144 * z + .5) * h : (84 - l) / 144 * h, dot = zoom ? 4 : 1.7; $('mapBack').hidden = !zoom;
   if (land) { c.fillStyle = '#24604a'; c.beginPath(); for (const p of land) { p.forEach(([o, l], i) => c[i && Math.abs(o - p[i - 1][0]) < 180 ? 'lineTo' : 'moveTo'](X(o), Y(l))); } c.fill('evenodd'); }
-  const k = $('kind').value; if (forests) for (const f of forests.concat(local)) { const on = !k || f.sp.slice(0, 2) === k; c.fillStyle = on ? '#f1c987' : '#f1c98733'; c.fillRect(X(f.lon) - .8, Y(f.lat) - .8, 1.7, 1.7); }
+  const k = $('kind').value; if (forests) for (const f of forests.concat(local)) { const on = !k || f.sp.slice(0, 2) === k; c.fillStyle = on ? '#f1c987' : '#f1c98733'; c.fillRect(X(f.lon) - dot / 2, Y(f.lat) - dot / 2, dot, dot); }
   if (where) { c.strokeStyle = RED; c.fillStyle = RED; c.lineWidth = 2; c.beginPath(); c.arc(X(where.lon), Y(where.lat), 8, 0, 7); c.stroke(); c.beginPath(); c.arc(X(where.lon), Y(where.lat), 2.5, 0, 7); c.fill(); }
 }
 function showPlace() {
   paintMap(); if (!forests) return; const own = local.filter(f => km(where, f) < 120), all = own.concat(near({ ...where, sp: $('kind').value }, forests, { k: 9999 })), s = all.slice().sort((a, b) => (a.d || km(where, a)) - (b.d || km(where, b)))[0];
   $('place').textContent = all.length ? where.name ? 'It grew in Rivera, Uruguay' : own.length ? 'Near our Rivera pines' : `Nearest forest is ${s.name}` : 'No measured forest within 600 km';
 }
-$('map').onclick = e => { const r = $('map').getBoundingClientRect(); $('result').hidden = true; where = { lon: Math.round(((e.clientX - r.left) / r.width * 360 - 180) * 10) / 10, lat: Math.round((84 - (e.clientY - r.top) / r.height * 144) * 10) / 10 }; ready.then(showPlace); };
+/* the first tap zooms in, the second sets the place, so a finger can hit the right forest */
+$('map').onclick = e => {
+  const r = $('map').getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, one = v => Math.round(v * 10) / 10;
+  if (!zoom) { zoom = { lon: x * 360 - 180, lat: 84 - y * 144 }; $('mapHint').textContent = 'Now tap the place.'; paintMap(); return; }
+  $('result').hidden = true; where = { lon: one(zoom.lon + (x - .5) * 360 / ZOOM), lat: one(zoom.lat - (y - .5) * 144 / ZOOM) }; $('mapHint').textContent = 'Place set. Tap again to move it.'; ready.then(showPlace);
+};
+$('mapBack').onclick = () => { zoom = null; $('mapHint').textContent = MAPHINT; paintMap(); };
 $('where').ontoggle = paintMap;
 $('kind').onchange = () => { $('result').hidden = true; return where ? showPlace() : paintMap(); };
 get('ref/land.json', 'json').then(l => { land = l; paintMap(); }); ready.then(() => where ? showPlace() : paintMap());
