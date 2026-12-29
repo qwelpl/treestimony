@@ -26,13 +26,16 @@ cd web && python3 -m http.server 8000
 1. **Read.** The photo is unrolled around the centre of the log, so rings become lines. A small neural network (1.3 MB, trained for this project) marks where one ring ends and the next begins. `web/read.js` joins the marks into closed rings that never cross.
 2. **Compare.** Each ring width is compared with its neighbours, which leaves only good and bad years. `web/date.js` slides that pattern along the records of nearby forests, year by year.
 3. **Doubt.** The app tries the log again with each ring taken away and each ring split in two, in case the reader got one wrong. A result has to hold through that.
-4. **Weigh the load.** Logs cut together share a last year, so the app multiplies their chances. Part of every chance then moves to the year before and the year after, because logs cut together can share the same mistake of one ring. That means a gap of a single year is never enough to call papers false. In the sample load three of the four logs say 2024 on their own, and together they say 2023.
+4. **Weigh the load.** Logs cut together share a last year, so the app multiplies their chances. Part of every chance then moves to the year before and the year after, because logs cut together can share the same mistake of one ring. If the best match is only one year after the papers, the app stays quiet. In the sample load three of the four logs say 2024 on their own, and together they say 2023.
 5. **Answer.** The app only says papers are false when it is at least 95% sure. Otherwise it says it can't tell and asks for another log. If the rings in a photo are too faint, it refuses to guess.
 
 Stripping off bark and outer wood removes the newest rings. That makes a tree look older, never younger, so a ring that grew after the date on the papers still counts.
 
 ## Is it guessing a recent year?
-`sim/control.mjs` checks. With the rings of the test photos shuffled, five logs caught 5% of false dates instead of 98%. With one to five outer rings taken off every log, as if the trees had been cut sooner, the answer moved back by exactly that many years in 75% to 95% of loads, and at most 2 of 2,000 honest dates were called false.
+`sim/control.mjs` checks. With the rings of the test photos shuffled, five logs caught 4% of false dates instead of 98%. With one to five outer rings taken off every log, as if the trees had been cut sooner, the answer moved back by exactly that many years in 75% to 95% of loads, and at most 1 of 2,000 honest dates were called false.
+
+## Were the settings picked to suit the test?
+The six pines whose names start with T0 helped tune the app and are left out of the photo test. Two rules in `web/date.js` came later, after we had seen the results. One moves part of every chance to the years next to it, and the other stays quiet over a gap of one year. Before them, 2 of 2,000 honest five log loads were called false. With them it is none, so that number still needs a fresh set of logs to confirm it.
 
 ## How we use Graphify
 A tool that calls papers false has to show its working. `npm run graph` runs [Graphify](https://github.com/Graphify-Labs/graphify) on this repository, then `graph/build.js` follows every claim the page makes along Graphify's call links, from the function that shows it to the function that works it out, and adds the tests that cover it. The page draws that path on the map of the whole project. If a claim loses its path or its test, the build stops, so the page can't point at code that isn't there. Tapping a piece of code on the map does the reverse and lists the claims that rest on it.
@@ -60,7 +63,7 @@ Run them again with `node sim/measure.js`, `node sim/photos.mjs` and `node sim/l
 ## What it can't do
 - Read rough saw cuts. We set the limit with 24 Finnish saw logs, and it refused all 14 new ones.
 - Date a tree with no measured forest nearby, which rules out most of the tropics.
-- Always settle it from one log, or over a gap of one year.
+- Always settle it from one log, or call papers false over a gap of one year.
 - Prove papers right. Outer wood can be stripped off.
 - Vouch for photos of alerce yet. The photo test was clean pine discs from one district in Uruguay.
 

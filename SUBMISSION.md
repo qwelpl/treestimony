@@ -32,7 +32,7 @@ The plant is the witness. A dry year leaves a thin ring and a good year leaves a
 
 **Dating.** We turned the International Tree-Ring Data Bank into a 1.4 MB file with the good and bad years of 6,409 forests. The app slides the log's pattern along the nearest ones and gives every year a chance. That archive has no pines near the ones in our photos, so we also built three small records from 32 other pines there. All our photo results use those three.
 
-**Doubting.** It tries again with every ring taken away and every ring split in two, in case the photo fooled it. It speaks up only when it is still 95% sure. A gap of one year is never enough, because one missed ring could explain it.
+**Doubting.** It tries again with every ring taken away and every ring split in two, in case the photo fooled it. It speaks up only when it is still 95% sure. If the best match is only one year after the papers it stays quiet, because one missed ring could explain that.
 
 It all runs in the browser. Photos never leave the device.
 
@@ -56,7 +56,7 @@ It also changed the project. Graphify showed that the code that unrolls the phot
 
 Measured on 72 photos of 18 real pines cut in 2024. Every photo was read by a version of the reader that never trained on that tree. All of them were matched to three small records from 32 other pines nearby. The first row is each photo on its own. The other rows are loads we drew 2,000 times from the 69 photos the app could read, one photo per tree, so they reuse the same 18 trees. The honest date is the year the trees really stopped growing.
 
-**Is it just guessing a recent year?** We ran two checks. With the rings of the same photos shuffled, five logs caught 5% instead of 98%. Then we took one to five outer rings off every log, as if the trees had been cut sooner. The answer moved back by exactly that many years in 75% to 95% of loads.
+**Is it just guessing a recent year?** We ran two checks. With the rings of the same photos shuffled, five logs caught 4% instead of 98%. Then we took one to five outer rings off every log, as if the trees had been cut sooner. The answer moved back by exactly that many years in 75% to 95% of loads.
 
 We also asked alerce. 29 of 36 real alerce records were shown to run past 1976, from 150 measured ring widths each. 34 of them grew in Argentina and 2 in Chile, all checked against the date of Chile's ban. In 159 older cases, made by cutting the records back to a year before 1976, none were wrongly accused. With 80 rings it caught 14 of 38 and wrongly accused 1 of 210.
 
@@ -69,7 +69,7 @@ Even after we fixed that, a single photo was often a year off. Asking for the wh
 - One log often isn't enough. A single photo gave the exact year in 35 of 72 tries.
 - It needs a clean or sanded cut. We used 24 photos of rough saw logs from Finland to set the limit, and then it refused all 14 new ones.
 - It needs measured forests nearby. Few records come from the tropics.
-- The photo test used cleaned pine discs from one district in Uruguay, and we drew the loads from them ourselves. It has not been tried on a truck or on alerce photos.
+- The photo test used cleaned pine discs from one district in Uruguay, and we drew the loads from them ourselves. It has not been tried on a truck or on alerce photos. We added the one year rule after seeing 2 of 2,000 honest five log loads called false, so the zeros above need a fresh set of logs to confirm them.
 - The alerce test used ring widths measured by scientists, not photos.
 - Rings that agree with the papers don't prove them right, because outer wood can be stripped off. A result is a reason to call a tree ring lab, not proof on its own.
 
