@@ -14,7 +14,7 @@ Trees keep their own record. A dry year leaves a thin ring and a good year leave
 | 4 logs | 95% | 0 of 2,000 |
 | 5 logs | 98% | 0 of 2,000 |
 
-The size of the lie matters. Five logs caught 75% of dates two years too early, 94% at three years and 99% at six. It almost never calls a lie of one year.
+The size of the lie matters. Five logs caught 75% of dates two years too early, 94% at three years and 99% at six. It almost never calls a lie of one year. Five logs gave the exact last year in 79% of loads, so the app is better at saying papers are wrong than at naming the year.
 
 Measured on 72 photos of 18 real pines cut in 2024. Every photo was read by a version of the reader that never trained on that tree. All of them were matched to three small records from 32 other pines nearby. The first row is each photo on its own. The other rows are loads we drew 2,000 times from the 69 photos the app could read, one photo per tree, so they reuse the same 18 trees. The honest date is the year the trees really stopped growing.
 
@@ -28,7 +28,7 @@ cd web && python3 -m http.server 8000
 1. **Read.** The photo is unrolled around the centre of the log, so rings become lines. A small neural network (1.3 MB, trained for this project) marks where one ring ends and the next begins. `web/read.js` joins the marks into closed rings that never cross.
 2. **Compare.** Each ring width is compared with its neighbours, which leaves only good and bad years. `web/date.js` slides that pattern along the records of nearby forests, year by year.
 3. **Doubt.** The app tries the log again with each ring taken away and each ring split in two, in case the reader got one wrong. A result has to hold through that.
-4. **Weigh the load.** Logs cut together share a last year, so the app multiplies their chances. Part of every chance then moves to the year before and the year after, because logs cut together can share the same mistake of one ring. If the best match is only one year after the papers, the app stays quiet. In the sample load three of the four logs say 2024 on their own, and together they say 2023.
+4. **Weigh the load.** Logs cut together share a last year, so the app multiplies their chances. Part of every chance then moves to the year before and the year after, because logs cut together can share the same mistake of one ring. If the best match is only one year after the papers, the app stays quiet. In the sample load the four logs say 2023, 2018, 2024 and 2023 on their own, and together they say 2023.
 5. **Answer.** The app only says papers are false when it is at least 95% sure. Otherwise it says it can't tell and asks for another log. If the rings in a photo are too faint, it refuses to guess.
 
 Stripping off bark and outer wood removes the newest rings. That makes a tree look older, never younger, so a ring that grew after the date on the papers still counts.
@@ -60,7 +60,14 @@ The data source named at the end of each path is written by hand in `graph/data.
 | 80 | 75% | 51% | 2 of 1,200 |
 | 120 | 84% | 67% | 3 of 1,200 |
 
-Run them again with `node sim/measure.js`, `node sim/photos.mjs` and `node sim/loads.mjs sim/photos.json`.
+Run them again. The first two work from this repository alone. The photo test needs the UruDendro4 photos from Zenodo record 15653340, `playwright-core` and Chrome.
+```
+node sim/measure.js
+node sim/loads.mjs sim/photos.json
+python sim/photos.py UruDendro4.zip photos
+node sim/photos.mjs http://127.0.0.1:8000/ photos
+node sim/control.mjs http://127.0.0.1:8000/
+```
 
 ## What it can't do
 - Read rough saw cuts. We set the limit with 24 Finnish saw logs, and it refused all 14 new ones.

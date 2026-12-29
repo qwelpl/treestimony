@@ -18,7 +18,7 @@ Take a photo of the cut end of a log and type in the year on its papers. Treesti
 
 You can try it on the first screen. A real pine log comes with a made up permit that says 2019. Tap once and its rings light up year by year, then keep going in red until 2023. That log was really cut in 2024, before that year's ring was done, so 2023 is right. It is one of the clearest logs in our test. The reader in the app never trained on any of the four sample trees.
 
-Many logs are harder to read, so you can add more from the same load. Logs cut together share a last year. In our sample load three of the four logs say 2024 on their own, one ring too many. Weighed together they say 2023, which is right.
+Many logs are harder to read, so you can add more from the same load. Logs cut together share a last year. In our sample load the four logs say 2023, 2018, 2024 and 2023 on their own. Weighed together they say 2023, which is right.
 
 You leave with an evidence sheet that has the photo, the red rings, the result and a fingerprint of the photo, ready to send to someone who can check the load.
 
@@ -54,7 +54,7 @@ It also changed the project. Graphify showed that the code that unrolls the phot
 | 4 logs | 95% | 0 of 2,000 |
 | 5 logs | 98% | 0 of 2,000 |
 
-The size of the lie matters. Five logs caught 75% of dates two years too early, 94% at three years and 99% at six. It almost never calls a lie of one year.
+The size of the lie matters. Five logs caught 75% of dates two years too early, 94% at three years and 99% at six. It almost never calls a lie of one year. Five logs gave the exact last year in 79% of loads, so the app is better at saying papers are wrong than at naming the year.
 
 Measured on 72 photos of 18 real pines cut in 2024. Every photo was read by a version of the reader that never trained on that tree. All of them were matched to three small records from 32 other pines nearby. The first row is each photo on its own. The other rows are loads we drew 2,000 times from the 69 photos the app could read, one photo per tree, so they reuse the same 18 trees. The honest date is the year the trees really stopped growing.
 
