@@ -1,12 +1,12 @@
 /* Loads of logs cut together. Draws trees from the photo test, one photo of each, and asks for
    the shared last year. Every tree in the test was cut in 2024, so the true answer is 2023. */
 import { together, verdict } from '../web/date.js';
-export function loads(list, size, times = 2000) {
+export function loads(list, size, times = 2000, last = 2023) {
   let seed = 7; const rnd = n => (seed = seed * 48271 % 2147483647) % n, trees = {}; for (const o of list) if (o.mix) (trees[o.id.replace(/_[^_]*$/, '')] ||= []).push(o);
   const names = Object.keys(trees), r = { size, times, right: 0, caught: 0, accused: 0 };
   for (let t = 0; t < times; t++) {
     const left = names.slice(), logs = Array.from({ length: size }, () => { const q = trees[left.splice(rnd(left.length), 1)[0]], o = q[rnd(q.length)]; return { sc: o.mix.p.map((_, i) => ({ year: o.mix.y0 + i })), p: o.mix.p }; });
-    const j = together(logs), v = verdict(j.sc, j.p, 2019), h = verdict(j.sc, j.p, 2023); r.right += v.best === 2023; r.caught += v.says === 'against'; r.accused += h.says === 'against';
+    const j = together(logs), v = verdict(j.sc, j.p, last - 4), h = verdict(j.sc, j.p, last); r.right += v.best === last; r.caught += v.says === 'against'; r.accused += h.says === 'against';
   }
   return r;
 }

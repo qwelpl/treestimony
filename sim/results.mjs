@@ -1,14 +1,15 @@
 /* Puts the measured numbers on the page. */
 import fs from 'node:fs';
-const rd = f => JSON.parse(fs.readFileSync(new URL(f, import.meta.url))), d = rd('dating.json'), p = rd('photos.json'), l5 = rd('loads.json').find(l => l.size === 5), a = d.alerce[150], w = d[120];
+const rd = f => JSON.parse(fs.readFileSync(new URL(f, import.meta.url))), d = rd('dating.json'), k = rd('control.json'), sh = k.shuffled.find(q => q.size === 5), p = rd('photos.json'), l5 = rd('loads.json').find(l => l.size === 5), a = d.alerce[150], w = d[120];
 fs.writeFileSync(new URL('../web/results.json', import.meta.url), JSON.stringify({
   nums: [
     [Math.round(l5.caught / l5.times * 100) + '%', ` of false dates caught from five clean pine logs`],
     [`${l5.accused} in ${l5.times.toLocaleString('en')}`, ' honest test loads called false'],
     [`${a.caught} of ${a.alive}`, ' alerces shown to be alive after the ban']],
   tests: [
-    `Photos. ${p.photos} photos of ${p.trees} real pines, each read by a version of the reader that never trained on that tree. We drew the loads from them, 2,000 times per size. The false dates were four years too early. ${p.list.filter(q => !q.mix).length} photos were too hard to read and were left out of the loads.`,
+    `Photos. ${p.photos} photos of ${p.trees} real pines, each read by a version of the reader that never trained on that tree, then matched to three records we built from 32 other pines nearby. We drew the loads from them, 2,000 times per size. The false dates were four years too early. ${p.list.filter(q => !q.mix).length} photos were too hard to read and were left out of the loads.`,
     `One log alone caught ${Math.round(p.caught / p.photos * 100)}% and gave the exact year in ${p.right} of ${p.photos} tries.`,
+    `Is it guessing? With the rings of the same photos shuffled, five logs caught ${Math.round(sh.caught / sh.times * 100)}%. With one to five outer rings taken off, its answer moved back by the same number of years in ${Math.floor(Math.min(...k.trimmed.slice(1).map(q => q.right / q.times)) * 100)}% to ${Math.round(Math.max(...k.trimmed.slice(1).map(q => q.right / q.times)) * 100)}% of loads.`,
     `Alerce. Ring widths measured by scientists, 150 rings each. In ${a.dead} older cases, made by cutting their records back, ${a.accused === 0 ? 'none was' : a.accused + ' were'} wrongly accused.`,
     `The world. With 120 rings and 1,200 checks, ${w.accused} honest dates were called false and ${Math.round(w.caught / w.lies * 100)}% of dates ten years too early were caught.`],
   limits: [

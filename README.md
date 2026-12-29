@@ -14,7 +14,7 @@ Trees keep their own record. A dry year leaves a thin ring and a good year leave
 | 4 logs | 95% | 1 of 2,000 |
 | 5 logs | 98% | 2 of 2,000 |
 
-Measured on 72 photos of 18 real pines cut in 2024. Every photo was read by a version of the reader that never trained on that tree. The first row is each photo on its own. The other rows are loads we drew 2,000 times from the 69 photos the app could read, one photo per tree, so they reuse the same 18 trees.
+Measured on 72 photos of 18 real pines cut in 2024. Every photo was read by a version of the reader that never trained on that tree. All of them were matched to three small records from 32 other pines nearby. The first row is each photo on its own. The other rows are loads we drew 2,000 times from the 69 photos the app could read, one photo per tree, so they reuse the same 18 trees.
 
 ## Try it
 Serve the `web` folder and open it. Nothing needs installing and photos never leave the device.
@@ -30,6 +30,9 @@ cd web && python3 -m http.server 8000
 5. **Answer.** The app only says papers are false when it is at least 95% sure. Otherwise it says it can't tell and asks for another log. If the rings in a photo are too faint, it refuses to guess.
 
 Stripping off bark and outer wood removes the newest rings. That makes a tree look older, never younger, so a ring that grew after the date on the papers still counts.
+
+## Is it guessing a recent year?
+`sim/control.mjs` checks. With the rings of the test photos shuffled, five logs caught 5% of false dates instead of 98%. With one to five outer rings taken off every log, as if the trees had been cut sooner, the answer moved back by exactly that many years in 75% to 95% of loads, and at most 38 of 2,000 honest dates were called false.
 
 ## How we use Graphify
 A tool that calls papers false has to show its working. `npm run graph` runs [Graphify](https://github.com/Graphify-Labs/graphify) on this repository, then `graph/build.js` follows every claim the page makes along Graphify's call links, from the function that shows it to the function that works it out, and adds the tests that cover it. The page draws that path on the map of the whole project. If a claim loses its path or its test, the build stops, so the page can't point at code that isn't there. Tapping a piece of code on the map does the reverse and lists the claims that rest on it.

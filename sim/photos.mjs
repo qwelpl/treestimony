@@ -14,10 +14,10 @@ for (const group of folds ? (process.env.GROUPS_ || 'T2,T4,T6').split(',') : [''
   const p = await page(group);
   while (next < todo.length) {
     const i = todo[next++], q = list[i], u = 'data:image/jpeg;base64,' + fs.readFileSync(`${dir}/${q.id}.jpg`).toString('base64');
-    const r = await p.evaluate(async u => { const T = Treestimony; await T.ready; await T.takePhoto(u, { lat: -31.2, lon: -55.8 }); const spot = T.state.spot; const ask = async y => { document.getElementById('claim').value = y; await T.askMine(); const a = T.state.last; return a.none ? null : { says: a.says, best: a.best, chance: a.chance, alive: a.alive, mix: { y0: a.mix.sc[0].year, p: a.mix.p.map(v => +v.toFixed(5)) } }; }; const lie = await ask(2019), honest = await ask(2023); return { spot, rings: T.state.reading.rings.map(g => g.mean), lie, honest }; }, u);
+    const r = await p.evaluate(async u => { const T = Treestimony; await T.ready; await T.takePhoto(u, { lat: -31.2, lon: -55.8 }); const spot = T.state.spot; const ask = async y => { document.getElementById('claim').value = y; await T.askMine(); const a = T.state.last; return a.none ? null : { says: a.says, best: a.best, chance: a.chance, alive: a.alive, mix: { y0: a.mix.sc[0].year, p: a.mix.p.map(v => +v.toFixed(5)) } }; }; const lie = await ask(2019), honest = await ask(2023); return { spot, rings: T.state.reading.rings.map(g => g.mean), clear: T.state.reading.rings.map(g => +g.sure.toFixed(3)), lie, honest }; }, u);
     const off = Math.hypot(r.spot[0] - q.cx, r.spot[1] - q.cy) / q.truth.at(-1), used = new Set(); let found = 0;
     for (const t of q.truth) { let k = -1, d = q.truth.at(-1) * .012; r.rings.forEach((g, j) => { if (!used.has(j) && Math.abs(g - t) < d) { d = Math.abs(g - t); k = j; } }); if (k >= 0) { used.add(k); found++; } }
-    const o = { id: q.id, rings: r.rings.length, traced: q.truth.length, found, extra: r.rings.length - found, centreOff: +off.toFixed(3) };
+    const o = { id: q.id, rings: r.rings.length, traced: q.truth.length, found, extra: r.rings.length - found, centreOff: +off.toFixed(3), sizes: r.rings.map(v => +v.toFixed(2)), clear: r.clear };
     if (r.lie) Object.assign(o, { best: r.lie.best, chance: +r.lie.chance.toFixed(3), alive: r.lie.alive, mix: r.lie.mix, caught: r.lie.says === 'against', accused: r.honest.says === 'against' });
     out[i] = o;
   }
