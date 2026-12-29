@@ -169,8 +169,8 @@ function showResult(claim) {
     : a.none === 'faint' ? `The app marked ${n} rings, but most are too faint to trust, so it won't guess. A clean cut or a quick sanding makes them show.`
     : a.none === 'few' && n < 6 ? 'No clear rings found. Is this the cut end of a log?'
     : a.none === 'few' ? `The app found ${n} rings. Away from forests it knows well, it needs at least 34 rings. If this isn't the whole end of a log, try another photo.`
-    : a.says === 'against' ? a.load ? `The papers say they were cut in ${claim}. Read together, the ${a.load} logs give a chance of ${pct(a.after)} that they were alive after that. Their last ring fits ${a.best} best.` : `The papers say it was cut in ${claim}. The rings give a chance of ${pct(a.after)} that it was alive after that. Its last ring fits ${a.best} best.`
-    : a.says === 'fits' ? `The best match for the last ring is ${a.best}, and the papers say ${claim}. Outer rings can be stripped off, so this does not prove the papers are right.`
+    : a.says === 'against' ? a.load ? `The papers say they were cut in ${claim}. Read together, the ${a.load} logs make the app more than 95% sure they were alive after that. Their last ring fits ${a.best} best.` : `The papers say it was cut in ${claim}. The app is more than 95% sure it was alive after that. Its last ring fits ${a.best} best.`
+    : a.says === 'fits' ? `The best match for the last ring is ${a.best}, and the papers say ${claim}. If the bark is gone, newer rings may be gone too, so this does not prove the papers are right.`
     : a.best === claim ? `The best match is ${a.best}, the same year as the papers. One misread ring could change that, so the app says no more.`
     : a.best === claim + 1 ? `The best match is ${a.best}, only one year after the papers. One misread ring could explain that, so the app won't call them false.`
     : `The best match is ${a.best}, but other years fit nearly as well. The app stays quiet when it is less than 95% sure. ${a.load ? 'One more' : 'Another'} log from the same load can settle it.`;
@@ -184,7 +184,6 @@ function showResult(claim) {
   r.replaceChildren(...kids); r.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' }); drawTrace();
 }
 function addLog() { adding = true; hint(`${pile.length} ${pile.length === 1 ? 'log' : 'logs'} read. Choose the next one, or tap a sample.`); $('stage').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); }
-const pct = v => v > .999 ? 'more than 99.9%' : v > .99 ? 'more than 99%' : Math.round(v * 100) + '%';
 const table = rows => el('table', {}, el('tbody', {}, rows.map(q => el('tr', {}, q.map(t => el('td', { textContent: t }))))));
 
 /* the first part of a file's fingerprint, so a lab can check it has the same one */
@@ -197,16 +196,16 @@ async function sheet() {
   write('Treestimony evidence sheet', '30px Instrument,sans-serif', 50, '#55605a'); write($('result').querySelector('h3').textContent, '62px Young,serif', 72, a.says === 'against' ? '#b32a10' : '#17231d'); write($('result').querySelector('p').textContent, '29px Instrument,sans-serif', 42); y += 18;
   if (four) { /* every log of the load, with its own year and fingerprint */
     const n = Math.min(4, Math.max(2, Math.ceil(four.length / 2))), s = Math.min(500, (W - 150 - (n - 1) * 24) / n);
-    four.forEach((q, i) => { const x = 75 + i % n * (s + 24), m = Math.min(q.pic.width, q.pic.height), t = y + Math.floor(i / n) * (s + 96); c.drawImage(q.pic, (q.pic.width - m) / 2, (q.pic.height - m) / 2, m, m, x, t, s, s);
-      c.save(); c.beginPath(); c.rect(x, t, s, s); c.clip(); const k = s / m; drawRings(c, q.rings, x + (q.cx - (q.pic.width - m) / 2) * k, t + (q.cy - (q.pic.height - m) / 2) * k, k, q.ans.none ? 0 : q.ans.best, a.says === 'against' && !q.ans.none ? a.claim : null, 999, 1.2); c.restore(); c.font = '25px Instrument,sans-serif'; c.fillStyle = '#17231d'; c.fillText(q.ans.none ? 'Not read' : `${q.rings.length} rings, best year ${q.ans.best}`, x, t + s + 8); c.font = '17px Typed,monospace'; c.fillStyle = '#55605a'; c.fillText(q.id.slice(0, 32), x, t + s + 42); c.fillText(q.id.slice(32), x, t + s + 62); });
-    y += Math.ceil(four.length / n) * (s + 96) + 14;
-  } else { const k = Math.min((W - 150) / P.width, 860 / P.height); c.drawImage(P, 75, y, P.width * k, P.height * k); y += P.height * k + 34; }
+    four.forEach((q, i) => { const x = 75 + i % n * (s + 24), m = Math.min(q.pic.width, q.pic.height), t = y + Math.floor(i / n) * (s + 108); c.drawImage(q.pic, (q.pic.width - m) / 2, (q.pic.height - m) / 2, m, m, x, t, s, s);
+      c.save(); c.beginPath(); c.rect(x, t, s, s); c.clip(); const k = s / m; drawRings(c, q.rings, x + (q.cx - (q.pic.width - m) / 2) * k, t + (q.cy - (q.pic.height - m) / 2) * k, k, q.ans.none ? 0 : q.ans.best, a.says === 'against' && !q.ans.none ? a.claim : null, 999, 1.2); c.restore(); c.font = '25px Instrument,sans-serif'; c.fillStyle = '#17231d'; c.fillText(q.ans.none ? 'Not read' : `${q.rings.length} rings, best year ${q.ans.best}`, x, t + s + 8); c.font = '22px Typed,monospace'; c.fillStyle = '#3d4842'; c.fillText(q.id.slice(0, 32), x, t + s + 44); c.fillText(q.id.slice(32), x, t + s + 70); });
+    y += Math.ceil(four.length / n) * (s + 108) + 14;
+  } else { const k = Math.min((W - 150) / P.width, 840 / P.height); c.drawImage(P, 75, y, P.width * k, P.height * k); y += P.height * k + 34; }
   for (const tr of $('result').querySelectorAll('tr')) write(tr.cells[0].textContent + '   ' + tr.cells[1].textContent, '27px Instrument,sans-serif', 40);
   write(`Place entered. ${where.lat.toFixed(1)}, ${where.lon.toFixed(1)}. Checked on ${new Date().toISOString().slice(0, 16).replace('T', ' at ')} UTC.`, '27px Instrument,sans-serif', 40);
   if (a.load) write(`${a.load} logs weighed as one. The codes are the SHA-256 of each photo file.`, '27px Instrument,sans-serif', 40);
   if (a.says === 'against') write(four ? "Red rings grew after the year on the papers, by each log's own best year." : 'Red rings grew after the year on the papers.', '27px Instrument,sans-serif', 40, '#b32a10'); y += 8;
-  write('A reason to look closer. It is not proof on its own, and a tree ring lab should confirm it. If the bark is gone, the newest rings may be missing.', '24px Instrument,sans-serif', 34, '#55605a'); write('A photo code shows the file was not changed later, not when or where it was taken.', '24px Instrument,sans-serif', 38, '#55605a');
-  write(`To repeat this check, use ring reader ${await print(MODEL)}, forest records ${await print('ref/forests.bin')} and Rivera records ${await print('ref/local.json')}.${a.refs.some(f => !f.name.endsWith('Rivera') && a.close) ? ' It also used ring widths added on this device, so send that file too.' : ''}`, '17px Typed,monospace', 27, '#55605a'); if (!four) write(`SHA-256 of the photo file ${id}`, '17px Typed,monospace', 27, '#55605a'); const out = el('canvas', { width: W, height: Math.min(H, y + 50) }); out.getContext('2d').drawImage(cv, 0, 0); return out;
+  write('A reason to look closer. It is not proof on its own, and a tree ring lab should confirm it. If the bark is gone, the newest rings may be missing.', '28px Instrument,sans-serif', 39, '#3d4842'); write('A photo code shows the file was not changed later, not when or where it was taken.', '28px Instrument,sans-serif', 44, '#3d4842');
+  write(`To repeat this check, use ring reader ${await print(MODEL)}, forest records ${await print('ref/forests.bin')} and Rivera records ${await print('ref/local.json')}.${a.refs.some(f => !f.name.endsWith('Rivera') && a.close) ? ' It also used ring widths added on this device, so send that file too.' : ''}`, '22px Typed,monospace', 32, '#3d4842'); if (!four) write(`SHA-256 of the photo file ${id}`, '22px Typed,monospace', 32, '#3d4842'); const out = el('canvas', { width: W, height: Math.min(H, y + 50) }); out.getContext('2d').drawImage(cv, 0, 0); return out;
 }
 /* shown first, so it can be read before it is saved and still works where downloads are blocked */
 async function saveSheet() {
