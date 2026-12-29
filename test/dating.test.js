@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { detrend, agree, scores, chances, verdict, near, km, together, doubts, readable } from '../web/date.js';
+import { askRings, use } from '../web/ask.js';
 
 const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(9);
 const years = Array.from({ length: 160 }, () => Math.exp(.5 * (rnd() - .5))), grow = (from, n) => years.slice(from - 1860, from - 1860 + n).map((v, i) => v * (3 - i * .01) * Math.exp(.15 * (rnd() - .5)));
@@ -53,4 +54,10 @@ test('a gap of one year is never enough to call papers false', () => {
 });
 test('a best match one year after the papers is not called false, even when the chance is split over two years', () => {
   const sc = [2021, 2022, 2023, 2024, 2025].map(year => ({ year })); assert.equal(verdict(sc, [0, .02, .6, .38, 0], 2022).says, 'unsure'); assert.equal(verdict(sc, [0, .02, .6, .38, 0], 2021).says, 'against');
+});
+
+test('the whole way from ring widths to an answer, and why it stays quiet', () => {
+  const rd = f => JSON.parse(fs.readFileSync(new URL('../web/' + f, import.meta.url))), hero = rd('cases/hero.json').rings, w = hero.map((r, i) => r.mean - (i ? hero[i - 1].mean : 0)), o = { fromCentre: true, clear: hero.map(r => r.sure ?? 1) }, at = { lat: -31.2, lon: -55.8, sp: 'PITA' };
+  use([], rd('ref/local.json')); const a = askRings(w, at, 2019, o); assert.equal(a.says, 'against'); assert.equal(a.best, 2023); assert.notEqual(askRings(w, at, 2023, o).says, 'against');
+  assert.equal(askRings(w, { ...at, sp: '' }, 2019, o).none, 'kind'); assert.equal(askRings(w, { lat: 0, lon: 0, sp: 'PITA' }, 2019, o).none, 'far'); assert.equal(askRings(w, at, 2019, { ...o, clear: w.map(() => .5) }).none, 'faint');
 });
