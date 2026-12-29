@@ -90,7 +90,7 @@ In Uruguay, Argentina and Chile the growing season runs over new year. Tree ring
 - Alerce facts from the Royal Botanic Garden Edinburgh's Threatened Conifers site.
 - Map outline from Natural Earth. Fonts are Young Serif, Instrument Sans and Courier Prime (SIL Open Font License). ONNX Runtime Web runs the network (MIT).
 - The code is under the MIT licence. Photos and data keep the licences named here.
-- Built with help from Claude, which wrote much of the code, tests and page.
+- I used Claude Code to help write the code, mainly the user interface and parts of the backend. The core idea, the approach, and the design decisions were mine.
 
 ## Run the tests
 ```

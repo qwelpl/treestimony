@@ -110,4 +110,4 @@ First, close-ups. A photo about 7 cm wide would be sharp enough for alerce. We a
 JavaScript, Python, PyTorch, ONNX Runtime Web, Graphify, OpenCV, HTML canvas
 
 ## Credits
-Photos by the UruDendro project, Finnish saw logs by Holmström and Raatevaara, and spruce cores by Poláček and others, all CC BY 4.0. Ring widths from the International Tree-Ring Data Bank, NOAA, and from open datasets of Belgian and Finnish trees, and the scientists who shared them. Built with help from Claude, which wrote much of the code and helped with this text.
+Photos by the UruDendro project, Finnish saw logs by Holmström and Raatevaara, and spruce cores by Poláček and others, all CC BY 4.0. Ring widths from the International Tree-Ring Data Bank, NOAA, and from open datasets of Belgian and Finnish trees, and the scientists who shared them. I used Claude Code to help write the code, mainly the user interface and parts of the backend. The core idea, the approach, and the design decisions were mine.
