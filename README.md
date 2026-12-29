@@ -8,13 +8,13 @@ Trees keep their own record. A dry year leaves a thin ring and a good year leave
 
 | Photos of a load | False date caught (four years too early) | Honest date called false |
 |---|---|---|
-| 1 log | 29% | 0 of 72 |
-| 2 logs | 56% | 3 of 2,000 |
-| 3 logs | 84% | 2 of 2,000 |
-| 4 logs | 95% | 1 of 2,000 |
-| 5 logs | 98% | 2 of 2,000 |
+| 1 log | 29% | 0 of 69 |
+| 2 logs | 56% | 0 of 2,000 |
+| 3 logs | 84% | 0 of 2,000 |
+| 4 logs | 95% | 0 of 2,000 |
+| 5 logs | 98% | 0 of 2,000 |
 
-Measured on 72 photos of 18 real pines cut in 2024. Every photo was read by a version of the reader that never trained on that tree. All of them were matched to three small records from 32 other pines nearby. The first row is each photo on its own. The other rows are loads we drew 2,000 times from the 69 photos the app could read, one photo per tree, so they reuse the same 18 trees.
+Measured on 72 photos of 18 real pines cut in 2024. Every photo was read by a version of the reader that never trained on that tree. All of them were matched to three small records from 32 other pines nearby. The first row is each photo on its own. The other rows are loads we drew 2,000 times from the 69 photos the app could read, one photo per tree, so they reuse the same 18 trees. The honest date is the year the trees really stopped growing.
 
 ## Try it
 Serve the `web` folder and open it. Nothing needs installing and photos never leave the device.
@@ -26,25 +26,25 @@ cd web && python3 -m http.server 8000
 1. **Read.** The photo is unrolled around the centre of the log, so rings become lines. A small neural network (1.3 MB, trained for this project) marks where one ring ends and the next begins. `web/read.js` joins the marks into closed rings that never cross.
 2. **Compare.** Each ring width is compared with its neighbours, which leaves only good and bad years. `web/date.js` slides that pattern along the records of nearby forests, year by year.
 3. **Doubt.** The app tries the log again with each ring taken away and each ring split in two, in case the reader got one wrong. A result has to hold through that.
-4. **Weigh the load.** Logs cut together share a last year, so the app multiplies their chances. Four logs that say 2023, 2011, 2024 and 2024 on their own can say 2023 together.
+4. **Weigh the load.** Logs cut together share a last year, so the app multiplies their chances. Part of every chance then moves to the year before and the year after, because logs cut together can share the same mistake of one ring. That means a gap of a single year is never enough to call papers false. In the sample load three of the four logs say 2024 on their own, and together they say 2023.
 5. **Answer.** The app only says papers are false when it is at least 95% sure. Otherwise it says it can't tell and asks for another log. If the rings in a photo are too faint, it refuses to guess.
 
 Stripping off bark and outer wood removes the newest rings. That makes a tree look older, never younger, so a ring that grew after the date on the papers still counts.
 
 ## Is it guessing a recent year?
-`sim/control.mjs` checks. With the rings of the test photos shuffled, five logs caught 5% of false dates instead of 98%. With one to five outer rings taken off every log, as if the trees had been cut sooner, the answer moved back by exactly that many years in 75% to 95% of loads, and at most 38 of 2,000 honest dates were called false.
+`sim/control.mjs` checks. With the rings of the test photos shuffled, five logs caught 5% of false dates instead of 98%. With one to five outer rings taken off every log, as if the trees had been cut sooner, the answer moved back by exactly that many years in 75% to 95% of loads, and at most 2 of 2,000 honest dates were called false.
 
 ## How we use Graphify
 A tool that calls papers false has to show its working. `npm run graph` runs [Graphify](https://github.com/Graphify-Labs/graphify) on this repository, then `graph/build.js` follows every claim the page makes along Graphify's call links, from the function that shows it to the function that works it out, and adds the tests that cover it. The page draws that path on the map of the whole project. If a claim loses its path or its test, the build stops, so the page can't point at code that isn't there. Tapping a piece of code on the map does the reverse and lists the claims that rest on it.
 
 The build also prints every function that holds up a claim and isn't reached by a unit test. That is how we found that `read()` and `unroll()` had none, and `test/reading.test.js` now has one. `askMine()` and `askRings()` are still on that list because only the Chrome tests in `test/page.test.js` reach them, through real clicks that Graphify can't see.
 
-The data source named at the end of each path is written by hand in `graph/data.json`, and so are the first and last function of each path. Everything between is found by Graphify.
+The data source named at the end of each path is written by hand in `graph/data.json`, and so are the first and last function of each path and the links from one sentence to another. Everything between is found by Graphify.
 
 ## Results
-**Photos.** 72 photos, 18 trees. The reader found 1,246 of 1,352 rings traced by hand, plus 75 that are not in the tracing. One photo gave the exact last year 36 times out of 72. Loads were made up by drawing one photo each from different trees, 2,000 times per size.
+**Photos.** 72 photos, 18 trees. The reader found 1,246 of 1,352 rings traced by hand, plus 75 that are not in the tracing. One photo gave the exact last year 35 times out of 72. With the photos shrunk to 80% and 60% that was 29 both times, and five logs still caught 97% and 98%. Loads were made up by drawing one photo each from different trees, 2,000 times per size.
 
-**Alerce.** 29 of 36 real alerce trees were shown to be alive after the 1976 ban, from 150 measured ring widths each. In 159 older cases, made by cutting the records back to a year before the ban, none were wrongly accused. With 80 rings it caught 14 of 38 and wrongly accused 1 of 210.
+**Alerce.** 29 of 36 real alerce records were shown to run past 1976, from 150 measured ring widths each. 34 of them grew in Argentina and 2 in Chile, all checked against the date of Chile's ban. In 159 older cases, made by cutting the records back to a year before 1976, none were wrongly accused. With 80 rings it caught 14 of 38 and wrongly accused 1 of 210.
 
 **The world.** 1,200 checks for each ring count, on trees never used for tuning and never compared with their own forest.
 
@@ -58,15 +58,15 @@ The data source named at the end of each path is written by hand in `graph/data.
 Run them again with `node sim/measure.js`, `node sim/photos.mjs` and `node sim/loads.mjs sim/photos.json`.
 
 ## What it can't do
-- Read rough saw cuts. We tried 38 Finnish saw logs, and it refused to guess on all of them.
+- Read rough saw cuts. We set the limit with 24 Finnish saw logs, and it refused all 14 new ones.
 - Date a tree with no measured forest nearby, which rules out most of the tropics.
-- Always settle it from one log.
+- Always settle it from one log, or over a gap of one year.
 - Prove papers right. Outer wood can be stripped off.
 - Vouch for photos of alerce yet. The photo test was clean pine discs from one district in Uruguay.
 
 ## Data and credits
 - Photos and traced rings by the UruDendro project (UruDendro 1, 2 and 4 on Zenodo, records 15110647, 15652452 and 15653340, CC BY 4.0).
-- Photos of 38 rough saw logs by Holmström and Raatevaara, 2022 (Zenodo record 7281916, CC BY 4.0), used to check that the app refuses photos it can't read. Results are in `sim/rough.json`.
+- Photos of 38 rough saw logs by Holmström and Raatevaara, 2022 (Zenodo record 7281916, CC BY 4.0), 24 used to set the limit for photos the app can't read and 14 to check it. Results are in `sim/rough.json`.
 - Ring widths from the International Tree-Ring Data Bank, NOAA National Centers for Environmental Information, through the tidy copy at huggingface.co/datasets/taziksh/itrdb-tree-rings (snapshot of October 28, 2026). `web/ref/forests.json` keeps the study number of every forest, and `https://www.ncei.noaa.gov/access/paleo-search/study/<number>` leads to the people who measured it.
 - Alerce facts from the Royal Botanic Garden Edinburgh's Threatened Conifers site.
 - Map outline from Natural Earth. Fonts are Young Serif, Instrument Sans and Courier Prime (SIL Open Font License). ONNX Runtime Web runs the network (MIT).

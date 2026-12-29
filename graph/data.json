@@ -1,7 +1,7 @@
 {
  "claims": [
   {"says": "{rings} rings found", "path": ["askMine", "loop"], "via": ["read", "rings"], "data": "Trained on 195 photos of other pines (UruDendro, CC BY 4.0). In the test of 72 photos, every photo was read by a version that never trained on its tree"},
-  {"says": "Its last ring grew in {alive}", "needs": 0, "path": ["askRings", "agree"], "via": ["scores"], "data": "Ring widths of 32 pines in Rivera whose cutting year is known (UruDendro, CC BY 4.0). They end in 2018 to 2021, so the app matches the older rings and counts outwards"},
+  {"says": "Its last ring fits {alive} best", "needs": 0, "path": ["askRings", "agree"], "via": ["scores"], "data": "Ring widths of 32 pines in Rivera whose cutting year is known (UruDendro, CC BY 4.0). They end in 2018 to 2021, so the app matches the older rings and counts outwards"},
   {"says": "Compared with {refs} forests", "path": ["askRings", "near"], "via": [], "data": "In Rivera, three small records we built from 32 pines. Everywhere else, 6,409 forests from the International Tree-Ring Data Bank, run by NOAA"},
   {"says": "Logs cut together are weighed as one", "needs": 0, "path": ["askMine", "together"], "via": [], "data": "The same test photos, drawn as made up loads of trees that really were cut in the same year"},
   {"says": "It still holds if one ring was misread", "needs": 0, "path": ["askRings", "doubts"], "via": [], "data": "How clearly the network saw each ring in your photo"},
