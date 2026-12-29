@@ -28,6 +28,8 @@ Many logs are harder to read, so you can add more from the same load. Logs cut t
 
 You leave with an evidence sheet that has the photo, the red rings and the result. It also has fingerprints of the photo, the ring reader and the records, so a lab can repeat the same check.
 
+**Where there are no records.** Someone can add ring widths they measured, as a table or the file type tree ring labs use. The page turns them into a record for that place. Ten trees from one stand nearby were enough to go from 46% to 85% of false dates caught.
+
 **Who it's for.** Anyone who checks timber on the road or at a sawmill. They clean the ends of four or five logs, photograph each one, and see if the load is worth stopping. The sheet goes to a tree ring lab.
 
 ## Why plants
@@ -36,7 +38,7 @@ The plant is the witness. A dry year leaves a thin ring and a good year leaves a
 ## How we built it
 **Reading.** The app unrolls the photo around the centre of the log, so the rings turn into lines. A 1.3 MB neural network trained for this project marks the ring edges. Our own search joins them into closed rings that never cross, even around knots.
 
-**Dating.** We turned the International Tree-Ring Data Bank into a 1.4 MB file with the good and bad years of 6,409 forests. The app slides the log's pattern along the nearest ones and gives every year a chance. That archive has no pines near the ones in our photos, so we also built three small records from 32 other pines there. All our photo results use those three.
+**Dating.** We turned the International Tree-Ring Data Bank into a 1.4 MB file with the good and bad years of 6,409 forests. The app slides the log's pattern along the nearest ones and gives every year a chance. That archive has no pines near the ones in our photos, so we also built three small records from 32 other pines there, cut earlier and photographed or measured by the same project. All our photo results use those three.
 
 **Doubting.** It tries again with every ring taken away and every ring split in two, in case the photo fooled it. It speaks up only when it is still 95% sure. If the best match is only one year after the papers it stays quiet, because one missed ring could explain that.
 
@@ -52,7 +54,7 @@ The build follows those paths each time. We took out one function call to test i
 It also changed the project. Graphify showed that the code that unrolls the photo held up our claims and had no test of its own, so we wrote one. The first and last function of each path, which sentences lean on each other and the data source at the end are written by hand. Graphify finds the rest.
 
 ## Results
-Four clean logs caught 95% of dates that were four years too early, and no honest load was called false in our test. That was with our own ring records of 32 pines nearby, which is the best case. Public records alone could date none of these young pines, because they have about 20 rings and the app needs 34 there.
+Four clean logs caught 95% of dates that were four years too early, and no honest load was called false in our test. That was with our own ring records of 32 pines nearby, which is the best case. Public records alone could date none of these young pines, because they have about 20 rings and the app needs 34 without records nearby. Those trees all came from one place, so we also asked 931 trees from two other countries.
 
 | Photos of a load | False date caught (four years too early) | Honest date called false |
 |---|---|---|
@@ -63,6 +65,17 @@ Four clean logs caught 95% of dates that were four years too early, and no hones
 | 5 logs | 98% | 0 of 2,000 |
 
 Every photo was read by a version of the reader that never trained on that tree. The first row is each photo on its own, and the 3 the app couldn't read count as missed. The other rows are loads drawn 2,000 times from the 69 photos it could read, one photo per tree, so they reuse the same 18 pines, all cut in 2024. All were matched to three small records from 32 other pines nearby.
+
+**931 trees it had never met.** Once the rules were set we tried open data from Belgium and Finland, 360 Douglas firs and 571 pines, spruces and larches. These are ring widths measured by scientists, not photos, and we put in misread rings as often as our reader makes them. No tree was compared with its own stand. With public records alone it called none of the 931 false when the date was honest. For loads of five from one stand, what matters is if anyone has measured trees nearby.
+
+| Compared with | False date caught (four years too early) | Honest load called false |
+|---|---|---|
+| Public records alone | 46% | 2 of 3,500 |
+| 10 measured trees from one stand nearby | 85% | 0 of 3,500 |
+| 15 trees from three stands | 96% | 2 of 3,500 |
+| 30 trees from three stands | 98% | 3 of 3,500 |
+
+Nearby means within 120 km, the same kind of tree, and records that stop two years before the logs were cut. One tree on its own was wrongly called false 3 times in 708 with the 15 trees, which is why the app asks for the whole load. In forests like these, an inspector's office could cover a district by measuring ten to fifteen trees.
 
 **Is it just guessing a recent year?** We ran two checks. With the rings of the same photos shuffled, five logs caught 4% instead of 98%. Then we took one to five outer rings off every log, as if the trees had been cut sooner. The answer moved back by exactly that many years in 75% to 95% of loads.
 
@@ -77,9 +90,9 @@ Even after we fixed that, a single photo was often a year off. Asking for the wh
 - One log often isn't enough. A single photo gave the exact year in 35 of 72 tries. In one of our three groups of trees, even four logs gave the exact year only 32% of the time, though they still caught the false dates.
 - It needs a clean or sanded cut. We used 24 photos of rough saw logs from Finland to set the limit, and then it refused all 14 new ones.
 - It needs measured forests nearby. Few records come from the tropics.
-- The photo test used cleaned pine discs from one district in Uruguay, and we drew the loads from them ourselves. It has not been tried on a truck or on alerce photos. We changed two rules after seeing 2 of 2,000 honest five log loads called false, so the zeros above need fresh trees to confirm them. On trees from around the world with 120 rings, 3 of 1,200 honest dates were called false.
+- The photo test used cleaned pine discs from one district in Uruguay, and we drew the loads from them ourselves. It has not been tried on a truck or on alerce photos. We changed two rules after seeing 2 of 2,000 honest five log loads called false, so the zeros in that table are not proof. The new trees were measured by scientists, not read from photos, though we added the mistakes our reader makes. On trees from around the world with 120 rings, 3 of 1,200 honest dates were called false.
 - The alerce test used ring widths measured by scientists, not photos.
-- Someone can hide the newest rings by taking off the outer wood. On half of our alerce records, everything grown after 1976 was less than 9 mm of wood. So a photo should show the bark. If two rings after 1976 are left, that was enough to catch 32 of 36.
+- Someone can hide the newest rings by taking off the outer wood. On half of our alerce records, everything grown after 1976 was less than 9 mm of wood. So a photo should show the bark. If two rings after 1976 are left, that was enough to catch about 31 of 36.
 - Rings that agree with the papers don't prove them right. A result is a reason to call a tree ring lab, not proof on its own.
 
 ## What's next
@@ -89,4 +102,4 @@ First, teach it to read rough saw cuts, so nobody has to clean the log. Then pho
 JavaScript, Python, PyTorch, ONNX Runtime Web, Graphify, OpenCV, HTML canvas
 
 ## Credits
-Photos by the UruDendro project, and Finnish saw logs by Holmström and Raatevaara, both CC BY 4.0. Ring widths from the International Tree-Ring Data Bank, NOAA, and the scientists who shared them. Built with help from Claude, which wrote much of the code and helped with this text.
+Photos by the UruDendro project, and Finnish saw logs by Holmström and Raatevaara, both CC BY 4.0. Ring widths from the International Tree-Ring Data Bank, NOAA, and from open datasets of Belgian and Finnish trees, and the scientists who shared them. Built with help from Claude, which wrote much of the code and helped with this text.
