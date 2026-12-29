@@ -22,7 +22,7 @@ A permit can say anything. The tree was there.
 ## What it does
 Take a photo of the cut end of a log and type in the year on its papers. Treestimony marks the rings, works out the last year the tree was growing, and tells you if the papers can be true.
 
-You can try it on the first screen. A real pine log comes with a made up permit that says 2019. Tap once and its rings light up year by year, then keep going in red until 2023. That log was really cut in 2024, before that year's ring was done, so 2023 is right. It is one of the clearest logs in our test. The reader in the app never trained on any of the four sample trees.
+You can try it on the first screen. A real pine log comes with a made up permit that says 2019. Tap once and its rings light up year by year, then keep going in red until 2023. That log was really cut in 2024, before that year's ring began, so 2023 is right. It is one of the clearest logs in our test. The reader in the app never trained on any of the four sample trees.
 
 Many logs are harder to read, so you can add more from the same load. Logs cut together share a last year. In our sample load the four logs say 2023, 2018, 2024 and 2023 on their own. Weighed together they say 2023, which is right.
 
@@ -66,7 +66,7 @@ Four clean logs caught 95% of dates that were four years too early, and no hones
 
 Every photo was read by a version of the reader that never trained on that tree. The first row is each photo on its own, and the 3 the app couldn't read count as missed. The other rows are loads drawn 2,000 times from the 69 photos it could read, one photo per tree, so they reuse the same 18 pines, all cut in 2024. All were matched to three small records from 32 other pines nearby.
 
-Eighteen trees is a small test. Drawing the trees again at random, 95 times out of 100 one log catches 18 to 40%, four logs 88 to 99% and five logs 94 to 100%. The zeros came after we changed two rules in `web/date.js`. Before that, 2 of 2,000 honest loads of five were called false. So we then left the rules alone and tried trees from two other countries.
+Eighteen trees is a small test. Drawing the trees again at random, 95 times out of 100 one log catches 18 to 40%, four logs 88 to 99% and five logs 94 to 100%. The zeros came after we changed two rules in `web/date.js`. Before that, 2 of 2,000 honest loads of five were called false. So we then left the rules alone and tried trees from two other countries. These young pines have too few rings for the public records alone, which caught 46% of false dates in that second test.
 
 **931 trees it had never met.** Once the rules were set we tried open data from Belgium and Finland, 360 Douglas firs and 571 pines, spruces and larches. These are ring widths measured by scientists, not photos, and we put in misread rings as often as our reader makes them. No tree was compared with its own stand. Papers don't always come off by four years, so the table has other sizes too.
 
@@ -83,6 +83,8 @@ Eighteen trees is a small test. Drawing the trees again at random, 95 times out 
 
 Nearby means within 120 km, the same kind of tree, and records that stop two years before the logs were cut. The two honest loads of five called false show up both with public records alone and with 15 trees. In forests like these, an inspector's office could cover a district by measuring ten to fifteen trees.
 
+**When it says it's 95% sure, is it?** We asked about every date from ten years too early to nine years too late, so half of them couldn't be true. On the photos it called 207 dates false from single logs, all of them right, and 17,328 from loads of five, all of them right. On the new trees with public records it was 2,516 from single trees, all of them right, and 14,434 from loads, 99.8% of them right. These counts reuse the same trees with many dates, so they are far from independent. Naming the exact year is a different matter. 5 photos put 95% on one exact year, and 2 of those were wrong, so the app only ever claims to be sure that a tree was alive after a date.
+
 **Is it just guessing a recent year?** We ran two checks. With the rings of the same photos shuffled, five logs caught 4% instead of 98%. Then we took one to five outer rings off every log, as if the trees had been cut sooner. The answer moved back by exactly that many years in 75% to 95% of loads.
 
 We also asked alerce. 29 of 36 real alerce records were shown to run past 1976, from 150 measured ring widths each. 34 of them grew in Argentina and 2 in Chile, all checked against the date of Chile's ban. In 159 older cases, made by cutting the records back to a year before 1976, none were wrongly accused.
@@ -98,7 +100,7 @@ Even after we fixed that, a single photo was often a year off. Asking for the wh
 - It needs measured forests nearby. Few records come from the tropics.
 - The photo test used cleaned pine discs from one district in Uruguay, and we drew the loads from them ourselves. It has not been tried on a truck or on alerce photos. The photo table comes from only 18 trees. The new trees were measured by scientists, not read from photos, though we added the mistakes our reader makes.
 - The alerce test used ring widths measured by scientists, not photos. Alerce rings are about 0.4 mm wide, so a phone photo of a whole log gives each one about 4 pixels. We tested real spruce cores at six levels of sharpness, and the reader needs about 20.
-- Someone can hide the newest rings by taking off the outer wood. On half of our alerce records, everything grown after 1976 was less than 9 mm of wood. So a photo should show the bark. If two rings after 1976 are left, that was enough to catch about 31 of 36.
+- Someone can hide the newest rings by taking off the outer wood. On half of our alerce records, everything grown after 1976 was less than 9 mm of wood. So a photo should show the bark. The app can't clear a log that has no bark.
 - Rings that agree with the papers don't prove them right. A result is a reason to call a tree ring lab, not proof on its own.
 
 ## What's next

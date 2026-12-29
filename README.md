@@ -19,7 +19,7 @@ Trees keep their own record. A dry year leaves a thin ring and a good year leave
 
 Every photo was read by a version of the reader that never trained on that tree. The first row is each photo on its own, and the 3 the app couldn't read count as missed. The other rows are loads drawn 2,000 times from the 69 photos it could read, one photo per tree, so they reuse the same 18 pines, all cut in 2024. All were matched to three small records from 32 other pines nearby.
 
-Eighteen trees is a small test. Drawing the trees again at random, 95 times out of 100 one log catches 18 to 40%, four logs 88 to 99% and five logs 94 to 100%. The zeros came after we changed two rules in `web/date.js`. Before that, 2 of 2,000 honest loads of five were called false. So we then left the rules alone and tried trees from two other countries.
+Eighteen trees is a small test. Drawing the trees again at random, 95 times out of 100 one log catches 18 to 40%, four logs 88 to 99% and five logs 94 to 100%. The zeros came after we changed two rules in `web/date.js`. Before that, 2 of 2,000 honest loads of five were called false. So we then left the rules alone and tried trees from two other countries. These young pines have too few rings for the public records alone, which caught 46% of false dates in that second test.
 
 **931 trees it had never met.** Once the rules were set we tried open data from Belgium and Finland, 360 Douglas firs and 571 pines, spruces and larches. These are ring widths measured by scientists, not photos, and we put in misread rings as often as our reader makes them. No tree was compared with its own stand. Papers don't always come off by four years, so the table has other sizes too.
 
@@ -73,12 +73,12 @@ Yes, in the lab. Wolodarsky-Franke and Lara ([Dendrochronologia, 2005](https://w
 ## How we use Graphify
 A tool that calls papers false has to show its working. `npm run graph` runs [Graphify](https://github.com/Graphify-Labs/graphify) on this repository, then `graph/build.js` follows every claim the page makes along Graphify's call links, from the function that shows it to the function that works it out, and adds the tests that cover it. The page draws that path on the map of the whole project. If a claim loses its path or its test, the build stops. This shows where an answer comes from. It doesn't show that the answer is right, and the tests do that part. Tapping a piece of code on the map does the reverse and lists the claims that rest on it.
 
-The build also prints every function that holds up a claim and isn't reached by a unit test. That is how we found that `read()` and `unroll()` had none, and `test/reading.test.js` now has one. `askRings()` was on that list too, so we moved it into `web/ask.js` and wrote a test for it. `askMine()` is still there because only the Chrome tests in `test/page.test.js` reach it, through real clicks that Graphify can't see.
+The build also prints every function that holds up a claim and isn't reached by a unit test. That is how we found that `read()` and `unroll()` had none, and `test/reading.test.js` now has one. `askRings()` was on that list too, and so was the code that weighs a load, so we moved both into `web/ask.js` and wrote tests for them. `askMine()` is still there because only the Chrome tests in `test/page.test.js` reach it, through real clicks that Graphify can't see.
 
 The data source named at the end of each path is written by hand in `graph/data.json`, and so are the first and last function of each path and the links from one sentence to another. Everything between is found by Graphify.
 
 ## Which year does a ring belong to?
-In Uruguay, Argentina and Chile the growing season runs over new year. Tree ring archives name a ring there for the year it began, so a ring never looks newer than it is. The pines in the photo test were cut between April and July 2024, which makes 2023 their last ring. Someone who names rings the other way would be one year off, and the app never calls papers false over one year.
+In Uruguay, Argentina and Chile the growing season runs over new year. Tree ring archives name a ring there for the year it began, so a ring never looks newer than it is. The pines in the photo test were cut between April and July 2024, after the 2023 ring grew and before the 2024 one began. So 2023 is their last ring. The page only asks for the year on the papers, so it allows for a cut late in that year, when the ring with that year's name had already started. Someone who names rings the other way would be one year off, and the app never calls papers false over one year.
 
 ## Data and credits
 - Photos and traced rings by the UruDendro project (UruDendro 1, 2 and 4 on Zenodo, records 15110647, 15652452 and 15653340, CC BY 4.0).
