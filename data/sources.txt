@@ -1,0 +1,5 @@
+SHA-256 of the files of huggingface.co/datasets/taziksh/itrdb-tree-rings that web/ref/forests.json and forests.bin were made from.
+568247abd7915fec12464d3a7e219ef4782a6aea788fb7949bbe2f9a4f8fda17  ring widths, part 0
+572c0c8ac383113e07e70ec709f04478e208df5575a7d7f726266820e10e5048  ring widths, part 1
+d3ecd89442e059f0f8ef353aaf064f7a87fb6b680730275f4e8bc39cb6d2afac  ring widths, part 2
+5e2a9fa9f5da44a8763b2ec9457d99df2d6412ff957abdf7563a71134994a1ec  sites
