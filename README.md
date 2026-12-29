@@ -14,7 +14,7 @@ Trees keep their own record. A dry year leaves a thin ring and a good year leave
 | 4 logs | 95% | 1 of 2,000 |
 | 5 logs | 98% | 2 of 2,000 |
 
-Measured on 72 photos of 18 real pines cut in 2024. Every photo was read by a version of the reader that never trained on that tree.
+Measured on 72 photos of 18 real pines cut in 2024. Every photo was read by a version of the reader that never trained on that tree. The first row is each photo on its own. The other rows are loads we drew 2,000 times from the 69 photos the app could read, one photo per tree, so they reuse the same 18 trees.
 
 ## Try it
 Serve the `web` folder and open it. Nothing needs installing and photos never leave the device.

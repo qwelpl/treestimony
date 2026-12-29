@@ -3,11 +3,11 @@ import fs from 'node:fs';
 const rd = f => JSON.parse(fs.readFileSync(new URL(f, import.meta.url))), d = rd('dating.json'), p = rd('photos.json'), l5 = rd('loads.json').find(l => l.size === 5), a = d.alerce[150], w = d[120];
 fs.writeFileSync(new URL('../web/results.json', import.meta.url), JSON.stringify({
   nums: [
-    [Math.round(l5.caught / l5.times * 100) + '%', ` of false dates caught from five logs`],
-    [`${l5.accused} in ${l5.times.toLocaleString('en')}`, ' honest loads called false'],
+    [Math.round(l5.caught / l5.times * 100) + '%', ` of false dates caught from five clean pine logs`],
+    [`${l5.accused} in ${l5.times.toLocaleString('en')}`, ' honest test loads called false'],
     [`${a.caught} of ${a.alive}`, ' alerces shown to be alive after the ban']],
   tests: [
-    `Photos. ${p.photos} photos of ${p.trees} real pines, each read by a version of the reader that never trained on that tree. We drew the loads from them, 2,000 times per size. The false dates were four years too early.`,
+    `Photos. ${p.photos} photos of ${p.trees} real pines, each read by a version of the reader that never trained on that tree. We drew the loads from them, 2,000 times per size. The false dates were four years too early. ${p.list.filter(q => !q.mix).length} photos were too hard to read and were left out of the loads.`,
     `One log alone caught ${Math.round(p.caught / p.photos * 100)}% and gave the exact year in ${p.right} of ${p.photos} tries.`,
     `Alerce. Ring widths measured by scientists, 150 rings each. In ${a.dead} older cases, made by cutting their records back, ${a.accused === 0 ? 'none was' : a.accused + ' were'} wrongly accused.`,
     `The world. With 120 rings and 1,200 checks, ${w.accused} honest dates were called false and ${Math.round(w.caught / w.lies * 100)}% of dates ten years too early were caught.`],
@@ -17,5 +17,5 @@ fs.writeFileSync(new URL('../web/results.json', import.meta.url), JSON.stringify
     'Always settle it from one log.',
     'Prove papers right. Outer wood can be stripped off.',
     'Vouch for photos of alerce yet. The photo test was clean pine discs from one district in Uruguay.'],
-  sources: [['Photos by the UruDendro project, CC BY 4.0.', 'https://zenodo.org/records/15653340'], ['Ring records from the International Tree-Ring Data Bank, NOAA.', 'https://www.ncei.noaa.gov/products/paleoclimatology/tree-ring'], ['Alerce facts from the Royal Botanic Garden Edinburgh.', 'https://threatenedconifers.rbge.org.uk/conifers/fitzroya-cupressoides'], ['Built with help from Claude.']]
+  sources: [['Photos by the UruDendro project, CC BY 4.0.', 'https://zenodo.org/records/15653340'], ['Rough log photo by Holmström and Raatevaara, CC BY 4.0.', 'https://zenodo.org/records/7281916'], ['Ring records from the International Tree-Ring Data Bank, NOAA.', 'https://www.ncei.noaa.gov/products/paleoclimatology/tree-ring'], ['Alerce facts from the Royal Botanic Garden Edinburgh.', 'https://threatenedconifers.rbge.org.uk/conifers/fitzroya-cupressoides'], ['Built with help from Claude.']]
 }));

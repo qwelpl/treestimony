@@ -14,11 +14,13 @@ A permit can say anything. The tree was there.
 ## What it does
 Take a photo of the cut end of a log and type in the year on its papers. Treestimony marks the rings, works out the last year the tree was growing, and tells you if the papers can be true.
 
-You can try it on the first screen. A real pine log comes with a made up permit that says 2019. Tap once and its rings light up year by year, then keep going in red until 2023. That log was really cut in 2024, and the app was not told. It is one of the clearest logs in our test.
+You can try it on the first screen. A real pine log comes with a made up permit that says 2019. Tap once and its rings light up year by year, then keep going in red until 2023. That log was really cut in 2024. It is one of the clearest logs in our test.
 
 Many logs are harder to read, so you can add more from the same load. Logs cut together share a last year. In our sample load the four logs say 2023, 2011, 2024 and 2024 on their own. Weighed together they say 2023, which is right.
 
 You leave with an evidence sheet that has the photo, the red rings, the result and a fingerprint of the photo, ready to send to someone who can check the load.
+
+**Who it's for.** Anyone who checks timber on the road or at a sawmill. They clean the ends of four or five logs, photograph each one, and know in a minute if the load is worth stopping. The sheet goes to a tree ring lab.
 
 ## Why plants
 The plant is the witness. A dry year leaves a thin ring and a good year leaves a wide one, and trees in the same forest share the pattern. Every tree keeps a dated record of its own life that nobody can rewrite. INTERPOL and the UN Environment Programme estimated in 2012 that illegal logging makes up 15 to 30 percent of the global timber trade.
@@ -50,7 +52,7 @@ It also changed the project. Graphify showed that the code that unrolls the phot
 | 4 logs | 95% | 1 of 2,000 |
 | 5 logs | 98% | 2 of 2,000 |
 
-Measured on 72 photos of 18 real pines cut in 2024. Every photo was read by a version of the reader that never trained on that tree.
+Measured on 72 photos of 18 real pines cut in 2024. Every photo was read by a version of the reader that never trained on that tree. The first row is each photo on its own. The other rows are loads we drew 2,000 times from the 69 photos the app could read, one photo per tree, so they reuse the same 18 trees.
 
 We also asked alerce. 29 of 36 real alerce trees were shown to be alive after the 1976 ban, from 150 measured ring widths each. In 159 older cases, made by cutting the records back to a year before the ban, none were wrongly accused. With 80 rings it caught 14 of 38 and wrongly accused 1 of 210.
 
