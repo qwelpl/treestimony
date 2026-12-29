@@ -1,4 +1,4 @@
-Silent animated video with music made in code. Serve `web/`, then:
+Animated video with music made in code and no narration. Serve `web/`, then:
 ```
 node video/capture.mjs http://127.0.0.1:8099/   # pictures of the real app
 python video/grid.py FOLDER                      # sheet of test photos
