@@ -1,5 +1,5 @@
 /* From ring widths to an answer. The page, the tests and the measurements all go through here. */
-import { detrend, scores, chances, verdict, doubts, offByOne, readable, near, km } from './date.js';
+import { detrend, scores, chances, verdict, doubts, offByOne, together, readable, near, km } from './date.js';
 const YEAR0 = 1850, SKIP = 4, HEAT = { close: .8, far: .2 }, SURE = .95;
 let forests = [], local = [];
 /* the forest records to compare with, the public archive and our own small ones */
@@ -21,4 +21,11 @@ export function askRings(widths, place, claim, o) {
     v.alive = Math.min(v.alive, u.alive); v.after = u.after > .5 ? Math.min(v.after, u.after) : Math.max(v.after, u.after); v.best = verdict(d.sc, d.p, claim, SURE).best; v.chance = Math.max(...d.p); if (v.says !== u.says) v.says = 'unsure';
   }
   return { ...v, mix, sc, p, refs, x, close: close.length > 0, rings: widths.length, claim };
+}
+
+/* Every log of a load on its own, then all of them as one. of(i) is the answer to show after reading log i */
+export function askLoad(logs, place, claim) {
+  const each = logs.map(l => l.widths.length ? askRings(l.widths, place, claim, { fromCentre: true, clear: l.clear }) : { none: 'few', rings: 0 }), good = each.filter(a => !a.none);
+  if (good.length < 2) return { each, of: i => each[i] };
+  const j = together(good.map(a => a.mix)), v = verdict(j.sc, j.p, claim, SURE); return { each, of: i => ({ ...good[0], ...(each[i].none ? {} : each[i]), none: null, ...v, load: good.length }) };
 }

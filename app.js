@@ -1,5 +1,5 @@
-import { detrend, verdict, together, near, km } from './date.js';
-import { askRings, use } from './ask.js';
+import { detrend, near, km } from './date.js';
+import { askRings, askLoad, use } from './ask.js';
 import { read, centre } from './reader.js';
 import { trees as measured, record } from './record.js';
 
@@ -57,7 +57,7 @@ async function askHero() {
   await new Promise(done => { const f = t => { if (me !== run) return; const s = step ? Math.min(n, (t - t0) / step) : n, y = heroAns.best - n + Math.max(1, Math.ceil(s)); paintHero(s); $('year').textContent = y; $('year').classList.toggle('over', y > 2019); if (s < n) requestAnimationFrame(f); else done(); }; requestAnimationFrame(f); });
   if (me !== run) return;
   $('stamp').hidden = false; $('stamp').classList.add('pop'); $('h').textContent = `Its last ring says ${heroAns.best}.`;
-  $('lead').textContent = `The red rings grew after the date on the permit. The tree was really cut in 2024, before that year's ring was done.`;
+  $('lead').textContent = `The red rings grew after the date on the permit. The tree was really cut in 2024, before that year's ring began.`;
   $('ask').hidden = true; $('again').hidden = $('next').hidden = false;
 }
 const heroReady = Promise.all([get('cases/hero.json', 'json'), img('cases/hero.webp'), ready]).then(([j, p]) => {
@@ -153,9 +153,7 @@ async function askMine() {
     if (twin) { hint('That photo is already in the load. Choose a different log.'); adding = true; return; }
     if (!pile.some(q => q.pic === pic)) { const t = el('canvas', { width: 160, height: 160 }), m = Math.min(pic.width, pic.height); t.getContext('2d').drawImage(pic, (pic.width - m) / 2, (pic.height - m) / 2, m, m, 0, 0, 160, 160); pile.push({ pic, id, thumb: t }); }
     Object.assign(pile.find(q => q.pic === pic), { rings: reading.rings, cx: reading.cx, cy: reading.cy });
-    for (const q of pile) q.ans = q.rings.length ? askRings(widthsOf(q.rings), place, claim, { fromCentre: true, clear: q.rings.map(r => r.sure) }) : { none: 'few', rings: 0 };
-    last = pile.find(q => q.pic === pic).ans; const good = pile.filter(q => !q.ans.none);
-    if (good.length > 1) { const j = together(good.map(q => q.ans.mix)); last = { ...good[0].ans, ...(last.none ? {} : last), none: null, ...verdict(j.sc, j.p, claim, SURE), load: good.length }; }
+    const load = askLoad(pile.map(q => ({ widths: widthsOf(q.rings), clear: q.rings.map(r => r.sure) })), place, claim); pile.forEach((q, i) => { q.ans = load.each[i]; }); last = load.of(pile.findIndex(q => q.pic === pic));
     paintPhoto(reading, last.none ? null : last); hint(`${reading.rings.length} rings found. Tap the centre again if the lines look off.`); showResult(claim);
   } catch (e) { console.error(e); hint("The ring reader couldn't start. Check your connection and try again."); } finally { $('go').disabled = false; $('stage').classList.remove('reading'); }
 }
@@ -170,14 +168,14 @@ function showResult(claim) {
     : a.none === 'few' && n < 6 ? 'No clear rings found. Is this the cut end of a log?'
     : a.none === 'few' ? `The app found ${n} rings. Away from forests it knows well, it needs at least 34 rings. If this isn't the whole end of a log, try another photo.`
     : a.says === 'against' ? a.load ? `The papers say they were cut in ${claim}. Read together, the ${a.load} logs make the app more than 95% sure they were alive after that. Their last ring fits ${a.best} best.` : `The papers say it was cut in ${claim}. The app is more than 95% sure it was alive after that. Its last ring fits ${a.best} best.`
-    : a.says === 'fits' ? `The best match for the last ring is ${a.best}, and the papers say ${claim}. If the bark is gone, newer rings may be gone too, so this does not prove the papers are right.`
+    : a.says === 'fits' ? `The best match for the last ring is ${a.best}, and the papers say ${claim}. A log with no bark can't be cleared, because its newest rings may be gone. Even with bark, this doesn't prove the papers right.`
     : a.best === claim ? `The best match is ${a.best}, the same year as the papers. One misread ring could change that, so the app says no more.`
     : a.best === claim + 1 ? `The best match is ${a.best}, only one year after the papers. One misread ring could explain that, so the app won't call them false.`
     : `The best match is ${a.best}, but other years fit nearly as well. The app stays quiet when it is less than 95% sure. ${a.load ? 'One more' : 'Another'} log from the same load can settle it.`;
   const kids = [el('h3', { textContent: title }), el('p', { textContent: body })];
   const facts = a.none ? null : table([...(a.load ? [] : [['Rings found', String(n)]]), ['Best match for the last ring', String(a.best)], ['Compared with', a.refs.length === 1 ? first.name : `${a.refs.length} forests, nearest ${first.name}`]]);
   if (a.load) kids.push(el('div', { className: 'pile' }, pile.map(q => el('figure', {}, [q.thumb, el('figcaption', { textContent: q.ans.none ? 'Not read' : q.ans.best })]))), el('p', { className: 'small', textContent: "Each log's own best match. Logs cut together share a last year, so the app weighs them as one." }));
-  if (where.name && !a.none && !a.load && a.best !== 2023) kids.push(el('p', { className: 'small', textContent: "This sample was really cut in 2024, before that year's ring was done, so 2023 is right and this one log is off. That is why the app asks for more logs." }));
+  if (where.name && !a.none && !a.load && a.best !== 2023) kids.push(el('p', { className: 'small', textContent: "This sample was really cut in 2024, before that year's ring began, so 2023 is right and this one log is off. That is why the app asks for more logs." }));
   if (a.says === 'against') kids.push(el('p', { className: 'small', textContent: 'A reason to call a tree ring lab, not proof on its own.' }));
   if (facts) kids.push(el('details', {}, [el('summary', { textContent: 'More detail' }), facts, el('p', { className: 'small', textContent: a.load ? 'Weighing a load as one only works if the logs really were cut together.' : 'Outer wood can be stripped off, so a match does not prove the papers right.' })]));
   const row = el('div', { className: 'row' }); if (a.none !== 'far' && a.none !== 'kind') row.append(el('button', { className: 'big' + (a.says === 'against' ? ' plain' : ''), textContent: 'Add a log from the same load', onclick: addLog })); if (!a.none) row.append(el('button', { className: 'big' + (a.says === 'against' ? '' : ' plain'), textContent: 'See the evidence sheet', onclick: saveSheet }), el('a', { className: 'link', href: '#work', textContent: 'Check our working', style: 'display:flex;align-items:center' })); kids.push(row);
