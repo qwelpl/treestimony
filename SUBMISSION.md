@@ -4,12 +4,18 @@
 
 **Tagline** A photo of a cut tree shows if its papers can be true.
 
+**Try it** https://qwelpl.github.io/treestimony/
+
+**Code** https://github.com/qwelpl/treestimony
+
 ## Inspiration
 Chile banned cutting living alerce trees in 1976. They can live more than 3,600 years. Wood from alerces that died before 1976 can still be sold with a permit.
 
 So one date decides if a truck of timber is legal. The Royal Botanic Garden Edinburgh says finding that date "can be problematic", and that forests have been set on fire on purpose to make more dead wood to sell.
 
-This still happens. Chile's forest agency reported [eight illegal alerce cuts](https://www.ciperchile.cl/2024/06/24/nuevas-amenazas-contra-alerces/) from 2021 to 2023, and since 2022 [a Chilean law](https://insightcrime.org/news/how-illegal-logging-became-national-security-crisis-chile/) punishes people who trade wood with false papers. Tree rings can settle an argument like this. In Colombia, scientists used rings and radiocarbon on felled teak trees, and [the result agreed with the owner](https://doi.org/10.1017/RDC.2020.30) about when they were planted.
+Tree rings can settle it, and scientists in Chile already use them. [A 2005 paper](https://www.researchgate.net/publication/222736376_The_role_of_forensic_dendrochronology_in_the_conservation_of_alerce_Fitzroya_cupressoides_Molina_Johnston_forests_in_Chile) says exact dates give "strong evidence for prosecution in the legal enforcement of the ban". In 2004 [a Chilean report](https://www.terram.cl/descargar/recursos_naturales/forestal/rpp_-_reporte_de_politicas_publicas/RPP-15-La-tala-ilegal-de-alerce-La-responsabilidad-de-Conaf.pdf) told of a university study of two districts, where about 70% of the dead alerce was dated to after 1976. The forest agency disputed how that study was done.
+
+A lab can't look at every truck. Treestimony is for the step before the lab, choosing which loads to send. The cutting hasn't stopped either. Chile's forest agency reported [eight illegal alerce cuts](https://www.ciperchile.cl/2024/06/24/nuevas-amenazas-contra-alerces/) from 2021 to 2023.
 
 A permit can say anything. The tree was there.
 
@@ -20,12 +26,12 @@ You can try it on the first screen. A real pine log comes with a made up permit 
 
 Many logs are harder to read, so you can add more from the same load. Logs cut together share a last year. In our sample load the four logs say 2023, 2018, 2024 and 2023 on their own. Weighed together they say 2023, which is right.
 
-You leave with an evidence sheet that has the photo, the red rings, the result and a fingerprint of the photo, ready to send to someone who can check the load.
+You leave with an evidence sheet that has the photo, the red rings and the result. It also has fingerprints of the photo, the ring reader and the records, so a lab can repeat the same check.
 
 **Who it's for.** Anyone who checks timber on the road or at a sawmill. They clean the ends of four or five logs, photograph each one, and see if the load is worth stopping. The sheet goes to a tree ring lab.
 
 ## Why plants
-The plant is the witness. A dry year leaves a thin ring and a good year leaves a wide one, and trees in the same forest share the pattern. Every tree keeps a dated record of its own life that nobody can rewrite. INTERPOL and the UN Environment Programme estimated in 2012 that illegal logging makes up 15 to 30 percent of the global timber trade.
+The plant is the witness. A dry year leaves a thin ring and a good year leaves a wide one, and trees in the same forest share the pattern. Every tree keeps a dated record of its own life that nobody can rewrite. [INTERPOL and the UN Environment Programme](https://www.interpol.int/en/News-and-Events/News/2012/Illegal-logging-nets-organized-crime-up-to-100-billion-dollars-a-year-INTERPOL-UNEP-report-reveals) estimated in 2012 that illegal logging makes up 15 to 30 percent of the global timber trade.
 
 ## How we built it
 **Reading.** The app unrolls the photo around the centre of the log, so the rings turn into lines. A 1.3 MB neural network trained for this project marks the ring edges. Our own search joins them into closed rings that never cross, even around knots.
@@ -41,12 +47,12 @@ An app that calls papers false has to show its work. We run Graphify on our own 
 
 It works backwards too. Tap any piece of code on the map and the page lists the sentences that would fall if that code were wrong.
 
-The build follows those paths each time. We took out one function call to test it, and the build stopped with "No path from askRings to agree". So the page can't point at code that isn't there.
+The build follows those paths each time. We took out one function call to test it, and the build stopped with "No path from askRings to agree". The map shows where an answer comes from. It can't show that the answer is right, so the tests do that part.
 
 It also changed the project. Graphify showed that the code that unrolls the photo held up our claims and had no test of its own, so we wrote one. The first and last function of each path, which sentences lean on each other and the data source at the end are written by hand. Graphify finds the rest.
 
 ## Results
-Four clean logs caught 95% of dates that were four years too early, and no honest load was called false in our test.
+Four clean logs caught 95% of dates that were four years too early, and no honest load was called false in our test. That was with our own ring records of 32 pines nearby, which is the best case. Public records alone could date none of these young pines, because they have about 20 rings and the app needs 34 there.
 
 | Photos of a load | False date caught (four years too early) | Honest date called false |
 |---|---|---|
@@ -71,9 +77,10 @@ Even after we fixed that, a single photo was often a year off. Asking for the wh
 - One log often isn't enough. A single photo gave the exact year in 35 of 72 tries. In one of our three groups of trees, even four logs gave the exact year only 32% of the time, though they still caught the false dates.
 - It needs a clean or sanded cut. We used 24 photos of rough saw logs from Finland to set the limit, and then it refused all 14 new ones.
 - It needs measured forests nearby. Few records come from the tropics.
-- The photo test used cleaned pine discs from one district in Uruguay, and we drew the loads from them ourselves. It has not been tried on a truck or on alerce photos. We added the one year rule after seeing 2 of 2,000 honest five log loads called false, so the zeros above need a fresh set of logs to confirm them.
+- The photo test used cleaned pine discs from one district in Uruguay, and we drew the loads from them ourselves. It has not been tried on a truck or on alerce photos. We changed two rules after seeing 2 of 2,000 honest five log loads called false, so the zeros above need fresh trees to confirm them. On trees from around the world with 120 rings, 3 of 1,200 honest dates were called false.
 - The alerce test used ring widths measured by scientists, not photos.
-- Rings that agree with the papers don't prove them right, because outer wood can be stripped off. A result is a reason to call a tree ring lab, not proof on its own.
+- Someone can hide the newest rings by taking off the outer wood. On half of our alerce records, everything grown after 1976 was less than 9 mm of wood. So a photo should show the bark. If two rings after 1976 are left, that was enough to catch 32 of 36.
+- Rings that agree with the papers don't prove them right. A result is a reason to call a tree ring lab, not proof on its own.
 
 ## What's next
 First, teach it to read rough saw cuts, so nobody has to clean the log. Then photos of real alerce, taken with people who inspect timber in Chile.
