@@ -1,8 +1,9 @@
-import { detrend, scores, chances, verdict, doubts, together, offByOne, readable, near, km } from './date.js';
+import { detrend, verdict, together, near, km } from './date.js';
+import { askRings, use } from './ask.js';
 import { read, centre } from './reader.js';
 
 const $ = id => document.getElementById(id), MODEL = 'rings.onnx';
-const YEAR0 = 1850, NOW = new Date().getFullYear(), SKIP = 4, HEAT = { close: .8, far: .2 }, SURE = .95;
+const NOW = new Date().getFullYear(), SURE = .95;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const get = (u, k) => fetch(u).then(r => { if (!r.ok) throw Error(u + ' ' + r.status); return r[k](); });
 const img = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(Error(u)); i.src = u; });
@@ -14,27 +15,9 @@ let forests = null, local = null;
 const ready = Promise.all([get('ref/forests.json', 'json'), get('ref/forests.bin', 'arrayBuffer'), get('ref/local.json', 'json')]).then(([f, b, l]) => {
   const v = new Int8Array(b); let o = 0;
   for (const s of f) { s.from = s.from_; s.v = v.subarray(o, o += s.n); }
-  forests = f; local = l;
+  use(f, l); forests = f; local = l;
 });
 
-/* Everything the page says about a tree comes out of here. */
-function askRings(widths, place, claim, o) {
-  o = o || {};
-  if (o.clear && o.clear.length && !readable(o.clear)) return { none: 'faint', refs: [], rings: widths.length };
-  const x = detrend(widths).slice(o.fromCentre ? SKIP : 0);
-  const close = local.filter(f => km(place, f) < 120 && place.sp && place.sp.slice(0, 2) === 'PI').map(f => ({ ...f, w: 1 }));
-  if (!place.sp && local.some(f => km(place, f) < 120)) return { none: 'kind', refs: [], rings: widths.length };
-  const refs = close.length ? close : near(place, forests, { skip: o.skip });
-  if (!refs.length) return { none: 'far', refs };
-  if (x.length < (close.length ? 9 : 30)) return { none: 'few', refs, rings: widths.length };
-  const y0 = close.length ? 1990 : YEAR0, sc = scores(x, refs, y0, NOW), p = chances(sc, close.length ? HEAT.close : HEAT.far);
-  const v = verdict(sc, p, claim, SURE); let mix = { sc, p };
-  if (o.clear) { /* a photo reading only counts if it still holds when one ring is wrong */
-    const d = mix = doubts(widths, o.clear, SKIP, w => { const y = detrend(w).slice(SKIP); return y.length < 9 ? [] : scores(y, refs, y0, NOW); }, close.length ? HEAT.close : HEAT.far), u = verdict(d.sc, offByOne(d.sc, d.p), claim, SURE);
-    v.alive = Math.min(v.alive, u.alive); v.after = u.after > .5 ? Math.min(v.after, u.after) : Math.max(v.after, u.after); v.best = verdict(d.sc, d.p, claim, SURE).best; v.chance = Math.max(...d.p); if (v.says !== u.says) v.says = 'unsure';
-  }
-  return { ...v, mix, sc, p, refs, x, close: close.length > 0, rings: widths.length, claim };
-}
 const widthsOf = rings => rings.map((r, i) => r.mean - (i ? rings[i - 1].mean : 0));
 
 /* ---------- drawing a log ---------- */
@@ -203,6 +186,8 @@ function addLog() { adding = true; hint(`${pile.length} ${pile.length === 1 ? 'l
 const pct = v => v > .999 ? 'more than 99.9%' : v > .99 ? 'more than 99%' : Math.round(v * 100) + '%';
 const table = rows => el('table', {}, el('tbody', {}, rows.map(q => el('tr', {}, q.map(t => el('td', { textContent: t }))))));
 
+/* the first part of a file's fingerprint, so a lab can check it has the same one */
+const print = async u => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await get(u, 'arrayBuffer'))).slice(0, 8), v => v.toString(16).padStart(2, '0')).join('');
 /* one picture with the log, the result and a fingerprint of the photo, so it can be checked later */
 async function sheet() {
   const a = last, W = 1240, H = 2400, cv = el('canvas', { width: W, height: H }), c = cv.getContext('2d'), P = $('photo'), id = pic.id, four = a.load ? pile : null;
@@ -216,10 +201,11 @@ async function sheet() {
     y += Math.ceil(four.length / n) * (s + 96) + 14;
   } else { const k = Math.min((W - 150) / P.width, 860 / P.height); c.drawImage(P, 75, y, P.width * k, P.height * k); y += P.height * k + 34; }
   for (const tr of $('result').querySelectorAll('tr')) write(tr.cells[0].textContent + '   ' + tr.cells[1].textContent, '27px Instrument,sans-serif', 40);
-  write(`Place entered. ${where.lat.toFixed(1)}, ${where.lon.toFixed(1)}. Checked on ${new Date().toLocaleDateString()}.`, '27px Instrument,sans-serif', 40);
+  write(`Place entered. ${where.lat.toFixed(1)}, ${where.lon.toFixed(1)}. Checked on ${new Date().toISOString().slice(0, 16).replace('T', ' at ')} UTC.`, '27px Instrument,sans-serif', 40);
   if (a.load) write(`${a.load} logs weighed as one. The codes are the SHA-256 of each photo file.`, '27px Instrument,sans-serif', 40);
   if (a.says === 'against') write(four ? "Red rings grew after the year on the papers, by each log's own best year." : 'Red rings grew after the year on the papers.', '27px Instrument,sans-serif', 40, '#b32a10'); y += 8;
-  write('A reason to look closer. It is not proof on its own, and a tree ring lab should confirm it.', '24px Instrument,sans-serif', 34, '#55605a'); if (!four) write(`SHA-256 of the photo file ${id}`, '17px Typed,monospace', 27, '#55605a'); const out = el('canvas', { width: W, height: Math.min(H, y + 50) }); out.getContext('2d').drawImage(cv, 0, 0); return out;
+  write('A reason to look closer. It is not proof on its own, and a tree ring lab should confirm it. If the bark is gone, the newest rings may be missing.', '24px Instrument,sans-serif', 34, '#55605a'); write('A photo code shows the file was not changed later, not when or where it was taken.', '24px Instrument,sans-serif', 38, '#55605a');
+  write(`To repeat this check, use ring reader ${await print(MODEL)}, forest records ${await print('ref/forests.bin')} and Rivera records ${await print('ref/local.json')}.`, '17px Typed,monospace', 27, '#55605a'); if (!four) write(`SHA-256 of the photo file ${id}`, '17px Typed,monospace', 27, '#55605a'); const out = el('canvas', { width: W, height: Math.min(H, y + 50) }); out.getContext('2d').drawImage(cv, 0, 0); return out;
 }
 /* shown first, so it can be read before it is saved and still works where downloads are blocked */
 async function saveSheet() {
