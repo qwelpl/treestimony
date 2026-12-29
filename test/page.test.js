@@ -58,10 +58,21 @@ test('the three sample logs that read a year late do not call an honest year fal
   assert.deepEqual([says[0], says[1] === 'against', says[2]], [3, false, 'against']);
 });
 test('an answer goes away when the place, the kind of tree or the year changes', { skip }, async () => {
-  const p = await open(), n = await p.evaluate(async () => { const T = Treestimony, $ = i => document.getElementById(i), out = [], go = async () => { await T.askMine(); return !$('result').hidden; }; await T.takePhoto('cases/hero.jpg', { lat: -31.2, lon: -55.8 }); out.push(await go()); $('kind').dispatchEvent(new Event('change')); out.push($('result').hidden); out.push(await go()); $('claim').value = 2018; $('claim').dispatchEvent(new Event('input')); out.push($('result').hidden); out.push(await go()); $('where').open = true; $('map').click(); out.push($('result').hidden); return out; });
+  const p = await open(), n = await p.evaluate(async () => { const T = Treestimony, $ = i => document.getElementById(i), out = [], go = async () => { await T.askMine(); return !$('result').hidden; }; await T.takePhoto('cases/hero.jpg', { lat: -31.2, lon: -55.8 }); out.push(await go()); $('kind').dispatchEvent(new Event('change')); out.push($('result').hidden); out.push(await go()); $('claim').value = 2018; $('claim').dispatchEvent(new Event('input')); out.push($('result').hidden); out.push(await go()); $('where').open = true; $('map').click(); $('map').click(); out.push($('result').hidden); return out; });
   assert.deepEqual(n, [true, true, true, true, true, true]);
 });
 test('the sheet of a load marks the late rings on every log', { skip }, async () => {
   const p = await open(), red = await p.evaluate(async () => { const T = Treestimony, at = { lat: -31.2, lon: -55.8 }; await T.takePhoto('cases/hero.jpg', at); await T.askMine(); [...document.querySelectorAll('#result button')].find(b => /Add a log/.test(b.textContent)).click(); await T.takePhoto('cases/log-3.jpg', at); const c = await T.sheet(), g = c.getContext('2d'), n = [0, 0]; for (const i of [0, 1]) { const d = g.getImageData(75 + i * 524, 250, 500, 500).data; for (let j = 0; j < d.length; j += 4) if (d[j] > 240 && d[j + 1] < 110 && d[j + 2] < 90) n[i]++; } return n; });
   assert.ok(red.every(n => n > 1500), String(red));
+});
+test('a file that would not open leaves nothing to ask about', { skip }, async () => {
+  const p = await open(), n = await p.evaluate(async () => { const T = Treestimony, at = { lat: -31.2, lon: -55.8 }; await T.takePhoto('cases/hero.jpg', at); await T.askMine(); await T.takePhoto(new File(['no'], 'a.heic')); await T.askMine(); return [document.getElementById('hint').textContent, document.getElementById('result').hidden, T.state.pic]; });
+  assert.match(n[0], /Choose a photo first/); assert.equal(n[1], true); assert.equal(n[2], null);
+});
+test('near the pine records an unknown kind of tree is asked about, not judged', { skip }, async () => {
+  const p = await open(), n = await p.evaluate(async () => { const T = Treestimony; await T.takePhoto('cases/hero.jpg', { lat: -31.2, lon: -55.8 }); document.getElementById('kind').value = ''; await T.askMine(); return [T.state.last.none, document.querySelector('#result h3').textContent]; }); assert.deepEqual(n, ['kind', 'What kind of tree is it?']);
+});
+test('two taps on the map set a place to within 60 km on a phone', { skip }, async () => {
+  const p = await open(), at = await p.evaluate(async () => { const T = Treestimony, $ = i => document.getElementById(i), m = $('map'); await T.ready; $('where').open = true; await new Promise(r => setTimeout(r, 300)); const tap = (x, y) => { const r = m.getBoundingClientRect(); m.dispatchEvent(new MouseEvent('click', { clientX: Math.round(r.left + x * r.width) + 6, clientY: Math.round(r.top + y * r.height) + 6, bubbles: true })); }, r = m.getBoundingClientRect(); tap((-55.7 + 180) / 360, (84 + 31.2) / 144); const cx = (Math.round(r.left + (-55.7 + 180) / 360 * r.width) + 6 - r.left) / r.width * 360 - 180, cy = 84 - (Math.round(r.top + (84 + 31.2) / 144 * r.height) + 6 - r.top) / r.height * 144; const x = (-55.7 - cx) / 360 * 9 + .5, y = (cy + 31.2) / 144 * 9 + .5; m.dispatchEvent(new MouseEvent('click', { clientX: Math.round(r.left + x * r.width), clientY: Math.round(r.top + y * r.height), bubbles: true })); await new Promise(r => setTimeout(r, 100)); return T.state.where; });
+  assert.ok(Math.abs(at.lat + 31.2) < .5 && Math.abs(at.lon + 55.7) < .5, JSON.stringify(at));
 });

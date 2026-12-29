@@ -75,7 +75,7 @@
       <p class="or">Or try a real log</p><div id="samples" class="samples"></div><button id="all" type="button" class="big ghost">Ask all four as one load</button>
       <details id="where"><summary><span id="place" role="status">Where did it grow?</span></summary>
         <canvas id="map" height="230" aria-label="World map of forests. Tap where the tree grew"></canvas>
-        <p class="small">Tap the map. Every dot is a forest whose rings have been measured.</p>
+        <p class="small"><span id="mapHint" role="status">Tap the map to zoom in. Every dot is a measured forest.</span> <button id="mapBack" type="button" class="link" hidden>Whole map</button></p>
         <label>Kind of tree <select id="kind"><option value="">Not sure</option></select></label></details>
       <label class="year2">Its papers say it was cut in <input id="claim" type="number" inputmode="numeric" min="1850" max="2026" value="2019"></label>
       <button id="go" class="big" type="button">Ask the tree</button>
