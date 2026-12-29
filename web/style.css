@@ -86,3 +86,4 @@ footer{background:#0a1f18;font-size:14.5px;color:var(--soft)}footer.band{padding
 dialog{border:0;border-radius:18px;padding:18px;background:var(--deep);color:var(--pale);width:min(560px,94vw);max-height:94svh;overflow:auto}dialog::backdrop{background:#0a1f18d9}dialog img{display:block;margin-inline:auto;max-width:100%;max-height:calc(94svh - 130px);border-radius:8px;margin-bottom:14px}dialog .row{margin:0}
 .tips{display:flex;gap:22px;flex-wrap:wrap}.tips figure{display:flex;align-items:center;gap:10px;margin:0}.tips img{border-radius:12px;object-fit:cover}.tips figcaption{font-size:15px;max-width:9ch;line-height:1.25;text-align:left}
 dialog .row{flex-wrap:nowrap}dialog .row .big{width:auto;flex:1}
+#all{background:none;border:2px solid var(--wood);color:var(--wood)}.tips+.small{margin-top:8px}
