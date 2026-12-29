@@ -46,21 +46,21 @@ The build follows those paths each time. We took out one function call to test i
 It also changed the project. Graphify showed that the code that unrolls the photo held up our claims and had no test of its own, so we wrote one. The first and last function of each path, which sentences lean on each other and the data source at the end are written by hand. Graphify finds the rest.
 
 ## Results
+Four clean logs caught 95% of dates that were four years too early, and no honest load was called false in our test.
+
 | Photos of a load | False date caught (four years too early) | Honest date called false |
 |---|---|---|
-| 1 log | 29% | 0 of 69 |
+| 1 log | 29% (21 of 72) | 0 of 69 |
 | 2 logs | 56% | 0 of 2,000 |
 | 3 logs | 84% | 0 of 2,000 |
 | 4 logs | 95% | 0 of 2,000 |
 | 5 logs | 98% | 0 of 2,000 |
 
-The size of the lie matters. Five logs caught 75% of dates two years too early, 94% at three years and 99% at six. It almost never calls a lie of one year. Five logs gave the exact last year in 79% of loads, so the app is better at saying papers are wrong than at naming the year.
-
-Measured on 72 photos of 18 real pines cut in 2024. Every photo was read by a version of the reader that never trained on that tree. All of them were matched to three small records from 32 other pines nearby. The first row is each photo on its own. The other rows are loads we drew 2,000 times from the 69 photos the app could read, one photo per tree, so they reuse the same 18 trees. The honest date is the year the trees really stopped growing.
+Every photo was read by a version of the reader that never trained on that tree. The first row is each photo on its own, and the 3 the app couldn't read count as missed. The other rows are loads drawn 2,000 times from the 69 photos it could read, one photo per tree, so they reuse the same 18 pines, all cut in 2024. All were matched to three small records from 32 other pines nearby.
 
 **Is it just guessing a recent year?** We ran two checks. With the rings of the same photos shuffled, five logs caught 4% instead of 98%. Then we took one to five outer rings off every log, as if the trees had been cut sooner. The answer moved back by exactly that many years in 75% to 95% of loads.
 
-We also asked alerce. 29 of 36 real alerce records were shown to run past 1976, from 150 measured ring widths each. 34 of them grew in Argentina and 2 in Chile, all checked against the date of Chile's ban. In 159 older cases, made by cutting the records back to a year before 1976, none were wrongly accused. With 80 rings it caught 14 of 38 and wrongly accused 1 of 210.
+We also asked alerce. 29 of 36 real alerce records were shown to run past 1976, from 150 measured ring widths each. 34 of them grew in Argentina and 2 in Chile, all checked against the date of Chile's ban. In 159 older cases, made by cutting the records back to a year before 1976, none were wrongly accused.
 
 ## Challenges
 Our first reader kept missing one ring, the last one, and that is the one that matters. One set of training photos had left it unmarked, because those trees were cut while it was still growing, and the network had learned to ignore it.
@@ -68,7 +68,7 @@ Our first reader kept missing one ring, the last one, and that is the one that m
 Even after we fixed that, a single photo was often a year off. Asking for the whole load was the answer, because one bad log can't outvote the good ones.
 
 ## What it can't do yet
-- One log often isn't enough. A single photo gave the exact year in 35 of 72 tries.
+- One log often isn't enough. A single photo gave the exact year in 35 of 72 tries. In one of our three groups of trees, even four logs gave the exact year only 32% of the time, though they still caught the false dates.
 - It needs a clean or sanded cut. We used 24 photos of rough saw logs from Finland to set the limit, and then it refused all 14 new ones.
 - It needs measured forests nearby. Few records come from the tropics.
 - The photo test used cleaned pine discs from one district in Uruguay, and we drew the loads from them ourselves. It has not been tried on a truck or on alerce photos. We added the one year rule after seeing 2 of 2,000 honest five log loads called false, so the zeros above need a fresh set of logs to confirm them.

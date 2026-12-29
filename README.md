@@ -8,15 +8,13 @@ Trees keep their own record. A dry year leaves a thin ring and a good year leave
 
 | Photos of a load | False date caught (four years too early) | Honest date called false |
 |---|---|---|
-| 1 log | 29% | 0 of 69 |
+| 1 log | 29% (21 of 72) | 0 of 69 |
 | 2 logs | 56% | 0 of 2,000 |
 | 3 logs | 84% | 0 of 2,000 |
 | 4 logs | 95% | 0 of 2,000 |
 | 5 logs | 98% | 0 of 2,000 |
 
-The size of the lie matters. Five logs caught 75% of dates two years too early, 94% at three years and 99% at six. It almost never calls a lie of one year. Five logs gave the exact last year in 79% of loads, so the app is better at saying papers are wrong than at naming the year.
-
-Measured on 72 photos of 18 real pines cut in 2024. Every photo was read by a version of the reader that never trained on that tree. All of them were matched to three small records from 32 other pines nearby. The first row is each photo on its own. The other rows are loads we drew 2,000 times from the 69 photos the app could read, one photo per tree, so they reuse the same 18 trees. The honest date is the year the trees really stopped growing.
+Every photo was read by a version of the reader that never trained on that tree. The first row is each photo on its own, and the 3 the app couldn't read count as missed. The other rows are loads drawn 2,000 times from the 69 photos it could read, one photo per tree, so they reuse the same 18 pines, all cut in 2024. All were matched to three small records from 32 other pines nearby.
 
 ## Try it
 Serve the `web` folder and open it. Nothing needs installing and photos never leave the device.
@@ -47,6 +45,10 @@ The build also prints every function that holds up a claim and isn't reached by 
 The data source named at the end of each path is written by hand in `graph/data.json`, and so are the first and last function of each path and the links from one sentence to another. Everything between is found by Graphify.
 
 ## Results
+The size of the lie matters. Five logs caught 75% of dates two years too early, 94% at three years and 99% at six. It almost never calls a lie of one year. Five logs gave the exact last year in 79% of loads, so the app is better at saying papers are wrong than at naming the year. The honest date is the year the trees really stopped growing.
+
+**By group.** The trees come from three groups of six. Four logs from one group caught 98%, 94%, 96% of dates four years too early, with no honest load called false. The exact year came out in 93%, 32%, 91% of them, so in one group the app often knew the papers were wrong but not the exact year.
+
 **Photos.** 72 photos, 18 trees. The reader found 1,246 of 1,352 rings traced by hand, plus 75 that are not in the tracing. One photo gave the exact last year 35 times out of 72. With the photos shrunk to 80% and 60% that was 29 both times, and five logs still caught 97% and 98%. Loads were made up by drawing one photo each from different trees, 2,000 times per size.
 
 **Alerce.** 29 of 36 real alerce records were shown to run past 1976, from 150 measured ring widths each. 34 of them grew in Argentina and 2 in Chile, all checked against the date of Chile's ban. In 159 older cases, made by cutting the records back to a year before 1976, none were wrongly accused. With 80 rings it caught 14 of 38 and wrongly accused 1 of 210.
