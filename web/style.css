@@ -87,3 +87,4 @@ dialog{border:0;border-radius:18px;padding:18px;background:var(--deep);color:var
 .tips{display:flex;gap:22px;flex-wrap:wrap}.tips figure{display:flex;align-items:center;gap:10px;margin:0}.tips img{border-radius:12px;object-fit:cover}.tips figcaption{font-size:15px;max-width:9ch;line-height:1.25;text-align:left}
 dialog .row{flex-wrap:nowrap}dialog .row .big{width:auto;flex:1}
 #all{background:none;border:2px solid var(--wood);color:var(--wood)}.tips+.small{margin-top:8px}
+.key{font-size:15px;display:flex;align-items:center;gap:7px;margin-top:-6px}.key i{width:15px;height:20px;box-sizing:border-box}.key i+i,.key i:not(:first-child){margin-left:12px}.thin{background:#5c3416}.fat{background:#f2dca2}.gap{border:1.5px dashed #17231d80}

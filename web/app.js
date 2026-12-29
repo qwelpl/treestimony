@@ -94,7 +94,7 @@ function setupSlide() {
 function strip(cv, items, y0, y1, text) {
   const r = devicePixelRatio || 1, w = cv.clientWidth, h = cv.height / (cv._r || 1) || 92; cv._r = r; cv.width = w * r; cv.height = 92 * r; cv.style.height = '92px';
   const c = cv.getContext('2d'), s = w / (y1 - y0 + 1); c.scale(r, r); c.clearRect(0, 0, w, 92);
-  for (const { y, v, over } of items) { if (y < y0 || y > y1) continue; const x = (y - y0) * s; c.fillStyle = v == null ? '#0001' : shade(v); c.fillRect(x + .5, 0, s - 1, 70); if (over) { c.fillStyle = '#b32a10'; c.fillRect(x + .5, 64, s - 1, 6); } }
+  for (const { y, v, over } of items) { if (y < y0 || y > y1) continue; const x = (y - y0) * s; if (v == null) { c.strokeStyle = '#17231d45'; c.lineWidth = 1; c.setLineDash([3, 4]); c.strokeRect(x + 1.5, 1, s - 3, 68); c.setLineDash([]); } else { c.fillStyle = shade(v); c.fillRect(x + .5, 0, s - 1, 70); } if (over) { c.fillStyle = '#b32a10'; c.fillRect(x + .5, 64, s - 1, 6); } }
   c.fillStyle = '#17231d'; c.font = '13px Instrument,sans-serif'; c.textAlign = 'center'; const gap = s > 60 ? 1 : s > 30 ? 2 : 5;
   if (text) for (let y = y0; y <= y1; y++) if (y % gap === 0) c.fillText(y, (y - y0 + .5) * s, 87);
 }
