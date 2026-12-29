@@ -159,7 +159,7 @@ const loadOrt = () => ortReady = ortReady || new Promise((ok, no) => { const s =
 async function askMine() {
   if (!pic) { hint('Choose a photo first.'); $('stage').scrollIntoView({ block: 'center' }); return; }
   if (!where) { $('place').textContent = 'Tap the map to show where it grew'; $('where').open = true; $('map').scrollIntoView({ block: 'center' }); return; }
-  const claim = +$('claim').value; if (!(claim >= 1850 && claim <= NOW)) { $('result').hidden = true; hint(`Enter the year on the papers, from 1850 to ${NOW}.`); $('claim').focus(); return; }
+  const claim = +$('claim').value; if (!(Number.isInteger(claim) && claim >= 1850 && claim <= NOW)) { $('result').hidden = true; hint(`Enter the year on the papers, from 1850 to ${NOW}.`); $('claim').focus(); return; }
   const me = job; $('go').disabled = true;
   try {
     if (!reading) { hint(busy || 'Reading the rings.'); $('stage').classList.add('reading'); await new Promise(r => setTimeout(r, 30)); const o = await loadOrt(); const r = await read(o, MODEL, pic.data, spot[0], spot[1]); if (me !== job) return; reading = r; }
@@ -181,6 +181,7 @@ function showResult(claim) {
   const title = a.none === 'far' ? 'No measured forest is close enough' : a.none === 'faint' ? 'This photo is too rough to read' : a.none === 'few' ? 'Not enough rings to say' : a.says === 'against' ? `${a.load ? 'These trees were' : 'This tree was'} still growing after ${claim}` : a.says === 'fits' ? 'The rings agree with the papers' : "The rings don't settle it";
   const body = a.none === 'far' ? 'There is no ring record within 600 km of that place. A few stumps from the same forest with known cutting dates would be needed.'
     : a.none === 'faint' ? `The app marked ${n} rings, but most are too faint to trust, so it won't guess. A clean cut or a quick sanding makes them show.`
+    : a.none === 'few' && n < 6 ? 'No clear rings found. Is this the cut end of a log?'
     : a.none === 'few' ? `The app found ${n} rings. Away from forests it knows well, it needs at least 34. If this isn't the whole end of a log, try another photo.`
     : a.says === 'against' ? a.load ? `The papers say they were cut in ${claim}. Read together, the ${a.load} logs give a chance of ${pct(a.after)} that they were alive after that. Their last ring fits ${a.best} best.` : `The papers say it was cut in ${claim}. The rings give a chance of ${pct(a.after)} that it was alive after that. Its last ring fits ${a.best} best.`
     : a.says === 'fits' ? `The best match for the last ring is ${a.best}, and the papers say ${claim}. Outer rings can be stripped off, so this does not prove the papers are right.`
@@ -188,7 +189,8 @@ function showResult(claim) {
   const kids = [el('h3', { textContent: title }), el('p', { textContent: body })];
   const facts = a.none ? null : table([...(a.load ? [] : [['Rings found', String(n)]]), ['Best match for the last ring', String(a.best)], ['Compared with', a.refs.length === 1 ? first.name : `${a.refs.length} forests, nearest ${first.name}`]]);
   if (a.load) kids.push(el('div', { className: 'pile' }, pile.map(q => el('figure', {}, [q.thumb, el('figcaption', { textContent: q.ans.none ? 'Not read' : q.ans.best })]))), el('p', { className: 'small', textContent: "Each log's own best match. Logs cut together share a last year, so the app weighs them as one." }));
-  kids.push(el('p', { className: 'small', textContent: 'A reason to call a tree ring lab, not proof on its own.' }));
+  if (where.name && !a.none && !a.load && a.best === 2024) kids.push(el('p', { className: 'small', textContent: 'This sample was really cut in 2024, so its last full ring grew in 2023. It reads a year late. That is why the app asks for more logs.' }));
+  if (a.says === 'against') kids.push(el('p', { className: 'small', textContent: 'A reason to call a tree ring lab, not proof on its own.' }));
   if (facts) kids.push(el('details', {}, [el('summary', { textContent: 'More detail' }), facts, el('p', { className: 'small', textContent: a.load ? 'Weighing a load as one only works if the logs really were cut together.' : 'Outer wood can be stripped off, so a match does not prove the papers right.' })]));
   const row = el('div', { className: 'row' }); if (a.none !== 'far') row.append(el('button', { className: 'big' + (a.says === 'against' ? ' plain' : ''), textContent: 'Add a log from the same load', onclick: addLog })); if (!a.none) row.append(el('button', { className: 'big' + (a.says === 'against' ? '' : ' plain'), textContent: 'See the evidence sheet', onclick: saveSheet }), el('a', { className: 'link', href: '#work', textContent: 'Check our working', style: 'display:flex;align-items:center' })); kids.push(row);
   r.replaceChildren(...kids); r.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' }); drawTrace();
@@ -235,9 +237,9 @@ function showPlace() {
   paintMap(); if (!forests) return; const own = local.filter(f => km(where, f) < 120), all = own.concat(near({ ...where, sp: $('kind').value }, forests, { k: 9999 })), s = all.slice().sort((a, b) => (a.d || km(where, a)) - (b.d || km(where, b)))[0];
   $('place').textContent = all.length ? where.name ? 'It grew in Rivera, Uruguay' : own.length ? 'Near our Rivera pines' : `Nearest forest is ${s.name}` : 'No measured forest within 600 km';
 }
-$('map').onclick = e => { const r = $('map').getBoundingClientRect(); where = { lon: Math.round(((e.clientX - r.left) / r.width * 360 - 180) * 10) / 10, lat: Math.round((84 - (e.clientY - r.top) / r.height * 144) * 10) / 10 }; ready.then(showPlace); };
+$('map').onclick = e => { const r = $('map').getBoundingClientRect(); $('result').hidden = true; where = { lon: Math.round(((e.clientX - r.left) / r.width * 360 - 180) * 10) / 10, lat: Math.round((84 - (e.clientY - r.top) / r.height * 144) * 10) / 10 }; ready.then(showPlace); };
 $('where').ontoggle = paintMap;
-$('kind').onchange = () => where ? showPlace() : paintMap();
+$('kind').onchange = () => { $('result').hidden = true; return where ? showPlace() : paintMap(); };
 get('ref/land.json', 'json').then(l => { land = l; paintMap(); }); ready.then(() => where ? showPlace() : paintMap());
 
 /* the tool starts with a real log in place, so it can be tried straight away */
