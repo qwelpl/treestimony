@@ -46,7 +46,8 @@ More results, with everything that went wrong, are in [sim/README.md](sim/README
 - Always settle it from one log, or call papers false over a gap of one year.
 - Catch someone who takes off the outer wood. On half of our alerce records, everything grown after 1976 was less than 9 mm of wood.
 - Prove papers right.
-- Date an alerce from a photo of the whole log. Its rings are about 0.4 mm wide, so each one gets about 4 pixels, and our test on real spruce cores says it takes about 20. That means a close-up about 7 cm wide, which we built a reader for but don't trust yet. The photo test was clean pine discs from one district in Uruguay.
+- Date an alerce from a photo of the whole log. Its rings are so thin that it would take a close-up about 7 cm wide, and our reader for those isn't good enough yet.
+- Promise the same on a truck. The photo test was clean pine discs from one district in Uruguay.
 
 ## Run it
 Serve the `web` folder. Nothing needs installing and photos never leave the device.

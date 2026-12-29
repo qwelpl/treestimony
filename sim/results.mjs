@@ -22,6 +22,7 @@ fs.writeFileSync(new URL('../web/results.json', import.meta.url), JSON.stringify
     'Always settle it from one log, or call papers false over a gap of one year.',
     `Catch someone who takes off the outer wood. On half of our alerce records, everything grown after 1976 was less than ${Math.ceil(lim.alerce.mm[1])} mm of wood.`,
     'Prove papers right.',
-    'Date an alerce from a photo of the whole log. Its rings are about 0.4 mm wide, so each one gets about 4 pixels, and our test on real spruce cores says it takes about 20. That means a close-up about 7 cm wide, which we built a reader for but don\'t trust yet. The photo test was clean pine discs from one district in Uruguay.'],
+    'Date an alerce from a photo of the whole log. Its rings are so thin that it would take a close-up about 7 cm wide, and our reader for those isn\'t good enough yet.',
+    'Promise the same on a truck. The photo test was clean pine discs from one district in Uruguay.'],
   sources: [['New trees from Belgium', 'https://zenodo.org/records/16736963'], ['and Finland, CC BY 4.0.', 'https://zenodo.org/records/18655673'], ['Photos by the UruDendro project, CC BY 4.0.', 'https://zenodo.org/records/15653340'], ['Rough log photo by Holmström and Raatevaara, CC BY 4.0.', 'https://zenodo.org/records/7281916'], ['Ring records from the International Tree-Ring Data Bank, NOAA.', 'https://www.ncei.noaa.gov/products/paleoclimatology/tree-ring'], ['Alerce facts from the Royal Botanic Garden Edinburgh.', 'https://threatenedconifers.rbge.org.uk/conifers/fitzroya-cupressoides'], ['Spruce core scans by Poláček and others, CC BY 4.0.', 'https://zenodo.org/records/7981462'], ['Built with help from Claude.']]
 }));
