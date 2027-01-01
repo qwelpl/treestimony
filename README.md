@@ -91,7 +91,7 @@ In Uruguay, Argentina and Chile the growing season runs over new year. Tree ring
 - Map outline from Natural Earth. Fonts are Young Serif, Instrument Sans and Courier Prime (SIL Open Font License). ONNX Runtime Web runs the network (MIT).
 - The code is under the MIT licence. Photos and data keep the licences named here.
 - The piano in the video is an original piece, played on samples of the Salamander Grand Piano by Alexander Holm (CC BY 3.0).
-- I used Claude Code to help write the code, mainly the user interface and parts of the backend. The core idea, the approach, and the design decisions were mine.
+- I used Claude Code to help write the code, mainly the user interface and parts of the backend. The core idea, the approach, and the design decisions were mine. It was also used to help create the demo video, which I directed and revised.
 
 ## Run the tests
 ```
